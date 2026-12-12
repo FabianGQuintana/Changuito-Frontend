@@ -16,7 +16,7 @@ import {
   type AdminSchedule,
   type AdminUser,
 } from "./admin";
-import { getCategories, getProducts } from "./catalogo.server";
+import { getCategories, getProducts, invalidateBestPricesCache } from "./catalogo.server";
 import { getCurrentUser, type CurrentUser } from "./user";
 
 // ---------- Acceso ----------
@@ -133,6 +133,7 @@ let pricesInFlight: Promise<AdminPrice[]> | null = null;
 
 export function invalidatePricesCache() {
   pricesCache = null;
+  invalidateBestPricesCache();
 }
 
 async function loadPrices(): Promise<AdminPrice[]> {
