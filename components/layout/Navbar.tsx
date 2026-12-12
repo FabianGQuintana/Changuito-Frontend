@@ -154,6 +154,11 @@ function UserMenu({ pathname }: { pathname: string }) {
               <UserIcon />
               Mi cuenta
             </Link>
+            <Link href="/mis-reportes" role="menuitem" aria-current={pathname === "/mis-reportes" ? "page" : undefined}
+              className={itemClass}>
+              <FlagIcon />
+              Mis reportes
+            </Link>
             {isAdmin && (
               <Link href="/admin" role="menuitem" className={itemClass}>
                 <ShieldIcon />
@@ -196,8 +201,17 @@ function UserIcon() {
   );
 }
 
-function ShieldIcon() {
+function FlagIcon() {
   return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 21V4" />
+      <path d="M4 4h13l-2.5 4L17 12H4" />
+    </svg>
+  );
+}
+
+function ShieldIcon() {  return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6l-8-3z" />
