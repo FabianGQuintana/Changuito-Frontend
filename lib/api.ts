@@ -115,5 +115,10 @@ async function toApiError(response: Response): Promise<ApiError> {
     // Sin cuerpo legible: queda el mensaje genérico
   }
 
+  // Logueo del error del lado servidor (contexto: ruta y status), sin PII ni tokens
+  console.error(
+    `API Error: status=${response.status}, url=${response.url}`
+  );
+
   return new ApiError(message, response.status, fieldErrors);
 }
