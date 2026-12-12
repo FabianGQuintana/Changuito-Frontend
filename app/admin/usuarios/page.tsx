@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { deleteUserAction } from "../actions";
+import { deleteUserAction, updateUserRoleAction } from "../actions";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { Pagination } from "@/components/admin/Pagination";
@@ -49,9 +49,12 @@ async function Users({ searchParams }: { searchParams: Promise<RawSearchParams> 
           heads={["Nombre", "Correo", "Rol", "Alta", "Listas", "Acciones"]}
           empty={view.items.length === 0 ? <EmptyRows /> : undefined}
         >
-          {view.items.map((u) => (
+          {view.items.map((u) => {
+            const isMe = u.id === me.id;
+            const fullName = `${u.name} ${u.lastName}`;
+            return (
             <tr key={u.id} className={rowClass}>
-              <th scope="row" className={`${cellClass} font-semibold`}>{u.name} {u.lastName}</th>
+              <th scope="row" className={`${cellClass} font-semibold`}>{fullName}</th>
               <td className={`${cellClass} text-[13px] text-texto-suave dark:text-noche-suave`}>{u.email}</td>
               <td className={cellClass}>
                 <Badge tone={u.isAdmin ? "green" : "sand"}>{u.isAdmin ? "Administrador" : "Usuario"}</Badge>
@@ -59,18 +62,35 @@ async function Users({ searchParams }: { searchParams: Promise<RawSearchParams> 
               <td className={`${cellClass} text-[13px] text-texto-suave dark:text-noche-suave`}>{formatMonthYear(u.createdAt)}</td>
               <td className={cellClass}>{u.listsCount}</td>
               <td className={cellClass}>
-                {u.id === me.id ? (
-                  <span className="text-xs text-texto-suave dark:text-noche-suave">Es tu cuenta</span>
-                ) : (
+                <div className="flex flex-wrap items-center gap-2">
                   <ConfirmButton
-                    title="¿Eliminar este usuario?"
-                    description={`La cuenta de ${u.name} ${u.lastName} (${u.email}) se da de baja y deja de poder iniciar sesión. Es un borrado lógico.`}
-                    action={deleteUserAction.bind(null, u.id)}
+                    label={u.isAdmin ? "Quitar admin" : "Hacer admin"}
+                    variant={u.isAdmin ? "danger" : "ok"}
+                    pendingLabel="Actualizando…"
+                    disabled={isMe}
+                    title={u.isAdmin ? `¿Quitar el rol de administrador a ${fullName}?` : `¿Hacer administrador a ${fullName}?`}
+                    description={
+                      u.isAdmin
+                        ? `${fullName} (${u.email}) va a perder el acceso al panel de administración.`
+                        : `${fullName} (${u.email}) va a tener acceso total al panel: podrá gestionar usuarios, roles y el catálogo.`
+                    }
+                    confirmLabel={u.isAdmin ? "Sí, quitar admin" : "Sí, hacerlo administrador"}
+                    action={updateUserRoleAction.bind(null, u.id, u.isAdmin ? "User" : "Admin")}
                   />
-                )}
+                  {isMe ? (
+                    <span className="text-xs text-texto-suave dark:text-noche-suave">Es tu cuenta</span>
+                  ) : (
+                    <ConfirmButton
+                      title="¿Eliminar este usuario?"
+                      description={`La cuenta de ${fullName} (${u.email}) se da de baja y deja de poder iniciar sesión. Es un borrado lógico.`}
+                      action={deleteUserAction.bind(null, u.id)}
+                    />
+                  )}
+                </div>
               </td>
             </tr>
-          ))}
+            );
+          })}
         </DataTable>
         <Pagination page={view.page} totalPages={view.totalPages} total={view.total} basePath="/admin/usuarios" params={params} />
       </Panel>
