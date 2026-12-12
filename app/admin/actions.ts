@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ApiError, apiFetch } from "@/lib/api";
-import type { ActionResult, FormState } from "@/lib/admin";
+import { WEEK_DAYS, type ActionResult, type FormState } from "@/lib/admin";
 import { invalidatePricesCache } from "@/lib/admin.server";
 import { invalidateProductsCache } from "@/lib/catalogo.server";
 
@@ -45,6 +45,39 @@ function required(fields: Record<string, string>, labels: Record<string, string>
   }
   return errors;
 }
+
+type SubmittedSchedule = { day: number; opening: string; closing: string };
+type ExistingSchedule = { id: string; day: number | string; opening: string; closing: string };
+
+/** Lee los horarios por día del formulario. Un día con ambos campos vacíos no se toca. */
+function parseScheduleFields(formData: FormData): { schedules: SubmittedSchedule[]; errors: Record<string, string> } {
+  const schedules: SubmittedSchedule[] = [];
+  const errors: Record<string, string> = {};
+
+  for (const day of WEEK_DAYS) {
+    const opening = text(formData, `schedule-${day}-opening`);
+    const closing = text(formData, `schedule-${day}-closing`);
+    if (!opening && !closing) continue;
+    if (!opening) {
+      errors[`schedule-${day}-opening`] = "Completá la apertura.";
+      continue;
+    }
+    if (!closing) {
+      errors[`schedule-${day}-closing`] = "Completá el cierre.";
+      continue;
+    }
+    if (closing <= opening) {
+      errors[`schedule-${day}-closing`] = "El cierre tiene que ser después de la apertura.";
+      continue;
+    }
+    schedules.push({ day, opening, closing });
+  }
+
+  return { schedules, errors };
+}
+
+/** "08:00:00" → "08:00" para comparar con los valores del input. */
+const hhmm = (time: string) => time.slice(0, 5);
 
 // ---------- Categorías ----------
 
@@ -135,20 +168,15 @@ export async function saveRetailAction(_prev: FormState, formData: FormData): Pr
     latitude: decimalText(text(formData, "latitude")),
     longitude: decimalText(text(formData, "longitude")),
   };
-  const opening = text(formData, "opening");
-  const closing = text(formData, "closing");
+  const { schedules, errors: scheduleErrors } = parseScheduleFields(formData);
 
   const errors = required(
     { name: retail.name, zone: retail.zone, street: address.streetName, latitude: address.latitude, longitude: address.longitude },
     { name: "El nombre", zone: "La zona", street: "La calle", latitude: "La latitud", longitude: "La longitud" },
   );
+  Object.assign(errors, scheduleErrors);
   if (!Number.isInteger(address.retailNumberStreet) || address.retailNumberStreet <= 0) {
     errors.streetNumber = "La altura tiene que ser un número mayor a 0.";
-  }
-  if ((opening && !closing) || (!opening && closing)) {
-    errors[opening ? "closing" : "opening"] = "Completá apertura y cierre, o dejá los dos vacíos.";
-  } else if (opening && closing && closing <= opening) {
-    errors.closing = "El cierre tiene que ser después de la apertura.";
   }
   if (Object.keys(errors).length) return fail("Revisá los campos marcados.", errors);
 
@@ -157,6 +185,13 @@ export async function saveRetailAction(_prev: FormState, formData: FormData): Pr
   delete (retailBody as { url?: string }).url;
 
   try {
+    // Leemos los horarios actuales antes de tocar nada, así solo actualizamos los días modificados.
+    let existingSchedules: ExistingSchedule[] = [];
+    if (id && schedules.length > 0) {
+      const existing = await apiFetch<{ schedules?: ExistingSchedule[] | null }>(`/api/retails/${id}`, { auth: false });
+      existingSchedules = existing.schedules ?? [];
+    }
+
     const saved = await apiFetch<{ id: string }>(id ? `/api/retails/${id}` : "/api/retails", {
       method: id ? "PUT" : "POST",
       json: retailBody,
@@ -169,26 +204,27 @@ export async function saveRetailAction(_prev: FormState, formData: FormData): Pr
       await apiFetch("/api/addresses", { method: "POST", json: { ...address, retailId } });
     }
 
-    if (opening && closing) {
-      const existing = id
-        ? await apiFetch<{ schedules?: { id: string; day: number | string }[] | null }>(`/api/retails/${id}`, { auth: false })
-        : { schedules: [] };
+    if (schedules.length > 0) {
       const dayOf = (d: number | string) =>
         typeof d === "number" ? d : Number.isNaN(Number(d))
           ? ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"].indexOf(d.toLowerCase())
           : Number(d);
-      const byDay = new Map((existing.schedules ?? []).map((s) => [dayOf(s.day), s.id]));
+      const byDay = new Map(existingSchedules.map((schedule) => [dayOf(schedule.day), schedule]));
 
-      // Misma hora de apertura y cierre para los 7 días (el backend guarda un horario por día)
-      await Promise.all(
-        [0, 1, 2, 3, 4, 5, 6].map((day) => {
-          const scheduleId = byDay.get(day);
-          const times = { day, opening: `${opening}:00`, closing: `${closing}:00` };
-          return scheduleId
-            ? apiFetch(`/api/schedules/${scheduleId}`, { method: "PUT", json: times })
-            : apiFetch("/api/schedules", { method: "POST", json: { ...times, retailId } });
-        }),
-      );
+      // Solo se tocan los días enviados. Los que quedaron vacíos conservan su horario.
+      for (const schedule of schedules) {
+        const current = byDay.get(schedule.day);
+        if (current && hhmm(current.opening) === schedule.opening && hhmm(current.closing) === schedule.closing) {
+          continue;
+        }
+
+        const times = { day: schedule.day, opening: `${schedule.opening}:00`, closing: `${schedule.closing}:00` };
+        if (current) {
+          await apiFetch(`/api/schedules/${current.id}`, { method: "PUT", json: times });
+        } else {
+          await apiFetch("/api/schedules", { method: "POST", json: { ...times, retailId } });
+        }
+      }
     }
   } catch (error) {
     return toFormState(error);
