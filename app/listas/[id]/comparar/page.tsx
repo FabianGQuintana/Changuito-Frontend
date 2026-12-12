@@ -21,13 +21,17 @@ export default function CompararPage({ params }: PageProps<"/listas/[id]/compara
 
 async function Compare({ params }: { params: PageProps<"/listas/[id]/comparar">["params"] }) {
   const { id } = await params;
-  const [list, comparison, retails] = await Promise.all([
+  const [list, retails] = await Promise.all([
     getListById(id),
-    getListComparison(id),
     getRetails(),
   ]);
   if (!list) notFound();
-  const products = await getProductsByIds(list.items.map((item) => item.productId));
+  const [comparison, products] = list.items.length > 0
+    ? await Promise.all([
+        getListComparison(id),
+        getProductsByIds(list.items.map((item) => item.productId)),
+      ])
+    : [null, []];
   return <CompareView list={list} comparison={comparison} products={products} retails={retails} />;
 }
 
