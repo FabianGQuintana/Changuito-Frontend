@@ -92,7 +92,7 @@ export function ListDetailView({
   }, []);
 
   const productById = useMemo(() => new Map(knownProducts.map((p) => [p.id, p])), [knownProducts]);
-  const { derived, nearbyComparisons, best, estimate } = useComparison(comparison, retails, knownProducts);
+  const { best, estimate } = useComparison(comparison, retails, knownProducts);
 
   async function refreshComparison(hasItems: boolean) {
     const requestId = ++comparisonRequestId.current;
@@ -103,7 +103,7 @@ export function ListDetailView({
     const res = await getListComparisonAction(list.id);
     // Si mientras tanto hubo otro refresco (o se vació la lista), esta respuesta ya no sirve.
     if (requestId !== comparisonRequestId.current) return;
-    if (res.ok) setComparison(res.data);
+    if (res.ok) setComparison(res.data ?? null);
   }
 
   const totalUnits = list.items.reduce((sum, item) => sum + item.amount, 0);
@@ -142,6 +142,7 @@ export function ListDetailView({
 
     setKnownProducts((prev) => (prev.some((p) => p.id === product.id) ? prev : [...prev, product]));
     const saved = result.data;
+    if (!saved) return;
     setList((prev) => {
       const hasItem = prev.items.some((i) => i.id === saved.id || i.productId === productId);
       const items = hasItem
@@ -198,6 +199,7 @@ export function ListDetailView({
         }
 
         const saved = result.data;
+        if (!saved) return;
         currentEntry.confirmed = saved.amount;
 
         // Solo aplicamos la respuesta si es la última y no hay otro cambio pendiente.
@@ -432,6 +434,7 @@ export function ListDetailView({
         onSave={async (nameList) => {
           const result = await updateListAction(list.id, nameList, list.referencePrice);
           if (!result.ok) return result.error;
+          if (!result.data) return null;
           touch({ nameList: result.data.nameList, lastModifiedAt: result.data.lastModifiedAt });
           setEditing(null);
           showToast("Nombre actualizado");
@@ -442,6 +445,7 @@ export function ListDetailView({
         onSave={async (referencePrice) => {
           const result = await updateListAction(list.id, list.nameList, referencePrice);
           if (!result.ok) return result.error;
+          if (!result.data) return null;
           touch({ referencePrice: result.data.referencePrice, lastModifiedAt: result.data.lastModifiedAt });
           setEditing(null);
           showToast("Precio de referencia actualizado");

@@ -31,7 +31,8 @@ export function ReportPriceModal({ target, onClose, onSent }: {
   // Formulario limpio cada vez que se abre con otro precio; mientras se cierra sigue mostrando el anterior
   if (target && target !== shown) {
     setShown(target);
-    setValue("");
+    // Precio sugerido: arranca con el publicado para que el usuario solo lo corrija
+    setValue(String(target.price.value));
     setDescription("");
     setError(null);
     setPending(false);

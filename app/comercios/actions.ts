@@ -1,8 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { apiFetch } from "@/lib/api";
+import { ApiError, apiFetch } from "@/lib/api";
 import { ActionResult, toActionError } from "@/lib/actions";
 
 import type { Review } from "@/lib/comercios";
@@ -51,6 +50,10 @@ export async function createReportAction(
     });
     return { ok: true, data: undefined };
   } catch (error) {
+    // El backend responde 409 si ya hay un reporte pendiente para ese precio.
+    if (error instanceof ApiError && error.status === 409) {
+      return { ok: false, error: "Ya tienes un reporte pendiente para este precio" };
+    }
     return toActionError(error);
   }
 }

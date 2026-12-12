@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import {
   addProductToCustomCategoryAction,
   createCustomCategoryAction,
@@ -15,8 +15,7 @@ import { ProductThumb } from "@/components/ui/ProductThumb";
 import { categoryIcon, type Category, type CustomCategory, type Product } from "@/lib/catalogo";
 import { formatPrice } from "@/lib/format";
 import type { ShoppingListItem } from "@/lib/listas";
-
-const PAGE_SIZE = 40;
+import { useProductSearch } from "@/components/listas/useProductSearch";
 
 export function ProductPicker({
   initialProducts,
@@ -39,87 +38,25 @@ export function ProductPicker({
   onAdd: (product: Product) => void;
   onToast: (message: string) => void;
 }) {
-  const [search, setSearch] = useState("");
-  const [categoryId, setCategoryId] = useState<string | null>(null);
-  const [unfilteredProducts, setUnfilteredProducts] = useState<Product[]>(initialProducts);
-  const [remoteProducts, setRemoteProducts] = useState<Product[]>([]);
-  const [remoteTotal, setRemoteTotal] = useState<number>(totalProducts);
-  const [loading, setLoading] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false);
+  const {
+    search,
+    setSearch,
+    categoryId,
+    setCategoryId,
+    products,
+    total,
+    isLoading,
+    loadingMore,
+    loadMore,
+    PAGE_SIZE,
+  } = useProductSearch({ initialProducts, totalProducts });
 
   const [custom, setCustom] = useState<CustomCategory[]>(initialCustomCategories);
   const [customId, setCustomId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
 
-  const isFiltered = search.trim() !== "" || categoryId !== null;
   const activeCustom = allowCustomCategories ? (custom.find((c) => c.id === customId) ?? null) : null;
   const amounts = new Map(items.map((i) => [i.productId, i.amount]));
-
-  // Búsqueda paginada en servidor para soportar decenas de miles de productos (SEPA) sin tildar el navegador
-  useEffect(() => {
-    const trimmed = search.trim();
-    if (!trimmed && !categoryId) return;
-
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      setLoading(true);
-      try {
-        const params = new URLSearchParams({ limit: String(PAGE_SIZE), offset: "0" });
-        if (trimmed) params.set("q", trimmed);
-        if (categoryId) params.set("categoryId", categoryId);
-        const res = await fetch(`/api/catalogo/productos?${params.toString()}`, { signal: controller.signal });
-        if (!res.ok) return;
-        const data = (await res.json()) as { items: Product[]; total: number };
-        setRemoteProducts(data.items);
-        setRemoteTotal(data.total);
-      } catch {
-        // Ignoramos aborts al seguir escribiendo
-      } finally {
-        if (!controller.signal.aborted) setLoading(false);
-      }
-    }, 220);
-
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [search, categoryId]);
-
-  const products = isFiltered ? remoteProducts : unfilteredProducts;
-  const total = isFiltered ? remoteTotal : totalProducts;
-  const isLoading = isFiltered && loading;
-
-  async function loadMore() {
-    if (loadingMore) return;
-    setLoadingMore(true);
-    try {
-      const params = new URLSearchParams({
-        limit: String(PAGE_SIZE),
-        offset: String(products.length),
-      });
-      if (search.trim()) params.set("q", search.trim());
-      if (categoryId) params.set("categoryId", categoryId);
-      const res = await fetch(`/api/catalogo/productos?${params.toString()}`);
-      if (!res.ok) return;
-      const data = (await res.json()) as { items: Product[]; total: number };
-      const appendUnique = (prev: Product[]) => {
-        const seen = new Set(prev.map((p) => p.id));
-        const next = [...prev];
-        for (const item of data.items) {
-          if (!seen.has(item.id)) next.push(item);
-        }
-        return next;
-      };
-      if (isFiltered) {
-        setRemoteProducts(appendUnique);
-        setRemoteTotal(data.total);
-      } else {
-        setUnfilteredProducts(appendUnique);
-      }
-    } finally {
-      setLoadingMore(false);
-    }
-  }
 
   async function toggleInCustom(productId: string) {
     if (!activeCustom) return;
@@ -145,9 +82,11 @@ export function ProductPicker({
       onToast(result.error);
       return;
     }
+    const newLinkId = result.data?.linkId;
+    if (!newLinkId) return;
     setCustom((prev) => prev.map((c) => c.id !== activeCustom.id ? c : {
       ...c,
-      productLinks: { ...c.productLinks, [productId]: result.data.linkId },
+      productLinks: { ...c.productLinks, [productId]: newLinkId },
     }));
   }
 
@@ -312,6 +251,7 @@ export function ProductPicker({
           onCreate={async (name) => {
             const result = await createCustomCategoryAction(name);
             if (!result.ok) return result.error;
+            if (!result.data) return "No se pudo crear la categoría. Probá de nuevo.";
             const category: CustomCategory = { id: result.data.id, name: result.data.name, productLinks: {} };
             setCustom((prev) => [...prev, category]);
             setCustomId(category.id);

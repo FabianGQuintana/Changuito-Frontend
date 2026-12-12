@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ApiError, apiFetch } from "@/lib/api";
+import { ActionResult, toActionError } from "@/lib/actions";
 import type { BackendComparisonResult } from "@/lib/comparacion";
 import {
   mapShoppingListItem,
@@ -13,17 +14,10 @@ import {
   type ShoppingListSummary,
 } from "@/lib/listas";
 
-export type ActionResult<T = void> =
-  | { ok: true; data: T }
-  | { ok: false; error: string; status?: number };
-
-function toActionError(error: unknown): { ok: false; error: string; status?: number } {
-  if (error instanceof ApiError) {
-    if (error.status === 401) redirect("/salir");
-    const firstFieldError = Object.values(error.fieldErrors)[0]?.[0];
-    return { ok: false, error: firstFieldError || error.message, status: error.status };
-  }
-  return { ok: false, error: "Ocurrió un error inesperado. Probá de nuevo." };
+/** Igual que toActionError, pero además manda a /salir si la sesión expiró. */
+function toListasError<T = void>(error: unknown): ActionResult<T> {
+  if (error instanceof ApiError && error.status === 401) redirect("/salir");
+  return toActionError(error) as ActionResult<T>;
 }
 
 function revalidateListPaths(listId?: string) {
@@ -46,7 +40,7 @@ export async function createListAction(
     revalidateListPaths();
     return { ok: true, data: mapShoppingListSummary(dto, 0) };
   } catch (error) {
-    return toActionError(error);
+    return toListasError(error);
   }
 }
 
@@ -63,7 +57,7 @@ export async function updateListAction(
     revalidateListPaths(listId);
     return { ok: true, data: mapShoppingListSummary(dto) };
   } catch (error) {
-    return toActionError(error);
+    return toListasError(error);
   }
 }
 
@@ -73,7 +67,7 @@ export async function deleteListAction(listId: string): Promise<ActionResult> {
     revalidateListPaths();
     return { ok: true, data: undefined };
   } catch (error) {
-    return toActionError(error);
+    return toListasError(error);
   }
 }
 
@@ -90,7 +84,7 @@ export async function addListItemAction(
     revalidateListPaths(shoppingListId);
     return { ok: true, data: mapShoppingListItem(dto) };
   } catch (error) {
-    return toActionError(error);
+    return toListasError(error);
   }
 }
 
@@ -107,7 +101,7 @@ export async function updateListItemAction(
     revalidateListPaths(shoppingListId);
     return { ok: true, data: mapShoppingListItem(dto) };
   } catch (error) {
-    return toActionError(error);
+    return toListasError(error);
   }
 }
 
@@ -120,7 +114,7 @@ export async function deleteListItemAction(
     revalidateListPaths(shoppingListId);
     return { ok: true, data: undefined };
   } catch (error) {
-    return toActionError(error);
+    return toListasError(error);
   }
 }
 
@@ -170,7 +164,7 @@ export async function createCustomCategoryAction(
     });
     return { ok: true, data: { id: dto.id, name: dto.name } };
   } catch (error) {
-    return toActionError(error);
+    return toListasError(error);
   }
 }
 
@@ -179,7 +173,7 @@ export async function deleteCustomCategoryAction(id: string): Promise<ActionResu
     await apiFetch(`/api/customcategories/${id}`, { method: "DELETE" });
     return { ok: true, data: undefined };
   } catch (error) {
-    return toActionError(error);
+    return toListasError(error);
   }
 }
 
@@ -194,7 +188,7 @@ export async function addProductToCustomCategoryAction(
     });
     return { ok: true, data: { linkId: dto.id, productId: dto.productId } };
   } catch (error) {
-    return toActionError(error);
+    return toListasError(error);
   }
 }
 
@@ -203,7 +197,7 @@ export async function removeProductFromCustomCategoryAction(linkId: string): Pro
     await apiFetch(`/api/productcustomcategories/${linkId}`, { method: "DELETE" });
     return { ok: true, data: undefined };
   } catch (error) {
-    return toActionError(error);
+    return toListasError(error);
   }
 }
 
@@ -217,6 +211,7 @@ export async function getListComparisonAction(
     if (error instanceof ApiError && error.status === 400) {
       return { ok: true, data: null };
     }
-    return toActionError(error);
+    return toListasError(error);
   }
 }
+
