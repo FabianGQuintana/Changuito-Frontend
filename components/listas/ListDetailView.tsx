@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { useComparison } from "@/components/listas/useComparison";
 import {
   addListItemAction,
   clearListItemsAction,
@@ -18,15 +19,12 @@ import { Modal } from "@/components/ui/Modal";
 import { ProductThumb } from "@/components/ui/ProductThumb";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { Toast, useToast } from "@/components/ui/Toast";
-import { bestPrices, type Category, type CustomCategory, type Product } from "@/lib/catalogo";
-import { CORRIENTES_CENTER, type Retail } from "@/lib/comercios";
-import {
-  DEFAULT_RADIUS_KM,
-  filterComparisonsByRadius,
-  fromBackendComparison,
-  type BackendComparisonResult,
-} from "@/lib/comparacion";
 import { formatPrice, formatRelativeDate, parsePrice, plural } from "@/lib/format";
+import type { BackendComparisonResult } from "@/lib/comparacion";
+import type { Product } from "@/lib/catalogo";
+import type { Category } from "@/lib/catalogo";
+import type { Retail } from "@/lib/comercios";
+import type { CustomCategory } from "@/lib/catalogo";
 import type { ShoppingListDetail } from "@/lib/listas";
 
 const AMOUNT_DEBOUNCE_MS = 450;
@@ -94,27 +92,7 @@ export function ListDetailView({
   }, []);
 
   const productById = useMemo(() => new Map(knownProducts.map((p) => [p.id, p])), [knownProducts]);
-  const derived = useMemo(
-    () => fromBackendComparison(comparison, retails, knownProducts),
-    [comparison, retails, knownProducts],
-  );
-  const { comparisons: nearbyComparisons } = useMemo(
-    () => filterComparisonsByRadius(derived.comparisons, CORRIENTES_CENTER, DEFAULT_RADIUS_KM),
-    [derived.comparisons],
-  );
-  const nearbyRetailIds = useMemo(() => new Set(nearbyComparisons.map((c) => c.retail.id)), [nearbyComparisons]);
-  const best = useMemo(
-    () => bestPrices(derived.prices.filter((p) => nearbyRetailIds.has(p.retailId))),
-    [derived.prices, nearbyRetailIds],
-  );
-
-  // Estimación: el comercio más barato dentro del radio de 10 km y cuánto se ahorra frente al más caro
-  const estimate = useMemo(() => {
-    const comparable = nearbyComparisons.filter((c) => c.comparable);
-    const cheapest = nearbyComparisons.find((c) => c.cheapest) ?? comparable[0] ?? null;
-    const maxTotal = comparable.length ? Math.max(...comparable.map((c) => c.total)) : 0;
-    return { cheapest, savings: cheapest ? Math.max(0, maxTotal - cheapest.total) : 0, retailsCount: comparable.length };
-  }, [nearbyComparisons]);
+  const { derived, nearbyComparisons, best, estimate } = useComparison(comparison, retails, knownProducts);
 
   async function refreshComparison(hasItems: boolean) {
     const requestId = ++comparisonRequestId.current;
