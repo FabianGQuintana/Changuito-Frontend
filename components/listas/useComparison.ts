@@ -2,12 +2,16 @@
 
 import { useRef, useMemo, useEffect } from "react";
 import { bestPrices } from "@/lib/catalogo";
-import { filterComparisonsByRadius, fromBackendComparison } from "@/lib/comparacion";
+import { fromBackendComparison, filterComparisonsByRadius } from "@/lib/comparacion";
+import { type BackendComparisonResult } from "@/lib/comparacion";
+import { type Product } from "@/lib/catalogo";
+import { type Retail } from "@/lib/comercios";
+import { CORRIENTES_CENTER } from "@/lib/comercios";
 
 export function useComparison(
-  comparison: any,
-  retails: any[],
-  knownProducts: any[],
+  comparison: BackendComparisonResult | null,
+  retails: Retail[],
+  knownProducts: Product[],
   DEFAULT_RADIUS_KM = 10,
 ) {
   const comparisonRequestId = useRef(0);
@@ -22,24 +26,23 @@ export function useComparison(
     () => fromBackendComparison(comparison, retails, knownProducts),
     [comparison, retails, knownProducts],
   );
-  const center: any = "Corrientes";
   const { comparisons: nearbyComparisons } = useMemo(
-    () => filterComparisonsByRadius(derived.comparisons, center, DEFAULT_RADIUS_KM),
+    () => filterComparisonsByRadius(derived.comparisons, CORRIENTES_CENTER, DEFAULT_RADIUS_KM),
     [derived.comparisons],
   );
   const nearbyRetailIds = useMemo(
-    () => new Set(nearbyComparisons.map((c: any) => c.retail.id)),
+    () => new Set(nearbyComparisons.map((c) => c.retail.id)),
     [nearbyComparisons],
   );
   const best = useMemo(
-    () => bestPrices(derived.prices.filter((p: any) => nearbyRetailIds.has(p.retailId))),
+    () => bestPrices(derived.prices.filter((p) => nearbyRetailIds.has(p.retailId))),
     [derived.prices, nearbyRetailIds],
   );
 
   const estimate = useMemo(() => {
-    const comparable = nearbyComparisons.filter((c: any) => c.comparable);
-    const cheapest = nearbyComparisons.find((c: any) => c.cheapest) ?? comparable[0] ?? null;
-    const maxTotal = comparable.length ? Math.max(...comparable.map((c: any) => c.total)) : 0;
+    const comparable = nearbyComparisons.filter((c) => c.comparable);
+    const cheapest = nearbyComparisons.find((c) => c.cheapest) ?? comparable[0] ?? null;
+    const maxTotal = comparable.length ? Math.max(...comparable.map((c) => c.total)) : 0;
     return { cheapest, savings: cheapest ? Math.max(0, maxTotal - cheapest.total) : 0, retailsCount: comparable.length };
   }, [nearbyComparisons]);
 
