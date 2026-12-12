@@ -128,15 +128,36 @@ export async function clearListItemsAction(
   shoppingListId: string,
   itemIds: string[],
 ): Promise<ActionResult> {
-  try {
-    await Promise.all(
-      itemIds.map((itemId) => apiFetch(`/api/shoppinglistitems/${itemId}`, { method: "DELETE" })),
-    );
+  if (itemIds.length === 0) {
     revalidateListPaths(shoppingListId);
     return { ok: true, data: undefined };
-  } catch (error) {
-    return toActionError(error);
   }
+
+  // Secuencial y tolerante a fallos: si uno falla, seguimos con el resto y avisamos
+  // cuántos quedaron. Un 404 significa que el ítem ya no estaba: lo damos por borrado.
+  const failed: string[] = [];
+  for (const itemId of itemIds) {
+    try {
+      await apiFetch(`/api/shoppinglistitems/${itemId}`, { method: "DELETE" });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) continue;
+      if (error instanceof ApiError && error.status === 401) redirect("/salir");
+      failed.push(itemId);
+    }
+  }
+
+  revalidateListPaths(shoppingListId);
+
+  if (failed.length > 0) {
+    return {
+      ok: false,
+      error: failed.length === itemIds.length
+        ? "No pudimos vaciar la lista. Probá de nuevo."
+        : `Quitamos ${itemIds.length - failed.length} de ${itemIds.length} productos. Probá de nuevo para terminar.`,
+    };
+  }
+
+  return { ok: true, data: undefined };
 }
 
 export async function createCustomCategoryAction(

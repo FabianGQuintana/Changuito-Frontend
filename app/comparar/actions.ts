@@ -53,14 +53,19 @@ export async function saveDraftAsListAction(
     });
 
     if (items.length > 0) {
-      await Promise.all(
-        items.map((item) =>
-          apiFetch("/api/shoppinglistitems", {
+      try {
+        // Secuencial: si un ítem falla, no dejamos una lista incompleta.
+        for (const item of items) {
+          await apiFetch("/api/shoppinglistitems", {
             method: "POST",
             json: { shoppingListId: created.id, productId: item.productId, amount: item.amount },
-          }),
-        ),
-      );
+          });
+        }
+      } catch (error) {
+        // Compensación: borramos la lista recién creada antes de devolver el error.
+        await apiFetch(`/api/shoppinglists/${created.id}`, { method: "DELETE" }).catch(() => {});
+        throw error;
+      }
     }
 
     revalidatePath("/listas");
