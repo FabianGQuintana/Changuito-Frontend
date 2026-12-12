@@ -333,3 +333,38 @@ export async function deleteUserAction(id: string): Promise<ActionResult> {
   revalidatePath("/admin/usuarios");
   return { ok: true, message: "Usuario dado de baja (borrado lógico)." };
 }
+
+/** Rol del backend (UserRole: Admin = 1, User = 2). */
+export type UserRole = "Admin" | "User";
+
+export async function updateUserRoleAction(id: string, role: UserRole): Promise<ActionResult> {
+  const me = await requireAdmin();
+  // Espejo del 409 del backend: nadie puede quitarse su propio rol Admin.
+  if (me.id === id && role === "User") {
+    return { ok: false, error: "No podés quitarte tu propio rol de administrador." };
+  }
+  try {
+    // El backend no registra JsonStringEnumConverter: el enum viaja como número
+    // (Admin = 1, User = 2), verificado contra la API local (el texto da 400).
+    await apiFetch(`/api/users/${id}/role`, {
+      method: "PATCH",
+      json: { role: role === "Admin" ? 1 : 2 },
+    });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 409) {
+      const known =
+        error.message.includes("propio rol de administrador") ||
+        error.message.includes("quedaría sin administradores");
+      return {
+        ok: false,
+        error: known ? error.message : "No se pudo cambiar el rol de este usuario. Probá de nuevo.",
+      };
+    }
+    return toActionResult(error);
+  }
+  revalidatePath("/admin/usuarios");
+  return {
+    ok: true,
+    message: role === "Admin" ? "El usuario ahora es administrador." : "El usuario ya no es administrador.",
+  };
+}
