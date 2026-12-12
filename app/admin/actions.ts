@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ApiError, apiFetch } from "@/lib/api";
+import { toActionError } from "@/lib/actions";
 import { WEEK_DAYS, type ActionResult, type FormState } from "@/lib/admin";
 import { requireAdmin } from "@/lib/admin.server";
 import { invalidatePricesCache } from "@/lib/admin.server";
@@ -15,23 +16,22 @@ const done = (message: string): FormState => ({ ok: true, message, fieldErrors: 
 
 /** ProblemDetails de ASP.NET → errores por campo ("Name" → "name"). */
 function toFormState(error: unknown): FormState {
-  if (error instanceof ApiError) {
-    if (error.status === 401) redirect("/salir");
-    const fieldErrors: Record<string, string> = {};
-    for (const [key, messages] of Object.entries(error.fieldErrors)) {
-      const field = key.charAt(0).toLowerCase() + key.slice(1);
-      if (messages[0]) fieldErrors[field] = messages[0];
-    }
-    const hasFields = Object.keys(fieldErrors).length > 0;
-    return fail(hasFields ? "Revisá los campos marcados." : error.message, fieldErrors);
+  if (error instanceof ApiError && error.status === 401) redirect("/salir");
+  const result = toActionError(error);
+  if (result.ok) return done(result.message ?? "Listo.");
+  const fieldErrors: Record<string, string> = {};
+  for (const [key, message] of Object.entries(result.fieldErrors ?? {})) {
+    fieldErrors[key.charAt(0).toLowerCase() + key.slice(1)] = message;
   }
-  return fail("Ocurrió un error inesperado. Probá de nuevo.");
+  return fail(Object.keys(fieldErrors).length > 0 ? "Revisá los campos marcados." : result.error, fieldErrors);
 }
 
 function toActionResult(error: unknown): ActionResult {
-  const state = toFormState(error);
-  const firstField = Object.values(state.fieldErrors)[0];
-  return { ok: false, error: firstField ?? state.error ?? "Ocurrió un error inesperado." };
+  if (error instanceof ApiError && error.status === 401) redirect("/salir");
+  const result = toActionError(error);
+  if (result.ok) return { ok: true, message: result.message };
+  const firstField = Object.values(result.fieldErrors ?? {})[0];
+  return { ok: false, error: firstField ?? result.error };
 }
 
 const text = (data: FormData, key: string) => String(data.get(key) ?? "").trim();
