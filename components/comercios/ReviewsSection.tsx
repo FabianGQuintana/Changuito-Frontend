@@ -125,10 +125,12 @@ function ReviewForm({ retailId, onPublished }: { retailId: string; onPublished: 
       return;
     }
 
+    // Cuando result.ok es true, result.data es siempre Review (garantizado por la acción)
+    const reviewData: Review = result.data as Review;
     const fallbackName = user ? `${user.name} ${user.lastName.charAt(0)}.` : "Vos";
     onPublished({
-      ...result.data,
-      userName: result.data.userName === "Vos" ? fallbackName : result.data.userName,
+      ...reviewData,
+      userName: reviewData.userName === "Vos" ? fallbackName : reviewData.userName,
     });
     setScore(0);
     setCommentary("");

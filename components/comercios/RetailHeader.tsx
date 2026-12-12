@@ -49,11 +49,15 @@ export function RetailHeader({ retail }: { retail: Retail }) {
             className="btn-pop flex h-11 items-center gap-1.5 rounded-xl bg-mostaza px-4 text-sm font-bold text-verde-oscuro hover:bg-white dark:hover:bg-elevado">
             <NavigationIcon size={16} /> Cómo llegar
           </a>
-          {retail.url && (
+          {retail.url && /^https?:\/\//.test(retail.url) ? (
             <a href={retail.url} target="_blank" rel="noreferrer"
               className="flex h-11 items-center gap-1.5 rounded-xl border border-white/30 px-4 text-sm font-semibold hover:bg-white/10">
               <GlobeIcon size={16} /> Sitio web
             </a>
+          ) : (
+            <span className="text-xs text-white/75 flex items-center gap-1.5">
+              <GlobeIcon size={16} className="text-mostaza opacity-50" /> Sin URL
+            </span>
           )}
         </div>
       </div>

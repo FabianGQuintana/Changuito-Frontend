@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { apiFetch } from "@/lib/api";
-import { toActionError } from "@/lib/actions";
+import { ActionResult, toActionError } from "@/lib/actions";
 
 import type { Review } from "@/lib/comercios";
 
@@ -11,7 +11,7 @@ export async function createReviewAction(
   retailId: string,
   score: number,
   commentary: string,
-): Promise<{ ok: true; data: Review } | { ok: false; error: string; status?: number }> {
+): Promise<ActionResult<Review>> {
   try {
     const dto = await apiFetch<ReviewDto>("/api/reviews", {
       method: "POST",
@@ -31,7 +31,7 @@ export async function createReviewAction(
       },
     };
   } catch (error) {
-    return toActionError(error);
+    return toActionError(error) as ActionResult<Review>;
   }
 }
 
@@ -39,7 +39,7 @@ export async function createReportAction(
   priceId: string,
   newValue: number,
   description?: string,
-): Promise<{ ok: true; data: undefined } | { ok: false; error: string; status?: number }> {
+): Promise<ActionResult<void>> {
   try {
     await apiFetch("/api/reports", {
       method: "POST",

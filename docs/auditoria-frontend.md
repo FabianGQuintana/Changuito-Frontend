@@ -102,8 +102,8 @@ Regla: **un commit por lote**. Después de cada lote se ejecutan `npx tsc --noEm
 |---|---|---|---|
 | C1 | F-08 | Seguro | `withAdmin()` en las Server Actions del admin. ✅ Hecho. |
 | C2 | F-11, F-24 | Medio | Comparador público según sesión y mejora del 404. ✅ Hecho. |
-| C3 | F-09 | Riesgoso | Cabeceras estándar + CSP en Report-Only (Vercel). |
-| C4 | F-23, F-27, F-28 | Seguro | A11y menor, logging básico y limpieza del stash. |
+| C3 | F-09 | Riesgoso | Cabeceras estándar + CSP en Report-Only (Vercel). ✅ Hecho. |
+| C4 | F-23, F-27, F-28 | Seguro | A11y menor, logging básico y limpieza del stash. ✅ Hecho. |
 
 ### Fase D — Estructura (D2)
 

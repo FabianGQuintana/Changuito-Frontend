@@ -439,7 +439,7 @@ export function GuestComparatorView({
       ) : (
         <div className="flex flex-col gap-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-texto-suave dark:text-noche-suave">
+            <p className="text-sm text-texto-suave dark:text-noche-suave" aria-live="polite">
               {activeComparing ? "Actualizando precios…" : "Ordenados por cobertura y total más económico."}
             </p>
             <div role="tablist" aria-label="Tipo de comparación" className="flex rounded-xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie p-1">
