@@ -107,11 +107,13 @@ export function GuestComparatorView({
   totalProducts,
   categories,
   retails,
+  allowCustomCategories,
 }: {
   initialProducts: Product[];
   totalProducts: number;
   categories: Category[];
   retails: Retail[];
+  allowCustomCategories: boolean;
 }) {
   const geo = useGeolocation();
   const entries = useSyncExternalStore(subscribeDraft, getDraftSnapshot, getServerDraftSnapshot);
@@ -408,7 +410,7 @@ export function GuestComparatorView({
               initialProducts={initialProducts}
               totalProducts={totalProducts}
               categories={categories}
-              allowCustomCategories={false}
+              allowCustomCategories={allowCustomCategories}
               best={best}
               items={items}
               onAdd={addProduct}
@@ -416,7 +418,9 @@ export function GuestComparatorView({
             />
             <p className="rounded-2xl border border-mostaza/50 bg-mostaza/15 p-4 text-xs leading-relaxed text-texto-suave dark:text-noche-suave">
               <strong className="block text-sm text-verde dark:text-menta">¿Querés guardar esta lista?</strong>
-              Podés armar y comparar sin cuenta. Solo necesitás registrarte para guardar listas, crear categorías personales, dejar reseñas o reportar precios.
+              {allowCustomCategories
+                ? "Podés armar y comparar sin cuenta. Registrate para guardar listas, crear categorías personales, dejar reseñas o reportar precios."
+                : "Podés armar y comparar sin cuenta. Registrate para guardar listas, dejar reseñas o reportar precios."}
             </p>
           </div>
         </div>
