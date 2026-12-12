@@ -299,20 +299,24 @@ export async function deletePriceAction(id: string): Promise<ActionResult> {
 
 // ---------- Reportes ----------
 
-/** StatusReport del backend: 1 = aceptar (crea un precio nuevo), 2 = rechazar. */
-export async function resolveReportAction(id: string, accept: boolean): Promise<ActionResult> {
+/** StatusReport del backend: 1 = aprobar (crea un precio nuevo), 2 = rechazar. */
+export async function resolveReportAction(id: string, accept: boolean, resolutionNote?: string): Promise<ActionResult> {
   await requireAdmin();
   try {
-    await apiFetch(`/api/reports/${id}/resolve`, { method: "POST", json: { status: accept ? 1 : 2 } });
+    await apiFetch(`/api/reports/${id}/resolve`, {
+      method: "PATCH",
+      json: { status: accept ? 1 : 2, resolutionNote: resolutionNote?.trim() || null },
+    });
   } catch (error) {
     return toActionResult(error);
   }
   invalidatePricesCache();
   revalidatePath("/admin", "layout");
+  revalidatePath("/admin/reportes");
   return {
     ok: true,
     message: accept
-      ? "Reporte aceptado: se creó un precio nuevo con origen «Sugerencia aceptada»."
+      ? "Reporte aprobado: se creó un precio nuevo con origen «Sugerencia aceptada»."
       : "Reporte rechazado. El precio publicado no cambia.",
   };
 }

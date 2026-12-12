@@ -73,10 +73,7 @@ async function Reports({ searchParams }: { searchParams: Promise<RawSearchParams
               <td className={cellClass}><Badge tone={statusTone[r.status]}>{REPORT_STATUS_LABEL[r.status]}</Badge></td>
               <td className={cellClass}>
                 {r.status === "Pending" && (
-                  <ResolveButtons
-                    accept={resolveReportAction.bind(null, r.id, true)}
-                    reject={resolveReportAction.bind(null, r.id, false)}
-                  />
+                  <ResolveButtons resolve={resolveReportAction.bind(null, r.id)} />
                 )}
               </td>
             </tr>
