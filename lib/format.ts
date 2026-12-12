@@ -9,7 +9,27 @@ export function formatPrice(value: number): string {
 
 /** "95.000", "95000" o "95000,50" → 95000 / 95000.5. Devuelve NaN si no es un número. */
 export function parsePrice(text: string): number {
-  const clean = text.replace(/\$|\s/g, "").replace(/\./g, "").replace(",", ".");
+  const clean = text.replace(/\$|\s/g, "");
+  // Si hay coma, es formato AR: el punto es separador de miles, la coma es decimal
+  if (clean.includes(",")) {
+    // Reemplazar coma por punto, luego quitar puntos de miles (seguidos de 3 dígitos)
+    let result = clean.replace(",", ".");
+    // Quitar punto de miles si va seguido de 3 dígitos y no es el decimal final
+    result = result.replace(/\.[0-9]{3}(?![0-9])/g, "");
+    return result === "" ? NaN : Number(result);
+  }
+  // Sin coma: el punto puede ser decimal o de miles
+  // Si el punto va seguido de 3 o más dígitos, es separador de miles (ej: "95.000")
+  // Si va seguido de 1 o 2 dígitos, es decimal (ej: "12.5")
+  if (clean.includes(".")) {
+    const antesDespues = clean.split(".");
+    if (antesDespues[1] && antesDespues[1].length >= 3) {
+      // Punto de miles: quitarlo
+      return clean.replace(/\./g, "") === "" ? NaN : Number(clean.replace(/\./g, ""));
+    }
+    // Punto decimal: mantenerlo
+    return clean === "" ? NaN : Number(clean);
+  }
   return clean === "" ? NaN : Number(clean);
 }
 

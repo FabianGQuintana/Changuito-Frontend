@@ -293,7 +293,6 @@ export function compareRetails(
     });
 }
 
-/** Detalle producto por producto de la lista en un comercio. */
 export function linesForRetail(
   items: ShoppingListItem[],
   retailId: string,
