@@ -4,8 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ApiError, apiFetch } from "@/lib/api";
 import { WEEK_DAYS, type ActionResult, type FormState } from "@/lib/admin";
+import { requireAdmin } from "@/lib/admin.server";
 import { invalidatePricesCache } from "@/lib/admin.server";
-import { invalidateProductsCache } from "@/lib/catalogo.server";
+import { invalidateProductsCache } from "@/lib/catalogo.server";
 
 // ---------- Utilidades ----------
 
@@ -82,6 +83,7 @@ const hhmm = (time: string) => time.slice(0, 5);
 // ---------- Categorías ----------
 
 export async function saveCategoryAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
   const id = text(formData, "id");
   const body = { name: text(formData, "name"), description: text(formData, "description") || null };
   const errors = required({ name: body.name }, { name: "El nombre" });
@@ -98,6 +100,7 @@ export async function saveCategoryAction(_prev: FormState, formData: FormData): 
 }
 
 export async function deleteCategoryAction(id: string): Promise<ActionResult> {
+  await requireAdmin();
   try {
     await apiFetch(`/api/categories/${id}`, { method: "DELETE" });
   } catch (error) {
@@ -110,6 +113,7 @@ export async function deleteCategoryAction(id: string): Promise<ActionResult> {
 // ---------- Productos ----------
 
 export async function saveProductAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
   const id = text(formData, "id");
   const body = {
     name: text(formData, "name"),
@@ -140,6 +144,7 @@ export async function saveProductAction(_prev: FormState, formData: FormData): P
 }
 
 export async function deleteProductAction(id: string): Promise<ActionResult> {
+  await requireAdmin();
   try {
     await apiFetch(`/api/products/${id}`, { method: "DELETE" });
   } catch (error) {
@@ -154,6 +159,7 @@ export async function deleteProductAction(id: string): Promise<ActionResult> {
 // ---------- Supermercados (comercio + dirección + horario) ----------
 
 export async function saveRetailAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
   const id = text(formData, "id");
   const addressId = text(formData, "addressId");
   const retail = {
@@ -235,6 +241,7 @@ export async function saveRetailAction(_prev: FormState, formData: FormData): Pr
 }
 
 export async function deleteRetailAction(id: string): Promise<ActionResult> {
+  await requireAdmin();
   try {
     await apiFetch(`/api/retails/${id}`, { method: "DELETE" });
   } catch (error) {
@@ -248,6 +255,7 @@ export async function deleteRetailAction(id: string): Promise<ActionResult> {
 // ---------- Precios ----------
 
 export async function savePriceAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
   const id = text(formData, "id");
   const value = Number(decimalText(text(formData, "value")));
   const quantity = text(formData, "quantity");
@@ -278,6 +286,7 @@ export async function savePriceAction(_prev: FormState, formData: FormData): Pro
 }
 
 export async function deletePriceAction(id: string): Promise<ActionResult> {
+  await requireAdmin();
   try {
     await apiFetch(`/api/prices/${id}`, { method: "DELETE" });
   } catch (error) {
@@ -292,6 +301,7 @@ export async function deletePriceAction(id: string): Promise<ActionResult> {
 
 /** StatusReport del backend: 1 = aceptar (crea un precio nuevo), 2 = rechazar. */
 export async function resolveReportAction(id: string, accept: boolean): Promise<ActionResult> {
+  await requireAdmin();
   try {
     await apiFetch(`/api/reports/${id}/resolve`, { method: "POST", json: { status: accept ? 1 : 2 } });
   } catch (error) {
@@ -310,6 +320,7 @@ export async function resolveReportAction(id: string, accept: boolean): Promise<
 // ---------- Usuarios ----------
 
 export async function deleteUserAction(id: string): Promise<ActionResult> {
+  await requireAdmin();
   try {
     await apiFetch(`/api/users/${id}`, { method: "DELETE" });
   } catch (error) {

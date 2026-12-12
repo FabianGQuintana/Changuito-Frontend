@@ -100,7 +100,7 @@ Regla: **un commit por lote**. Después de cada lote se ejecutan `npx tsc --noEm
 
 | Lote | Hallazgos | Tipo | Contenido |
 |---|---|---|---|
-| C1 | F-08 | Seguro | `withAdmin()` en las Server Actions del admin. |
+| C1 | F-08 | Seguro | `withAdmin()` en las Server Actions del admin. ✅ Hecho. |
 | C2 | F-11, F-24 | Medio | Comparador público según sesión y mejora del 404. |
 | C3 | F-09 | Riesgoso | Cabeceras estándar + CSP en Report-Only (Vercel). |
 | C4 | F-23, F-27, F-28 | Seguro | A11y menor, logging básico y limpieza del stash. |
@@ -173,19 +173,18 @@ Se propone un endpoint de agregados para el dashboard (usuarios, listas, reporte
 |---|---|
 | Auditoría Fase 1 | Completa |
 | Fase A (A1–A4) | **Completa** |
-| Fase B | Pendiente |
+| Fase B (B1–B3) | **Completa** |
 | Fase C | Pendiente |
 | Fase D2 | Pendiente, después de revisar Fase A |
 | D1 | Derivado al backend |
 
-### Commits de la Fase A
+### Commits de la Fase B
 
 | Lote | Commit | Resumen |
 |---|---|---|
-| A1 | `d877c85` | Ocultar el formulario de cambio de contraseña hasta que exista el endpoint. |
-| A2 | `1e8acb4` | Preservar horarios por día al editar supermercados; editor por día con “aplicar a todos”. |
-| A3 | `3580bcb` | Evitar listas a medias al borrar ítems o guardar borradores. |
-| A4 | `e37fbdf` | Debounce de cantidades y guarda de orden en la comparación. |
+| B1 | `3192616` | Eliminar `compareRetails` (dead code), `FieldErrorFor` (sin uso), unificar `parsePrice` y corregir formato de precios. |
+| B2 | `2dd654c` | Extraer `TOKEN_COOKIE` a `lib/auth.constants.ts`; unificar `parseApiDate` en `formatRelativeDate/formatDate/formatDateTime` para corregir desfase de -3 h; actualizar `proxy.ts` y `app/salir/route.ts` para importar desde el nuevo módulo. |
+| B3 | `06af0c8` | Extraer `ActionResult`, `toActionError`, `profileErrorFrom` y `passwordErrorFrom` a `lib/actions.ts` y actualizar `app/mi-cuenta/actions.ts` para usar los helpers compartidos. |
 
 Cada lote se validó con `npx tsc --noEmit`, `npm run lint` y `npm run build`.
 
