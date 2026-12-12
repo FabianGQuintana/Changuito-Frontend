@@ -19,7 +19,7 @@ import { Modal } from "@/components/ui/Modal";
 import { ProductThumb } from "@/components/ui/ProductThumb";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { Toast, useToast } from "@/components/ui/Toast";
-import { formatPrice, formatRelativeDate, parsePrice, plural } from "@/lib/format";
+import { formatPrice, formatRelativeDate, parsePrice, plural, validatePrice } from "@/lib/format";
 import type { BackendComparisonResult } from "@/lib/comparacion";
 import type { Product } from "@/lib/catalogo";
 import type { Category } from "@/lib/catalogo";
