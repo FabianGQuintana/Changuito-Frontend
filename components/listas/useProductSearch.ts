@@ -1,40 +1,22 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
-import type { Product, Category } from "@/lib/catalogo";
+import { useEffect, useState } from "react";
+import type { Product } from "@/lib/catalogo";
 
-type UseProductSearchReturn = {
-  search: string;
-  setSearch: (v: string) => void;
-  categoryId: string | null;
-  setCategoryId: (v: string | null) => void;
-  unfilteredProducts: Product[];
-  setUnfilteredProducts: (v: Product[]) => void;
-  remoteProducts: Product[];
-  setRemoteProducts: (v: Product[]) => void;
-  remoteTotal: number;
-  setRemoteTotal: (v: number) => void;
-  loading: boolean;
-  setLoading: (v: boolean) => void;
-  loadingMore: boolean;
-  setLoadingMore: (v: boolean) => void;
-  products: Product[];
-  total: number;
-  isLoading: boolean;
-  loadMore: () => void;
-};
+const PAGE_SIZE = 40;
 
 /**
- * Hook compartido para la búsqueda y filtrado de productos en ProductPicker.
- * Encapsula la lógica de fetch paginado, categorías y estados remotos.
+ * Búsqueda paginada de productos contra /api/catalogo/productos.
+ * Mantiene la lista inicial sin filtrar y consulta al servidor cuando hay
+ * búsqueda o categoría activa, para soportar catálogos grandes (SEPA).
  */
-export function useProductSearch(
-  initialProducts: Product[],
-  totalProducts: number,
-  categories: Category[],
-): UseProductSearchReturn {
-  const PAGE_SIZE = 40;
-
+export function useProductSearch({
+  initialProducts,
+  totalProducts,
+}: {
+  initialProducts: Product[];
+  totalProducts: number;
+}) {
   const [search, setSearch] = useState("");
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [unfilteredProducts, setUnfilteredProducts] = useState<Product[]>(initialProducts);
@@ -44,11 +26,7 @@ export function useProductSearch(
   const [loadingMore, setLoadingMore] = useState(false);
 
   const isFiltered = search.trim() !== "" || categoryId !== null;
-  const products = isFiltered ? remoteProducts : unfilteredProducts;
-  const total = isFiltered ? remoteTotal : totalProducts;
-  const isLoading = isFiltered && loading;
 
-  // Búsqueda paginada en servidor
   useEffect(() => {
     const trimmed = search.trim();
     if (!trimmed && !categoryId) return;
@@ -82,9 +60,10 @@ export function useProductSearch(
     if (loadingMore) return;
     setLoadingMore(true);
     try {
+      const current = isFiltered ? remoteProducts : unfilteredProducts;
       const params = new URLSearchParams({
         limit: String(PAGE_SIZE),
-        offset: String(products.length),
+        offset: String(current.length),
       });
       if (search.trim()) params.set("q", search.trim());
       if (categoryId) params.set("categoryId", categoryId);
@@ -110,24 +89,20 @@ export function useProductSearch(
     }
   }
 
+  const products = isFiltered ? remoteProducts : unfilteredProducts;
+  const total = isFiltered ? remoteTotal : totalProducts;
+  const isLoading = isFiltered && loading;
+
   return {
     search,
     setSearch,
     categoryId,
     setCategoryId,
-    unfilteredProducts,
-    setUnfilteredProducts,
-    remoteProducts,
-    setRemoteProducts,
-    remoteTotal,
-    setRemoteTotal,
-    loading,
-    setLoading,
-    loadingMore,
-    setLoadingMore,
     products,
     total,
     isLoading,
+    loadingMore,
     loadMore,
+    PAGE_SIZE,
   };
 }
