@@ -26,7 +26,7 @@ import {
   fromBackendComparison,
   type BackendComparisonResult,
 } from "@/lib/comparacion";
-import { formatPrice, formatRelativeDate, parsePrice, plural } from "@/lib/format";
+import { formatPrice, formatRelativeDate, plural, validatePrice } from "@/lib/format";
 import type { ShoppingListDetail } from "@/lib/listas";
 
 export function ListDetailView({
@@ -462,11 +462,10 @@ function ReferencePriceModal({ open, current, onClose, onSave }: {
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (pending) return;
-    const price = parsePrice(value);
-    if (Number.isNaN(price)) return setError("Ingresá un precio de referencia.");
-    if (price < 0) return setError("El precio no puede ser negativo.");
+    const parsed = validatePrice(value, { allowZero: true, requiredMessage: "Ingresá un precio de referencia." });
+    if (parsed.error || parsed.value === null) return setError(parsed.error ?? "Ingresá un precio de referencia.");
     setPending(true);
-    const err = await onSave(price);
+    const err = await onSave(parsed.value);
     setPending(false);
     if (err) setError(err);
   }

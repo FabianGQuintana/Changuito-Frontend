@@ -6,7 +6,7 @@ import { createListAction, deleteListAction } from "@/app/listas/actions";
 import { Changuito } from "@/components/auth/Changuito";
 import { useUser } from "@/components/providers/UserProvider";
 import { Modal } from "@/components/ui/Modal";
-import { formatPrice, formatRelativeDate, parsePrice } from "@/lib/format";
+import { formatPrice, formatRelativeDate, validatePrice } from "@/lib/format";
 import type { ShoppingListSummary } from "@/lib/listas";
 
 const CELEBRATION_MS = 1100;
@@ -225,20 +225,19 @@ function CreateListModal({ open, existing, onClose, onCreated }: {
     e.preventDefault();
     if (saving || done) return;
 
-    // Mismas reglas que el backend: nombre obligatorio (máx. 100), único por usuario; precio obligatorio
+    // Mismas reglas que el backend: nombre obligatorio (máx. 100), único por usuario; precio decimal(18,2) >= 0
     const nameList = name.trim();
-    const referencePrice = parsePrice(price);
+    const parsedPrice = validatePrice(price, { allowZero: true, requiredMessage: "Ingresá un precio de referencia." });
     const next: typeof errors = {};
     if (!nameList) next.name = "Ingresá un nombre.";
     else if (nameList.length > 100) next.name = "Máximo 100 caracteres.";
     else if (existing.some((l) => l.nameList.toLowerCase() === nameList.toLowerCase())) next.name = "Ya tenés una lista con ese nombre.";
-    if (Number.isNaN(referencePrice)) next.price = "Ingresá un precio de referencia.";
-    else if (referencePrice < 0) next.price = "El precio no puede ser negativo.";
+    if (parsedPrice.error) next.price = parsedPrice.error;
     setErrors(next);
-    if (Object.keys(next).length > 0) return;
+    if (Object.keys(next).length > 0 || parsedPrice.value === null) return;
 
     setSaving(true);
-    const result = await createListAction(nameList, referencePrice);
+    const result = await createListAction(nameList, parsedPrice.value);
     if (!result.ok) {
       setSaving(false);
       if (result.status === 409) setErrors({ name: result.error });

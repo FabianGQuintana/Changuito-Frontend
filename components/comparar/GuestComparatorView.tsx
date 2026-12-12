@@ -35,7 +35,7 @@ import {
   fromBackendComparison,
   type BackendComparisonResult,
 } from "@/lib/comparacion";
-import { formatPrice, parsePrice, plural } from "@/lib/format";
+import { formatPrice, plural, validatePrice } from "@/lib/format";
 import type { ShoppingListItem } from "@/lib/listas";
 
 const STORAGE_KEY = "changuito_lista_rapida_v1";
@@ -781,15 +781,15 @@ function SaveDraftModal({
     if (pending) return;
 
     const nameList = name.trim();
-    const referencePrice = parsePrice(price);
+    const parsed = validatePrice(price, { allowZero: true, requiredMessage: "Ingresá un precio de referencia válido." });
     if (!nameList) return setError("Ingresá un nombre para tu lista.");
     if (nameList.length > 100) return setError("Máximo 100 caracteres.");
-    if (Number.isNaN(referencePrice) || referencePrice < 0) return setError("Ingresá un precio de referencia válido.");
+    if (parsed.error || parsed.value === null) return setError(parsed.error ?? "Ingresá un precio de referencia válido.");
 
     setPending(true);
     const result = await saveDraftAsListAction(
       nameList,
-      referencePrice,
+      parsed.value,
       items.map((i) => ({ productId: i.productId, amount: i.amount })),
     );
     setPending(false);

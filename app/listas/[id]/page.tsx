@@ -21,16 +21,20 @@ export default function ListaPage({ params }: PageProps<"/listas/[id]">) {
 
 async function Detail({ params }: { params: PageProps<"/listas/[id]">["params"] }) {
   const { id } = await params;
-  const [list, comparison, catalog, categories, retails, customCategories] = await Promise.all([
+  const [list, catalog, categories, retails, customCategories] = await Promise.all([
     getListById(id),
-    getListComparison(id),
     searchProducts({ limit: 40, offset: 0 }),
     getCategories(),
     getRetails(),
     getCustomCategories(),
   ]);
   if (!list) notFound();
-  const listProducts = await getProductsByIds(list.items.map((item) => item.productId));
+  const [comparison, listProducts] = list.items.length > 0
+    ? await Promise.all([
+        getListComparison(id),
+        getProductsByIds(list.items.map((item) => item.productId)),
+      ])
+    : [null, []];
   return (
     <ListDetailView
       initialList={list}
