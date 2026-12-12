@@ -1,6 +1,6 @@
 "use server";
 
-import { ApiError } from "@/lib/api";
+import { toActionError } from "@/lib/actions";
 import { HOME_AFTER_LOGIN, loginWithCredentials } from "@/lib/auth";
 import type { LoginState } from "@/lib/definitions";
 
@@ -23,11 +23,19 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
   try {
     await loginWithCredentials(values.email, password, values.remember);
   } catch (error) {
-    if (error instanceof ApiError && (error.status === 400 || error.status === 401 || error.status === 404)) {
-      return { ok: false, errors: {}, values, message: "Correo o contraseña incorrectos." };
+    const result = toActionError(error);
+    const fieldErrors = result.ok ? undefined : result.fieldErrors;
+    if (fieldErrors?.email || fieldErrors?.password) {
+      return {
+        ok: false,
+        errors: {
+          ...(fieldErrors.email ? { email: fieldErrors.email } : {}),
+          ...(fieldErrors.password ? { password: fieldErrors.password } : {}),
+        },
+        values,
+      };
     }
-    const message = error instanceof ApiError ? error.message : "Ocurrió un error inesperado. Probá de nuevo.";
-    return { ok: false, errors: {}, values, message };
+    return { ok: false, errors: {}, values, message: result.ok ? undefined : result.error };
   }
 
   return { ok: true, errors: {}, values, redirectTo: HOME_AFTER_LOGIN };
