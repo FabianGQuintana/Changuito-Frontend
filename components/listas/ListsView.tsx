@@ -241,7 +241,7 @@ function CreateListModal({ open, existing, onClose, onCreated }: {
     const result = await createListAction(nameList, referencePrice);
     if (!result.ok) {
       setSaving(false);
-      if (result.status === 409) setErrors({ name: result.error });
+      if (result.fieldErrors?.name) setErrors({ name: result.fieldErrors.name });
       else setErrors({ form: result.error });
       return;
     }
@@ -249,7 +249,7 @@ function CreateListModal({ open, existing, onClose, onCreated }: {
     setSaving(false);
     setDone(true);
     setTimeout(() => {
-      onCreated(result.data);
+      if (result.data) onCreated(result.data);
     }, CELEBRATION_MS);
   }
 

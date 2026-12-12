@@ -82,9 +82,11 @@ export function ProductPicker({
       onToast(result.error);
       return;
     }
+    const newLinkId = result.data?.linkId;
+    if (!newLinkId) return;
     setCustom((prev) => prev.map((c) => c.id !== activeCustom.id ? c : {
       ...c,
-      productLinks: { ...c.productLinks, [productId]: result.data.linkId },
+      productLinks: { ...c.productLinks, [productId]: newLinkId },
     }));
   }
 
@@ -249,6 +251,7 @@ export function ProductPicker({
           onCreate={async (name) => {
             const result = await createCustomCategoryAction(name);
             if (!result.ok) return result.error;
+            if (!result.data) return "No se pudo crear la categoría. Probá de nuevo.";
             const category: CustomCategory = { id: result.data.id, name: result.data.name, productLinks: {} };
             setCustom((prev) => [...prev, category]);
             setCustomId(category.id);
