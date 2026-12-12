@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { TOKEN_COOKIE } from "@/lib/api";
+import { TOKEN_COOKIE } from "@/lib/auth.constants";
 
 // Rutas de autenticación (si ya inició sesión, redirigen al inicio de sus listas).
 const AUTH_ROUTES = ["/login", "/register"];
