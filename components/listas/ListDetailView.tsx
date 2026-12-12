@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { useComparison } from "@/components/listas/useComparison";
 import {
   addListItemAction,
   clearListItemsAction,
@@ -18,16 +19,24 @@ import { Modal } from "@/components/ui/Modal";
 import { ProductThumb } from "@/components/ui/ProductThumb";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { Toast, useToast } from "@/components/ui/Toast";
-import { bestPrices, type Category, type CustomCategory, type Product } from "@/lib/catalogo";
-import { CORRIENTES_CENTER, type Retail } from "@/lib/comercios";
-import {
-  DEFAULT_RADIUS_KM,
-  filterComparisonsByRadius,
-  fromBackendComparison,
-  type BackendComparisonResult,
-} from "@/lib/comparacion";
-import { formatPrice, formatRelativeDate, plural, validatePrice } from "@/lib/format";
+import { formatPrice, formatRelativeDate, parsePrice, plural } from "@/lib/format";
+import type { BackendComparisonResult } from "@/lib/comparacion";
+import type { Product } from "@/lib/catalogo";
+import type { Category } from "@/lib/catalogo";
+import type { Retail } from "@/lib/comercios";
+import type { CustomCategory } from "@/lib/catalogo";
 import type { ShoppingListDetail } from "@/lib/listas";
+
+const AMOUNT_DEBOUNCE_MS = 450;
+
+type AmountEntry = {
+  itemId: string;
+  /** Último valor confirmado por el servidor. Sirve para revertir si falla el siguiente guardado. */
+  confirmed: number;
+  latest: number;
+  timer: ReturnType<typeof setTimeout> | null;
+  requestId: number;
+};
 
 export function ListDetailView({
   initialList,
@@ -65,35 +74,35 @@ export function ListDetailView({
   const [editing, setEditing] = useState<"name" | "price" | "clear" | null>(null);
   const [clearing, setClearing] = useState(false);
 
-  const productById = useMemo(() => new Map(knownProducts.map((p) => [p.id, p])), [knownProducts]);
-  const derived = useMemo(
-    () => fromBackendComparison(comparison, retails, knownProducts),
-    [comparison, retails, knownProducts],
-  );
-  const { comparisons: nearbyComparisons } = useMemo(
-    () => filterComparisonsByRadius(derived.comparisons, CORRIENTES_CENTER, DEFAULT_RADIUS_KM),
-    [derived.comparisons],
-  );
-  const nearbyRetailIds = useMemo(() => new Set(nearbyComparisons.map((c) => c.retail.id)), [nearbyComparisons]);
-  const best = useMemo(
-    () => bestPrices(derived.prices.filter((p) => nearbyRetailIds.has(p.retailId))),
-    [derived.prices, nearbyRetailIds],
-  );
+  // Cada refresco de comparación lleva un id: las respuestas viejas se descartan.
+  const comparisonRequestId = useRef(0);
+  // Cantidades pendientes: una entrada por producto, con su timer y el último valor confirmado.
+  const amountEntries = useRef(new Map<string, AmountEntry>());
+  const amountRequestSeq = useRef(0);
 
-  // Estimación: el comercio más barato dentro del radio de 10 km y cuánto se ahorra frente al más caro
-  const estimate = useMemo(() => {
-    const comparable = nearbyComparisons.filter((c) => c.comparable);
-    const cheapest = nearbyComparisons.find((c) => c.cheapest) ?? comparable[0] ?? null;
-    const maxTotal = comparable.length ? Math.max(...comparable.map((c) => c.total)) : 0;
-    return { cheapest, savings: cheapest ? Math.max(0, maxTotal - cheapest.total) : 0, retailsCount: comparable.length };
-  }, [nearbyComparisons]);
+  useEffect(() => {
+    const entries = amountEntries.current;
+    return () => {
+      for (const entry of entries.values()) {
+        if (entry.timer) clearTimeout(entry.timer);
+      }
+      entries.clear();
+      comparisonRequestId.current += 1;
+    };
+  }, []);
+
+  const productById = useMemo(() => new Map(knownProducts.map((p) => [p.id, p])), [knownProducts]);
+  const { derived, nearbyComparisons, best, estimate } = useComparison(comparison, retails, knownProducts);
 
   async function refreshComparison(hasItems: boolean) {
+    const requestId = ++comparisonRequestId.current;
     if (!hasItems) {
       setComparison(null);
       return;
     }
     const res = await getListComparisonAction(list.id);
+    // Si mientras tanto hubo otro refresco (o se vació la lista), esta respuesta ya no sirve.
+    if (requestId !== comparisonRequestId.current) return;
     if (res.ok) setComparison(res.data);
   }
 
@@ -106,9 +115,25 @@ export function ListDetailView({
     });
   }
 
+  function cancelPendingAmount(productId: string) {
+    const entry = amountEntries.current.get(productId);
+    if (entry?.timer) clearTimeout(entry.timer);
+    amountEntries.current.delete(productId);
+  }
+
+  function cancelAllPendingAmounts() {
+    for (const entry of amountEntries.current.values()) {
+      if (entry.timer) clearTimeout(entry.timer);
+    }
+    amountEntries.current.clear();
+  }
+
   async function addProduct(product: Product) {
     const productId = product.id;
     const existing = list.items.find((i) => i.productId === productId);
+    // Si había un cambio de cantidad esperando, lo descartamos: la respuesta del alta manda.
+    cancelPendingAmount(productId);
+
     const result = await addListItemAction(list.id, productId, 1);
     if (!result.ok) {
       showToast(result.error);
@@ -128,36 +153,72 @@ export function ListDetailView({
     void refreshComparison(true);
   }
 
-  async function changeAmount(productId: string, amount: number) {
+  function changeAmount(productId: string, amount: number) {
     const item = list.items.find((i) => i.productId === productId);
     if (!item) return;
 
-    const previousAmount = item.amount;
-    touch({ items: list.items.map((i) => (i.id === item.id ? { ...i, amount } : i)) });
-
-    const result = await updateListItemAction(list.id, item.id, amount);
-    if (!result.ok) {
-      setList((prev) => ({
-        ...prev,
-        items: prev.items.map((i) => (i.id === item.id ? { ...i, amount: previousAmount } : i)),
-      }));
-      showToast(result.error);
-      return;
-    }
-
-    const saved = result.data;
+    // Optimista inmediato; el último valor confirmado queda en la entrada para revertir.
     setList((prev) => ({
       ...prev,
-      items: prev.items.map((i) => (i.id === saved.id ? saved : i)),
+      items: prev.items.map((i) => (i.id === item.id ? { ...i, amount } : i)),
       lastModifiedAt: new Date().toISOString(),
     }));
-    void refreshComparison(true);
+
+    let entry = amountEntries.current.get(productId);
+    if (!entry) {
+      entry = { itemId: item.id, confirmed: item.amount, latest: amount, timer: null, requestId: 0 };
+      amountEntries.current.set(productId, entry);
+    } else {
+      entry.latest = amount;
+    }
+
+    if (entry.timer) clearTimeout(entry.timer);
+    const currentEntry = entry;
+
+    currentEntry.timer = setTimeout(() => {
+      currentEntry.timer = null;
+      const requestId = ++amountRequestSeq.current;
+      currentEntry.requestId = requestId;
+
+      void updateListItemAction(list.id, currentEntry.itemId, currentEntry.latest).then((result) => {
+        // Si el producto se quitó o se vació la lista, esta respuesta ya no aplica.
+        if (amountEntries.current.get(productId) !== currentEntry) return;
+
+        if (!result.ok) {
+          // Si hay un cambio más nuevo esperando, no lo pisamos con este error.
+          if (currentEntry.requestId !== requestId || currentEntry.timer) return;
+          amountEntries.current.delete(productId);
+          setList((prev) => ({
+            ...prev,
+            items: prev.items.map((i) =>
+              i.id === currentEntry.itemId ? { ...i, amount: currentEntry.confirmed } : i),
+          }));
+          showToast(result.error);
+          return;
+        }
+
+        const saved = result.data;
+        currentEntry.confirmed = saved.amount;
+
+        // Solo aplicamos la respuesta si es la última y no hay otro cambio pendiente.
+        if (currentEntry.requestId !== requestId || currentEntry.timer) return;
+
+        amountEntries.current.delete(productId);
+        setList((prev) => ({
+          ...prev,
+          items: prev.items.map((i) => (i.id === saved.id ? saved : i)),
+          lastModifiedAt: new Date().toISOString(),
+        }));
+        void refreshComparison(true);
+      });
+    }, AMOUNT_DEBOUNCE_MS);
   }
 
   async function removeProduct(productId: string) {
     const item = list.items.find((i) => i.productId === productId);
     if (!item) return;
 
+    cancelPendingAmount(productId);
     const previousItems = list.items;
     touch({ items: list.items.filter((i) => i.id !== item.id) });
 
@@ -175,6 +236,7 @@ export function ListDetailView({
   async function clearList() {
     if (clearing) return;
     setClearing(true);
+    cancelAllPendingAmounts();
     const result = await clearListItemsAction(list.id, list.items.map((i) => i.id));
     setClearing(false);
 
@@ -185,7 +247,7 @@ export function ListDetailView({
     }
 
     touch({ items: [] });
-    setComparison(null);
+    void refreshComparison(false);
     setEditing(null);
     showToast("Lista vaciada");
   }

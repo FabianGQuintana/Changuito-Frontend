@@ -163,11 +163,6 @@ export function ReadOnlyField({ label, value, span }: { label: string; value: st
   );
 }
 
-export function FieldErrorFor({ name }: { name: string }) {
-  const error = useContext(FormErrorsContext)[name];
-  return error ? <span role="alert" className="text-xs font-medium text-naranja-texto dark:text-naranja-claro sm:col-span-2">{error}</span> : null;
-}
-
 /** Error del campo `name` en el formulario que lo contiene (para campos personalizados). */
 export function useFieldError(name: string): string | undefined {
   return useContext(FormErrorsContext)[name];

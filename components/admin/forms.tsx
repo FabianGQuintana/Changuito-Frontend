@@ -7,6 +7,7 @@ import {
 import { DATA_SOURCE_OPTIONS, dataSourceLabel, formatMoney, type AdminCategory, type AdminPrice, type AdminProduct, type AdminRetail } from "@/lib/admin";
 import { FormDialog, ReadOnlyField, SelectField, TextAreaField, TextField } from "./FormDialog";
 import { ProductSearchField } from "./ProductSearchField";
+import { ScheduleFields } from "./ScheduleFields";
 import { btnPrimary } from "./ui";
 
 // Formularios en modal de cada sección. Se arman en el servidor con los datos de la fila
@@ -48,8 +49,6 @@ export function ProductFormDialog({ product, categories }: { product?: AdminProd
 }
 
 export function RetailFormDialog({ retail }: { retail?: AdminRetail }) {
-  // El horario del formulario se carga igual para los 7 días: se muestra el de hoy como punto de partida
-  const sample = retail?.schedules[0];
   const sources = [...DATA_SOURCE_OPTIONS] as { value: string; label: string }[];
   if (retail?.dataSource && !sources.some((o) => o.value.toLowerCase() === retail.dataSource.toLowerCase())) {
     sources.push({ value: retail.dataSource, label: dataSourceLabel(retail.dataSource) });
@@ -69,8 +68,7 @@ export function RetailFormDialog({ retail }: { retail?: AdminRetail }) {
       <TextField name="streetNumber" label="Altura" defaultValue={retail?.streetNumber || ""} placeholder="1250" inputMode="numeric" />
       <TextField name="latitude" label="Latitud" defaultValue={retail?.latitude} placeholder="-27.4692" inputMode="decimal" />
       <TextField name="longitude" label="Longitud" defaultValue={retail?.longitude} placeholder="-58.8306" inputMode="decimal" />
-      <TextField name="opening" label="Abre" type="time" defaultValue={sample?.opening} hint="Se aplica a los 7 días." />
-      <TextField name="closing" label="Cierra" type="time" defaultValue={sample?.closing} />
+      <ScheduleFields initial={retail?.schedules ?? []} />
       <SelectField name="dataSource" label="Fuente de datos" defaultValue={retail?.dataSource || "Manual"} options={sources} />
       <TextField name="url" label="URL del sitio (opcional)" defaultValue={retail?.url} placeholder="https://…" inputMode="url" />
     </FormDialog>

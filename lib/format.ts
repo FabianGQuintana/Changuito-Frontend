@@ -1,5 +1,7 @@
 // Formatos para mostrar datos (se usan en el servidor y en el cliente)
 
+import { parseApiDate } from "./admin";
+
 const pesos = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
 
 /** 95000 → "$ 95.000" */
@@ -12,7 +14,27 @@ export const MAX_PRICE = 999_999_999_999.99;
 
 /** "95.000", "95000" o "95000,50" → 95000 / 95000.5. Devuelve NaN si no es un número. */
 export function parsePrice(text: string): number {
-  const clean = text.replace(/\$|\s/g, "").replace(/\./g, "").replace(",", ".");
+  const clean = text.replace(/\$|\s/g, "");
+  // Si hay coma, es formato AR: el punto es separador de miles, la coma es decimal
+  if (clean.includes(",")) {
+    // Reemplazar coma por punto, luego quitar puntos de miles (seguidos de 3 dígitos)
+    let result = clean.replace(",", ".");
+    // Quitar punto de miles si va seguido de 3 dígitos y no es el decimal final
+    result = result.replace(/\.[0-9]{3}(?![0-9])/g, "");
+    return result === "" ? NaN : Number(result);
+  }
+  // Sin coma: el punto puede ser decimal o de miles
+  // Si el punto va seguido de 3 o más dígitos, es separador de miles (ej: "95.000")
+  // Si va seguido de 1 o 2 dígitos, es decimal (ej: "12.5")
+  if (clean.includes(".")) {
+    const antesDespues = clean.split(".");
+    if (antesDespues[1] && antesDespues[1].length >= 3) {
+      // Punto de miles: quitarlo
+      return clean.replace(/\./g, "") === "" ? NaN : Number(clean.replace(/\./g, ""));
+    }
+    // Punto decimal: mantenerlo
+    return clean === "" ? NaN : Number(clean);
+  }
   return clean === "" ? NaN : Number(clean);
 }
 
@@ -49,7 +71,7 @@ export function validatePrice(
 
 /** Fecha relativa corta: "hoy, 10:12", "ayer", "2 dic." */
 export function formatRelativeDate(iso: string): string {
-  const date = new Date(iso);
+  const date = parseApiDate(iso);
   const today = new Date();
   const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const days = Math.round((startOfDay(today) - startOfDay(date)) / 86_400_000);
@@ -63,14 +85,14 @@ export function formatRelativeDate(iso: string): string {
 
 /** "8 dic. 2026" */
 export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("es-AR", { day: "numeric", month: "short", year: "numeric" });
+  return new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "short", year: "numeric" }).format(parseApiDate(iso));
 }
 
 /** "8 dic., 10:12" */
 export function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString("es-AR", {
+  return new Intl.DateTimeFormat("es-AR", {
     day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
-  });
+  }).format(parseApiDate(iso));
 }
 
 /** 1 → "1 producto", 3 → "3 productos" */

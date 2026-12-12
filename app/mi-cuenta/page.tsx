@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
 import { ApiError } from "@/lib/api";
-import PasswordForm from "@/components/cuenta/PasswordForm";
 import ProfileForm from "@/components/cuenta/ProfileForm";
 import { getCurrentUser } from "@/lib/user";
 
@@ -78,11 +77,8 @@ async function AccountDetails() {
         <ProfileForm initial={{ name: user.name, lastName: user.lastName, email: user.email }} />
       </section>
 
-      <section aria-labelledby="contrasena" className={cardClass}>
-        <h2 id="contrasena" className="font-titulo text-xl font-bold">Contraseña</h2>
-        <p className="mt-1 text-sm text-texto-suave dark:text-noche-suave">Para cambiarla necesitamos tu contraseña actual.</p>
-        <PasswordForm />
-      </section>
+      {/* Cambio de contraseña: oculto hasta que el backend exponga PUT /api/users/{id}/password.
+          La action y el formulario quedan listos en app/mi-cuenta/actions.ts y components/cuenta/PasswordForm.tsx. */}
     </div>
   );
 }

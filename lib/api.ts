@@ -1,6 +1,8 @@
 import "server-only";
 import { cookies } from "next/headers";
 
+import { TOKEN_COOKIE } from "./auth.constants";
+
 /**
  * Helper para hablar con la API de Changuito (backend en ASP.NET Core).
  * Ejemplos:
@@ -12,8 +14,10 @@ import { cookies } from "next/headers";
  *   });
  */
 
-/** Nombre de la cookie httpOnly donde guardamos el JWT al iniciar sesión. */
-export const TOKEN_COOKIE = "changuito_token";
+/** Devuelve el JWT guardado en la cookie, o undefined si no hay sesión. */
+export async function getToken(): Promise<string | undefined> {
+  return (await cookies()).get(TOKEN_COOKIE)?.value;
+}
 
 type ApiFetchOptions = Omit<RequestInit, "body"> & {
   /** Cuerpo que se envía como JSON. */
@@ -39,10 +43,6 @@ export class ApiError extends Error {
 }
 
 /** Devuelve el JWT guardado en la cookie, o undefined si no hay sesión. */
-export async function getToken(): Promise<string | undefined> {
-  return (await cookies()).get(TOKEN_COOKIE)?.value;
-}
-
 export async function apiFetch<T = unknown>(path: string, options: ApiFetchOptions = {}): Promise<T> {
   const { json, auth = true, headers: extraHeaders, ...init } = options;
 
@@ -114,6 +114,11 @@ async function toApiError(response: Response): Promise<ApiError> {
   } catch {
     // Sin cuerpo legible: queda el mensaje genérico
   }
+
+  // Logueo del error del lado servidor (contexto: ruta y status), sin PII ni tokens
+  console.error(
+    `API Error: status=${response.status}, url=${response.url}`
+  );
 
   return new ApiError(message, response.status, fieldErrors);
 }

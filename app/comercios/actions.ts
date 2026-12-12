@@ -2,31 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { ApiError, apiFetch } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
+import { ActionResult, toActionError } from "@/lib/actions";
+
 import type { Review } from "@/lib/comercios";
-
-export type ActionResult<T = void> =
-  | { ok: true; data: T }
-  | { ok: false; error: string; status?: number };
-
-type ReviewDto = {
-  id: string;
-  score: number;
-  commentary?: string | null;
-  userId: string;
-  userName?: string | null;
-  retailId: string;
-  createdAt: string;
-};
-
-function toActionError(error: unknown): { ok: false; error: string; status?: number } {
-  if (error instanceof ApiError) {
-    if (error.status === 401) redirect("/salir");
-    const firstFieldError = Object.values(error.fieldErrors)[0]?.[0];
-    return { ok: false, error: firstFieldError || error.message, status: error.status };
-  }
-  return { ok: false, error: "Ocurrió un error inesperado. Probá de nuevo." };
-}
 
 export async function createReviewAction(
   retailId: string,
@@ -52,7 +31,7 @@ export async function createReviewAction(
       },
     };
   } catch (error) {
-    return toActionError(error);
+    return toActionError(error) as ActionResult<Review>;
   }
 }
 
@@ -60,7 +39,7 @@ export async function createReportAction(
   priceId: string,
   newValue: number,
   description?: string,
-): Promise<ActionResult> {
+): Promise<ActionResult<void>> {
   try {
     await apiFetch("/api/reports", {
       method: "POST",
@@ -75,3 +54,13 @@ export async function createReportAction(
     return toActionError(error);
   }
 }
+
+type ReviewDto = {
+  id: string;
+  score: number;
+  commentary?: string | null;
+  userId: string;
+  userName?: string | null;
+  retailId: string;
+  createdAt: string;
+};

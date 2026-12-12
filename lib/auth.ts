@@ -1,6 +1,8 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { apiFetch, TOKEN_COOKIE } from "./api";
+
+import { TOKEN_COOKIE } from "./auth.constants";
+import { apiFetch } from "./api";
 
 // Rutas de autenticación del backend (AuthController: [Route("api/auth")]).
 export const AUTH_ROUTES = {
