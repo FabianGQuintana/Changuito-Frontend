@@ -8,7 +8,7 @@ import { Modal } from "@/components/ui/Modal";
 import { ProductThumb } from "@/components/ui/ProductThumb";
 import type { Price, Product } from "@/lib/catalogo";
 import { retailAddress, type Retail } from "@/lib/comercios";
-import { formatPrice, parsePrice } from "@/lib/format";
+import { formatPrice, validatePrice } from "@/lib/format";
 
 export type ReportTarget = { product: Product; retail: Retail; price: Price };
 
@@ -40,12 +40,12 @@ export function ReportPriceModal({ target, onClose, onSent }: {
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!shown || pending) return;
-    const newValue = parsePrice(value);
-    if (Number.isNaN(newValue) || newValue <= 0) return setError("Ingresá el precio que viste en góndola.");
-    if (Math.abs(newValue - shown.price.value) < 1) return setError("Es igual al precio publicado. Revisá el monto.");
+    const parsed = validatePrice(value, { allowZero: false, requiredMessage: "Ingresá el precio que viste en góndola." });
+    if (parsed.error || parsed.value === null) return setError(parsed.error ?? "Ingresá el precio que viste en góndola.");
+    if (Math.abs(parsed.value - shown.price.value) < 1) return setError("Es igual al precio publicado. Revisá el monto.");
 
     setPending(true);
-    const result = await createReportAction(shown.price.id, newValue, description);
+    const result = await createReportAction(shown.price.id, parsed.value, description);
     setPending(false);
 
     if (!result.ok) {
