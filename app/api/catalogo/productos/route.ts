@@ -30,6 +30,7 @@ export async function GET(request: NextRequest) {
       categoryId,
       limit: Number.isFinite(limit) ? limit : 40,
       offset: Number.isFinite(offset) ? offset : 0,
+      sort: searchParams.get("sort") === "desc" ? "desc" : "asc",
     });
     return NextResponse.json(result);
   } catch {

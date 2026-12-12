@@ -3,6 +3,9 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { ApiError, apiFetch, getToken } from "./api";
 import type { Category, CustomCategory, Price, Product } from "./catalogo";
+import { CORRIENTES_CENTER, distanceKm, hasValidCoords, retailCoords } from "./comercios";
+import { getRetails } from "./comercios.server";
+import { DEFAULT_RADIUS_KM } from "./comparacion";
 
 type CategoryDto = {
   id: string;
@@ -146,32 +149,140 @@ export async function getProductsByIds(ids: string[]): Promise<Product[]> {
   return result;
 }
 
+// Precio más bajo por producto entre los comercios cercanos. GET /api/prices devuelve todos los
+// precios (cientos de miles con SEPA), así que se piden una vez y se guarda solo el mínimo por producto.
+const BEST_PRICES_TTL_MS = 5 * 60 * 1000;
+
+type BestPricesCache = { expiresAt: number; byProduct: Map<string, number> };
+
+let bestPricesCache: BestPricesCache | null = null;
+let bestPricesInFlight: Promise<BestPricesCache> | null = null;
+
+async function loadBestPrices(): Promise<Map<string, number>> {
+  await connection();
+  if (bestPricesCache && Date.now() < bestPricesCache.expiresAt) return bestPricesCache.byProduct;
+  if (bestPricesInFlight) return (await bestPricesInFlight).byProduct;
+
+  bestPricesInFlight = (async () => {
+    const [dtos, retails] = await Promise.all([
+      apiFetch<PriceDto[]>("/api/prices", { auth: false }),
+      getRetails(),
+    ]);
+
+    // Mismo criterio que el comparador: comercios con coordenadas dentro del radio por defecto
+    const nearby = new Set(
+      retails
+        .filter((r) => hasValidCoords(r) && distanceKm(CORRIENTES_CENTER, retailCoords(r)) <= DEFAULT_RADIUS_KM)
+        .map((r) => r.id),
+    );
+    const useAll = nearby.size === 0;
+
+    // Precio vigente por (producto, comercio) = el más reciente
+    const latest = new Map<string, { productId: string; value: number; updatedAt: string }>();
+    for (const dto of dtos) {
+      if (!useAll && !nearby.has(dto.retailId)) continue;
+      const updatedAt = dto.lastModifiedAt ?? dto.createdAt;
+      const key = `${dto.productId}|${dto.retailId}`;
+      const prev = latest.get(key);
+      if (!prev || updatedAt > prev.updatedAt) {
+        latest.set(key, { productId: dto.productId, value: Number(dto.value), updatedAt });
+      }
+    }
+
+    const byProduct = new Map<string, number>();
+    for (const { productId, value } of latest.values()) {
+      if (!Number.isFinite(value)) continue;
+      const current = byProduct.get(productId);
+      if (current === undefined || value < current) byProduct.set(productId, value);
+    }
+
+    bestPricesCache = { expiresAt: Date.now() + BEST_PRICES_TTL_MS, byProduct };
+    return bestPricesCache;
+  })();
+
+  try {
+    return (await bestPricesInFlight).byProduct;
+  } finally {
+    bestPricesInFlight = null;
+  }
+}
+
+/** Descarta el caché de precios más bajos (se llama cuando el panel admin cambia precios). */
+export function invalidateBestPricesCache() {
+  bestPricesCache = null;
+}
+
+// Catálogo ordenado por precio (más barato primero; sin precio al final). Se recalcula solo
+// cuando cambia alguno de los dos cachés, no en cada búsqueda.
+type SortedCatalog = {
+  products: ProductsCache;
+  prices: Map<string, number>;
+  /** De menor a mayor precio, con los productos sin precio al final. */
+  entries: IndexedProduct[];
+  /** Cuántos productos (al principio de `entries`) tienen precio. */
+  pricedCount: number;
+};
+
+let sortedCatalog: SortedCatalog | null = null;
+
+function catalogSortedByPrice(products: ProductsCache, prices: Map<string, number>): SortedCatalog {
+  if (sortedCatalog && sortedCatalog.products === products && sortedCatalog.prices === prices) {
+    return sortedCatalog;
+  }
+  const entries = [...products.indexed].sort((a, b) => {
+    const pa = prices.get(a.product.id);
+    const pb = prices.get(b.product.id);
+    if (pa === undefined) return pb === undefined ? 0 : 1;
+    if (pb === undefined) return -1;
+    return pa - pb;
+  });
+  let pricedCount = 0;
+  while (pricedCount < entries.length && prices.has(entries[pricedCount].product.id)) pricedCount++;
+  sortedCatalog = { products, prices, entries, pricedCount };
+  return sortedCatalog;
+}
+
+export type PriceSort = "asc" | "desc";
+
 /**
  * Búsqueda paginada de productos sobre el caché del servidor (soporta decenas de miles
- * de productos de SEPA sin enviar todo el catálogo al navegador).
+ * de productos de SEPA sin enviar todo el catálogo al navegador). Los resultados vienen
+ * ordenados por precio (`sort`: "asc" = más barato primero, el default; "desc" = más caro
+ * primero). En ambos casos los productos sin precio van al final y cada uno trae su `bestPrice`.
  */
 export async function searchProducts(options: {
   q?: string;
   categoryId?: string | null;
   limit?: number;
   offset?: number;
+  sort?: PriceSort;
 } = {}): Promise<{ items: Product[]; total: number }> {
-  const cache = await loadProductsCache();
+  const [cache, prices] = await Promise.all([
+    loadProductsCache(),
+    // Si fallan los precios, seguimos mostrando el catálogo sin ordenar en vez de romper el buscador
+    loadBestPrices().catch(() => null),
+  ]);
   const tokens = normalizeText(options.q ?? "").split(/\s+/).filter(Boolean);
   const categoryId = options.categoryId?.trim() || null;
   const limit = Math.min(Math.max(options.limit ?? 40, 1), 100);
   const offset = Math.max(options.offset ?? 0, 0);
+  const sorted = prices ? catalogSortedByPrice(cache, prices) : null;
+  const catalog = sorted ? sorted.entries : cache.indexed;
+  // Descendente: los que tienen precio en orden inverso y después los que no tienen precio
+  const descending = sorted !== null && options.sort === "desc";
+  const at = (i: number) =>
+    descending && i < sorted.pricedCount ? catalog[sorted.pricedCount - 1 - i] : catalog[i];
 
   const items: Product[] = [];
   let total = 0;
 
-  for (let i = 0; i < cache.indexed.length; i++) {
-    const entry = cache.indexed[i];
+  for (let i = 0; i < catalog.length; i++) {
+    const entry = at(i);
     if (categoryId && entry.product.categoryId !== categoryId) continue;
     if (tokens.length > 0 && !tokens.every((token) => entry.searchText.includes(token))) continue;
 
     if (total >= offset && items.length < limit) {
-      items.push(entry.product);
+      items.push(prices ? { ...entry.product, bestPrice: prices.get(entry.product.id) ?? null } : entry.product);
     }
     total++;
   }

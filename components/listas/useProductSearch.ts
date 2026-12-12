@@ -5,10 +5,13 @@ import type { Product } from "@/lib/catalogo";
 
 const PAGE_SIZE = 40;
 
+export type PriceSort = "asc" | "desc";
+
 /**
  * Búsqueda paginada de productos contra /api/catalogo/productos.
  * Mantiene la lista inicial sin filtrar y consulta al servidor cuando hay
- * búsqueda o categoría activa, para soportar catálogos grandes (SEPA).
+ * búsqueda, categoría u orden distinto al inicial, para soportar catálogos grandes (SEPA).
+ * El servidor ordena por precio: "asc" (más barato primero, el de la lista inicial) o "desc".
  */
 export function useProductSearch({
   initialProducts,
@@ -19,23 +22,24 @@ export function useProductSearch({
 }) {
   const [search, setSearch] = useState("");
   const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [sort, setSort] = useState<PriceSort>("asc");
   const [unfilteredProducts, setUnfilteredProducts] = useState<Product[]>(initialProducts);
   const [remoteProducts, setRemoteProducts] = useState<Product[]>([]);
   const [remoteTotal, setRemoteTotal] = useState<number>(totalProducts);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
 
-  const isFiltered = search.trim() !== "" || categoryId !== null;
+  const isFiltered = search.trim() !== "" || categoryId !== null || sort !== "asc";
 
   useEffect(() => {
     const trimmed = search.trim();
-    if (!trimmed && !categoryId) return;
+    if (!trimmed && !categoryId && sort === "asc") return;
 
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
-        const params = new URLSearchParams({ limit: String(PAGE_SIZE), offset: "0" });
+        const params = new URLSearchParams({ limit: String(PAGE_SIZE), offset: "0", sort });
         if (trimmed) params.set("q", trimmed);
         if (categoryId) params.set("categoryId", categoryId);
         const res = await fetch(`/api/catalogo/productos?${params.toString()}`, { signal: controller.signal });
@@ -54,7 +58,7 @@ export function useProductSearch({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [search, categoryId]);
+  }, [search, categoryId, sort]);
 
   async function loadMore() {
     if (loadingMore) return;
@@ -64,6 +68,7 @@ export function useProductSearch({
       const params = new URLSearchParams({
         limit: String(PAGE_SIZE),
         offset: String(current.length),
+        sort,
       });
       if (search.trim()) params.set("q", search.trim());
       if (categoryId) params.set("categoryId", categoryId);
@@ -98,6 +103,8 @@ export function useProductSearch({
     setSearch,
     categoryId,
     setCategoryId,
+    sort,
+    setSort,
     products,
     total,
     isLoading,

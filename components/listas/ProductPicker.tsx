@@ -9,7 +9,7 @@ import {
   removeProductFromCustomCategoryAction,
 } from "@/app/listas/actions";
 import { Field, ModalButtons } from "@/components/ui/Form";
-import { CheckIcon, CloseIcon, PlusIcon, SearchIcon, SparklesIcon, StarIcon, TrashIcon } from "@/components/ui/Icons";
+import { CheckIcon, ChevronDownIcon, CloseIcon, PlusIcon, SearchIcon, SparklesIcon, StarIcon, TrashIcon } from "@/components/ui/Icons";
 import { Modal } from "@/components/ui/Modal";
 import { ProductThumb } from "@/components/ui/ProductThumb";
 import { categoryIcon, type Category, type CustomCategory, type Product } from "@/lib/catalogo";
@@ -43,6 +43,8 @@ export function ProductPicker({
     setSearch,
     categoryId,
     setCategoryId,
+    sort,
+    setSort,
     products,
     total,
     isLoading,
@@ -178,6 +180,21 @@ export function ProductPicker({
         )}
       </div>
 
+      <div className="flex items-center justify-between gap-2 border-b border-borde dark:border-noche-borde px-4 py-2">
+        <p id="orden-precio" className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-wide text-texto-suave dark:text-noche-suave">Precio</p>
+        <div role="group" aria-labelledby="orden-precio" className="flex gap-0.5 rounded-full bg-crema/70 dark:bg-elevado/70 p-0.5">
+          {([["asc", "Más bajo", "Ordenar del precio más bajo al más alto"], ["desc", "Más alto", "Ordenar del precio más alto al más bajo"]] as const).map(([value, label, title]) => (
+            <button key={value} type="button" aria-pressed={sort === value} onClick={() => setSort(value)} title={title}
+              className={`flex h-7 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[11px] font-semibold transition-colors ${
+                sort === value
+                  ? "bg-white dark:bg-superficie text-verde dark:text-menta shadow-sm"
+                  : "text-texto-suave dark:text-noche-suave hover:text-texto dark:hover:text-noche-texto"}`}>
+              <ChevronDownIcon size={12} className={value === "asc" ? "rotate-180" : undefined} /> {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="max-h-[26rem] overflow-y-auto p-2">
         {isLoading ? (
           <div className="flex flex-col gap-2 p-2" aria-busy="true">
@@ -196,14 +213,18 @@ export function ProductPicker({
               {products.map((p) => {
                 const amount = amounts.get(p.id) ?? 0;
                 const starred = activeCustom ? Boolean(activeCustom.productLinks[p.id]) : false;
+                // Precio del catálogo (viene con cada producto); si falta, el de la comparación de la lista
+                const price = p.bestPrice ?? best[p.id];
                 return (
                   <li key={p.id} className="flex items-center gap-3 rounded-xl p-2 hover:bg-crema/50 dark:hover:bg-elevado/50">
                     <ProductThumb product={p} size="sm" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[13px] font-semibold">{p.name}</p>
-                      <p className="truncate text-[11px] text-texto-suave dark:text-noche-suave">
-                        {p.brand} · {p.unitOfMeasurement}
-                        {best[p.id] !== undefined && <span className="text-verde dark:text-menta"> · desde {formatPrice(best[p.id])}</span>}
+                      <p className="truncate text-[11px] text-texto-suave dark:text-noche-suave">{p.brand} · {p.unitOfMeasurement}</p>
+                      <p className="text-[12px] tabular-nums">
+                        {price !== undefined
+                          ? <span className="font-bold text-verde dark:text-menta">desde {formatPrice(price)}</span>
+                          : <span className="text-texto-suave dark:text-noche-suave">Sin precio cercano</span>}
                       </p>
                     </div>
                     {activeCustom && (

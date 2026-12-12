@@ -17,6 +17,11 @@ export type Product = {
   image: string;
   categoryId: string;
   categoryName?: string;
+  /**
+   * Precio más bajo entre los comercios cercanos (radio por defecto desde el centro de Corrientes).
+   * Lo agrega la búsqueda del catálogo; `null` = ningún comercio cercano tiene precio cargado.
+   */
+  bestPrice?: number | null;
 };
 
 export type Price = {
