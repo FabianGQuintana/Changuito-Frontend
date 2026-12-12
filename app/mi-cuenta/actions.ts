@@ -5,6 +5,7 @@ import { unstable_rethrow } from "next/navigation";
 import { ApiError, apiFetch } from "@/lib/api";
 import type { PasswordField, PasswordState, ProfileField, ProfileState } from "@/lib/definitions";
 import { getCurrentUser } from "@/lib/user";
+import { toActionError, profileErrorFrom, passwordErrorFrom } from "@/lib/actions";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PROFILE_FIELDS: ProfileField[] = ["name", "lastName", "email"];
@@ -53,20 +54,6 @@ export async function updateProfileAction(_prev: ProfileState, formData: FormDat
   return { ok: true, errors: {}, values, message: "Datos actualizados." };
 }
 
-function profileErrorFrom(error: unknown): Pick<ProfileState, "errors" | "message"> {
-  if (!(error instanceof ApiError)) return { errors: {}, message: "Ocurrió un error inesperado. Probá de nuevo." };
-  if (error.status === 409) return { errors: { email: "Ya existe una cuenta con ese correo." } };
-
-  const errors: ProfileState["errors"] = {};
-  for (const [key, messages] of Object.entries(error.fieldErrors)) {
-    const name = key.split(".").pop() ?? "";
-    const field = PROFILE_FIELDS.find((f) => f.toLowerCase() === name.toLowerCase());
-    if (field && messages?.[0]) errors[field] = messages[0];
-  }
-  if (Object.keys(errors).length > 0) return { errors };
-  return { errors: {}, message: error.message };
-}
-
 /**
  * Cambia la contraseña de la cuenta con la sesión iniciada.
  * El backend todavía no tiene este endpoint: se usa PUT /api/users/{id}/password con
@@ -101,22 +88,4 @@ export async function changePasswordAction(_prev: PasswordState, formData: FormD
   }
 
   return { ok: true, errors: {}, message: "Contraseña actualizada." };
-}
-
-function passwordErrorFrom(error: unknown): Pick<PasswordState, "errors" | "message"> {
-  if (!(error instanceof ApiError)) return { errors: {}, message: "Ocurrió un error inesperado. Probá de nuevo." };
-
-  // El backend todavía no incluye el endpoint
-  if (error.status === 404 || error.status === 405) {
-    return { errors: {}, message: "El servidor todavía no permite cambiar la contraseña. Pedile al equipo del backend que agregue el endpoint." };
-  }
-
-  const errors: PasswordState["errors"] = {};
-  for (const [key, messages] of Object.entries(error.fieldErrors)) {
-    const name = key.split(".").pop() ?? "";
-    const field = PASSWORD_FIELDS.find((f) => f.toLowerCase() === name.toLowerCase());
-    if (field && messages?.[0]) errors[field] = messages[0];
-  }
-  if (Object.keys(errors).length > 0) return { errors };
-  return { errors: {}, message: error.message };
 }
