@@ -4,6 +4,7 @@ import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { HideOnAdmin } from "@/components/layout/HideOnAdmin";
+import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { UserProvider } from "@/components/providers/UserProvider";
 import { getOptionalUser } from "@/lib/user";
 import { THEME_SCRIPT } from "@/lib/theme";
@@ -32,6 +33,10 @@ export default function RootLayout({
           <div className="flex flex-1 flex-col">{children}</div>
           <Suspense fallback={null}>
             <HideOnAdmin><Footer /></HideOnAdmin>
+          </Suspense>
+          {/* En mobile la navegación va en una barra fija abajo */}
+          <Suspense fallback={null}>
+            <MobileTabBar />
           </Suspense>
         </UserProvider>
       </body>
