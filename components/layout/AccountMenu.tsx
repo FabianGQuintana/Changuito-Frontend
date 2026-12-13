@@ -44,7 +44,7 @@ export function useMenuState(pathname: string, containerRef: RefObject<HTMLEleme
 }
 
 /** Contenido del menú de cuenta: datos del usuario, Mi cuenta, Mis reportes, Panel admin y Cerrar sesión. */
-export function AccountMenuItems({ user, pathname }: { user: User; pathname: string }) {
+export function AccountMenuItems({ user, pathname, showAdminLink = true }: { user: User; pathname: string; showAdminLink?: boolean }) {
   const itemClass =
     "flex h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-medium text-texto dark:text-noche-texto hover:bg-crema dark:hover:bg-elevado";
 
@@ -65,7 +65,7 @@ export function AccountMenuItems({ user, pathname }: { user: User; pathname: str
           <FlagIcon />
           Mis reportes
         </Link>
-        {user.role === "Admin" && (
+        {showAdminLink && user.role === "Admin" && (
           <Link href="/admin" role="menuitem" className={itemClass}>
             <ShieldIcon />
             Panel admin

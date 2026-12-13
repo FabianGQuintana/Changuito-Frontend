@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { AdminSidebar } from "@/components/admin/AdminSidebar";
+import { AdminMobileBar } from "@/components/admin/AdminMobileBar";
+import { AdminMobileHeader, AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminToastProvider } from "@/components/admin/AdminToast";
 import { getPendingReportsCount, requireAdmin } from "@/lib/admin.server";
 
@@ -22,9 +23,12 @@ async function AdminFrame({ children }: { children: ReactNode }) {
   return (
     <AdminToastProvider>
       <div className="flex flex-1 flex-col bg-[#F7F3EE] dark:bg-noche md:flex-row">
+        <AdminMobileHeader />
         <AdminSidebar pendingReports={pendingReports} />
         <main className="flex min-w-0 flex-1 flex-col gap-5 px-4 py-6 sm:px-7 sm:pb-10">{children}</main>
       </div>
+      {/* En mobile las secciones van en una barra fija abajo, igual que en la app */}
+      <AdminMobileBar pendingReports={pendingReports} />
     </AdminToastProvider>
   );
 }
