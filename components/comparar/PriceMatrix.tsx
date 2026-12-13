@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import type { ReportTarget } from "@/components/comparar/ReportPriceModal";
-import { FlagIcon, InfoIcon } from "@/components/ui/Icons";
+import { FlagIcon, InfoIcon, StoreIcon } from "@/components/ui/Icons";
 import { ProductThumb } from "@/components/ui/ProductThumb";
 import type { Price, Product } from "@/lib/catalogo";
 import type { Retail } from "@/lib/comercios";
@@ -9,14 +10,29 @@ import { findPrice, priceIndex } from "@/lib/comparacion";
 import { formatPrice } from "@/lib/format";
 import type { ShoppingListItem } from "@/lib/listas";
 
-/** Tabla producto × comercio. El precio más bajo de cada fila va en verde. */
-export function PriceMatrix({ items, retails, prices, products, onReport }: {
+type PriceMatrixProps = {
   items: ShoppingListItem[];
   retails: Retail[];
   prices: Price[];
   products: Product[];
   onReport: (target: ReportTarget) => void;
-}) {
+};
+
+/**
+ * Comparación producto por producto. En desktop es la tabla producto × comercio; en mobile,
+ * donde la tabla obliga a deslizar hacia el costado, se muestran tarjetas verticales.
+ */
+export function PriceMatrix(props: PriceMatrixProps) {
+  return (
+    <>
+      <div className="md:hidden"><PriceCards {...props} /></div>
+      <div className="hidden md:block"><PriceTable {...props} /></div>
+    </>
+  );
+}
+
+/** Desktop: tabla producto × comercio con scroll. El precio más bajo de cada fila va en verde. */
+function PriceTable({ items, retails, prices, products, onReport }: PriceMatrixProps) {
   const index = priceIndex(prices);
   const canReport = prices.some((p) => Boolean(p.id));
   const productById = new Map(products.map((p) => [p.id, p]));
@@ -112,5 +128,165 @@ export function PriceMatrix({ items, retails, prices, products, onReport }: {
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * Mobile: comparación producto por producto en tarjetas verticales: primero el total de la lista
+ * en cada comercio y después una tarjeta por producto con sus precios de menor a mayor.
+ */
+function PriceCards({ items, retails, prices, products, onReport }: PriceMatrixProps) {
+  const index = priceIndex(prices);
+  const canReport = prices.some((p) => Boolean(p.id));
+  const productById = new Map(products.map((p) => [p.id, p]));
+  const rows = items.flatMap((item) => {
+    const product = productById.get(item.productId);
+    if (!product) return [];
+    const offers = retails.map((retail) => ({ retail, price: findPrice(index, product.id, retail.id) }));
+    return [{ item, product, offers }];
+  });
+
+  return (
+    <div className="flex flex-col gap-3">
+      {canReport && (
+        <p className="flex items-center gap-1.5 text-xs text-texto-suave dark:text-noche-suave">
+          <InfoIcon size={14} /> Tocá la bandera de un precio para reportarlo.
+        </p>
+      )}
+      <div className="flex flex-col gap-4">
+        <ListTotals rows={rows} retails={retails} />
+        {rows.map(({ item, product, offers }) => (
+          <ProductCard key={product.id} item={item} product={product} offers={offers} onReport={onReport} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+type Offer = { retail: Retail; price: Price | null };
+type Row = { item: ShoppingListItem; product: Product; offers: Offer[] };
+
+const card = "overflow-hidden rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie";
+const cardHeader = "border-b border-borde dark:border-noche-borde bg-[#F7F1EA] dark:bg-elevado/40 px-4 py-3";
+const rowBase = "flex items-center gap-3 border-b border-borde/70 dark:border-noche-borde/70 px-4 py-3 last:border-b-0";
+const rank = "w-5 shrink-0 text-center text-sm font-semibold tabular-nums";
+
+/** Total de la lista en cada comercio, con cuántos productos le faltan. */
+function ListTotals({ rows, retails }: { rows: Row[]; retails: Retail[] }) {
+  const totals = retails.map((retail, i) => {
+    let total = 0;
+    let missing = 0;
+    for (const row of rows) {
+      const price = row.offers[i].price;
+      if (price) total += price.value * row.item.amount;
+      else missing++;
+    }
+    return { retail, total, missing };
+  });
+
+  // El que conviene: el más barato entre los que tienen más productos con precio
+  const minMissing = Math.min(...totals.map((t) => t.missing));
+  const best = totals
+    .filter((t) => t.missing === minMissing)
+    .reduce<(typeof totals)[number] | null>((acc, t) => (!acc || t.total < acc.total ? t : acc), null);
+
+  return (
+    <section aria-labelledby="totales-por-super" className={card}>
+      <h3 id="totales-por-super" className={`${cardHeader} text-[11px] font-semibold uppercase tracking-wide text-texto-suave dark:text-noche-suave`}>
+        Tu lista en cada súper
+      </h3>
+      <ol>
+        {totals.map((t, i) => {
+          const isBest = best?.retail.id === t.retail.id;
+          const diff = best ? t.total - best.total : 0;
+          return (
+            <li key={t.retail.id} className={`${rowBase} ${isBest ? "bg-verde/10 dark:bg-menta/10" : ""}`}>
+              <span className={`${rank} ${isBest ? "text-verde dark:text-menta" : "text-texto-suave dark:text-noche-suave"}`}>{i + 1}</span>
+              <div className="min-w-0 flex-1">
+                <p className="line-clamp-2 text-[15px] font-bold leading-snug">{t.retail.name}</p>
+                <p className={`truncate text-xs ${t.missing ? "text-naranja-texto dark:text-naranja-claro" : "text-texto-suave dark:text-noche-suave"}`}>
+                  {t.missing === 0 ? "lista completa" : `${t.missing === 1 ? "falta 1" : `faltan ${t.missing}`} · estimado`}
+                </p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="font-titulo text-[15px] font-extrabold tabular-nums">{formatPrice(t.total)}</p>
+                <p className={`text-xs tabular-nums ${isBest ? "font-semibold text-verde dark:text-menta" : "text-texto-suave dark:text-noche-suave"}`}>
+                  {isBest ? "el que conviene" : `${diff < 0 ? "−" : "+"}${formatPrice(Math.abs(diff))}`}
+                </p>
+              </div>
+              <Link href={`/comercios/${t.retail.id}`} aria-label={`Ver ${t.retail.name}`}
+                className="grid size-9 shrink-0 place-items-center rounded-full text-texto-suave dark:text-noche-suave hover:bg-crema dark:hover:bg-elevado hover:text-verde dark:hover:text-menta">
+                <StoreIcon size={17} />
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+/** Precios de un producto en cada comercio, del más barato al más caro; sin precio al final. */
+function ProductCard({ item, product, offers, onReport }: Row & { onReport: (target: ReportTarget) => void }) {
+  const priced = offers
+    .filter((o): o is { retail: Retail; price: Price } => o.price !== null)
+    .sort((a, b) => a.price.value - b.price.value);
+  const unpriced = offers.filter((o) => o.price === null);
+  const min = priced[0]?.price.value ?? null;
+
+  return (
+    <section aria-label={product.name} className={card}>
+      <div className={`${cardHeader} flex items-center gap-2.5`}>
+        <ProductThumb product={product} size="sm" />
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-[13px] font-semibold">{product.name}</h3>
+          <p className="truncate text-[11px] text-texto-suave dark:text-noche-suave">
+            {product.brand} · x{item.amount}
+            {min !== null && <span className="text-verde dark:text-menta"> · desde {formatPrice(min)}</span>}
+          </p>
+        </div>
+      </div>
+      <ol>
+        {priced.map(({ retail, price }, i) => {
+          const cheapest = price.value === min;
+          return (
+            <li key={retail.id} className={`${rowBase} ${cheapest ? "bg-verde/10 dark:bg-menta/10" : ""}`}>
+              <span className={`${rank} ${cheapest ? "text-verde dark:text-menta" : "text-texto-suave dark:text-noche-suave"}`}>{i + 1}</span>
+              <div className="min-w-0 flex-1">
+                <p className="line-clamp-2 text-[15px] font-bold leading-snug">{retail.name}</p>
+                <p className="truncate text-xs text-texto-suave dark:text-noche-suave">
+                  {item.amount > 1 ? `x${item.amount} = ${formatPrice(price.value * item.amount)}` : retail.zone}
+                </p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="font-titulo text-[15px] font-extrabold tabular-nums">{formatPrice(price.value)}</p>
+                <p className={`text-xs tabular-nums ${cheapest ? "font-semibold text-verde dark:text-menta" : "text-texto-suave dark:text-noche-suave"}`}>
+                  {cheapest ? "el más barato" : `+${formatPrice(price.value - (min ?? price.value))}`}
+                </p>
+              </div>
+              {price.id ? (
+                <button type="button" onClick={() => onReport({ product, retail, price })}
+                  aria-label={`Reportar el precio de ${product.name} en ${retail.name} (${formatPrice(price.value)})`}
+                  className="grid size-9 shrink-0 place-items-center rounded-full text-texto-suave dark:text-noche-suave hover:bg-crema dark:hover:bg-elevado hover:text-naranja-texto dark:hover:text-naranja-claro">
+                  <FlagIcon size={15} />
+                </button>
+              ) : (
+                <span className="size-9 shrink-0" aria-hidden="true" />
+              )}
+            </li>
+          );
+        })}
+        {unpriced.map(({ retail }) => (
+          <li key={retail.id} className={`${rowBase} opacity-70`}>
+            <span className={`${rank} text-texto-suave dark:text-noche-suave`}>–</span>
+            <div className="min-w-0 flex-1">
+              <p className="line-clamp-2 text-[15px] font-bold leading-snug">{retail.name}</p>
+              <p className="truncate text-xs italic text-naranja-texto dark:text-naranja-claro">sin precio publicado</p>
+            </div>
+            <span className="size-9 shrink-0" aria-hidden="true" />
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
