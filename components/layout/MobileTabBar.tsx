@@ -18,18 +18,58 @@ const ICONS: Record<string, ReactNode> = {
 /**
  * Navegación de mobile: barra fija abajo con íconos (Inicio, Comparar, Mis listas, Mapa y
  * Perfil o Ingresar). En desktop no se muestra: ahí está la barra de arriba (Navbar).
+ * El panel admin tiene su propia barra (AdminMobileBar) armada con las mismas piezas.
  */
 export function MobileTabBar() {
   const pathname = usePathname();
   if (pathname === "/login" || pathname === "/register" || pathname.startsWith("/admin")) return null;
 
   return (
+    <Suspense fallback={<BottomBarSpacer />}>
+      <TabBar pathname={pathname} />
+    </Suspense>
+  );
+}
+
+function TabBar({ pathname }: { pathname: string }) {
+  const user = useUser();
+  const links = user ? privateLinks : publicLinks;
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
+
+  return (
+    <BottomBar label="Navegación principal">
+      {links.map((link) => (
+        <TabLink key={link.href} href={link.href} label={link.label} icon={ICONS[link.href]} active={isActive(link.href)} />
+      ))}
+      {user ? (
+        <SheetTab pathname={pathname} label="Perfil" menuLabel="Cuenta" buttonLabel={`Menú de ${user.name}`}
+          active={pathname === "/mi-cuenta" || pathname === "/mis-reportes"}
+          icon={(active) => <AvatarIcon initials={initialsOf(user)} active={active} />}>
+          <AccountMenuItems user={user} pathname={pathname} />
+        </SheetTab>
+      ) : (
+        <TabLink href="/login" label="Ingresar" icon={<UserIcon size={22} />} active={false} />
+      )}
+    </BottomBar>
+  );
+}
+
+// ---------- Piezas compartidas con la barra del panel admin ----------
+
+/** Reserva el alto de la barra para que no tape el final de la página. */
+export function BottomBarSpacer() {
+  return <div aria-hidden="true" className="h-[calc(4rem+env(safe-area-inset-bottom))] shrink-0 md:hidden" />;
+}
+
+/** Barra fija abajo, solo en mobile. Cada hijo es una pestaña (TabLink o SheetTab). */
+export function BottomBar({ label, children }: { label: string; children: ReactNode }) {
+  return (
     <>
-      {/* Reserva el alto de la barra para que no tape el final de la página */}
-      <div aria-hidden="true" className="h-[calc(4rem+env(safe-area-inset-bottom))] md:hidden" />
-      <Suspense fallback={null}>
-        <TabBar pathname={pathname} />
-      </Suspense>
+      <BottomBarSpacer />
+      <nav aria-label={label}
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-borde dark:border-noche-borde bg-white dark:bg-superficie pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.06)] md:hidden">
+        <ul className="flex">{children}</ul>
+      </nav>
     </>
   );
 }
@@ -42,75 +82,77 @@ function ActiveMark({ active }: { active: boolean }) {
   return active ? <span aria-hidden="true" className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-verde dark:bg-menta" /> : null;
 }
 
-function TabBar({ pathname }: { pathname: string }) {
-  const user = useUser();
-  const links = user ? privateLinks : publicLinks;
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
-
+/** Globo con un número sobre el ícono (por ejemplo, reportes pendientes). */
+function Badge({ count }: { count?: number }) {
+  if (!count) return null;
   return (
-    <nav aria-label="Navegación principal"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-borde dark:border-noche-borde bg-white dark:bg-superficie pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.06)] md:hidden">
-      <ul className="flex">
-        {links.map((link) => {
-          const active = isActive(link.href);
-          return (
-            <li key={link.href} className="flex-1">
-              <Link href={link.href} aria-current={active ? "page" : undefined} className={tabClass(active)}>
-                <ActiveMark active={active} />
-                {ICONS[link.href]}
-                {link.label}
-              </Link>
-            </li>
-          );
-        })}
-        <li className="flex-1">
-          {user ? (
-            <ProfileTab pathname={pathname} />
-          ) : (
-            <Link href="/login" className={tabClass(false)}>
-              <UserIcon size={22} />
-              Ingresar
-            </Link>
-          )}
-        </li>
-      </ul>
-    </nav>
+    <span className="absolute left-1/2 top-1.5 ml-1.5 min-w-[18px] rounded-full bg-naranja px-1 text-center text-[10px] font-bold leading-[18px] text-[#1F1208]">
+      {count > 99 ? "99+" : count}
+    </span>
   );
 }
 
-function ProfileTab({ pathname }: { pathname: string }) {
-  const user = useUser();
-  const menuId = useId();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { open, toggle } = useMenuState(pathname, containerRef);
-  if (!user) return null;
+export function TabLink({ href, label, icon, active, badge, badgeLabel }: {
+  href: string; label: string; icon: ReactNode; active: boolean; badge?: number; badgeLabel?: string;
+}) {
+  return (
+    <li className="min-w-0 flex-1">
+      <Link href={href} aria-current={active ? "page" : undefined} className={tabClass(active)}>
+        <ActiveMark active={active} />
+        {icon}
+        <Badge count={badge} />
+        <span className="max-w-full truncate px-1">{label}</span>
+        {badge ? <span className="sr-only">, {badge} {badgeLabel ?? "pendientes"}</span> : null}
+      </Link>
+    </li>
+  );
+}
 
-  const active = open || pathname === "/mi-cuenta" || pathname === "/mis-reportes";
+/** Pestaña que abre un menú sobre la barra (Perfil, Más). Se cierra al tocar afuera, con Escape o al navegar. */
+export function SheetTab({ pathname, label, buttonLabel, menuLabel, icon, active: activeRoute, children }: {
+  pathname: string;
+  label: string;
+  buttonLabel?: string;
+  menuLabel: string;
+  icon: (active: boolean) => ReactNode;
+  active: boolean;
+  children: ReactNode;
+}) {
+  const menuId = useId();
+  const containerRef = useRef<HTMLLIElement>(null);
+  const { open, toggle } = useMenuState(pathname, containerRef);
+  const active = open || activeRoute;
 
   return (
-    <div ref={containerRef}>
+    <li ref={containerRef} className="min-w-0 flex-1">
       <button type="button" aria-haspopup="menu" aria-expanded={open} aria-controls={menuId}
-        aria-label={`Menú de ${user.name}`} onClick={toggle} className={tabClass(active)}>
+        aria-label={buttonLabel} onClick={toggle} className={tabClass(active)}>
         <ActiveMark active={active} />
-        <span aria-hidden="true"
-          className={`grid size-[22px] place-items-center rounded-full text-[9px] font-extrabold ${
-            active ? "bg-verde dark:bg-menta text-white dark:text-verde-oscuro" : "bg-mostaza text-verde"}`}>
-          {initialsOf(user)}
-        </span>
-        Perfil
+        {icon(active)}
+        <span className="max-w-full truncate px-1">{label}</span>
       </button>
 
       {open && (
         <>
           {/* Fondo oscuro: tocarlo cierra el menú (queda fuera de containerRef) */}
           <div aria-hidden="true" className="fixed inset-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] -z-10 bg-black/30" />
-          <div id={menuId} role="menu" aria-label="Cuenta"
-            className="appear fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie p-1.5 shadow-xl">
-            <AccountMenuItems user={user} pathname={pathname} />
+          <div id={menuId} role="menu" aria-label={menuLabel}
+            className="appear fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie p-1.5 shadow-xl">
+            {children}
           </div>
         </>
       )}
-    </div>
+    </li>
+  );
+}
+
+export function AvatarIcon({ initials, active }: { initials: string; active: boolean }) {
+  return (
+    <span aria-hidden="true"
+      className={`grid size-[22px] place-items-center rounded-full text-[9px] font-extrabold ${
+        active ? "bg-verde dark:bg-menta text-white dark:text-verde-oscuro" : "bg-mostaza text-verde"}`}>
+      {initials}
+    </span>
   );
 }
 
