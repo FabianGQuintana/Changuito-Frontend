@@ -29,7 +29,7 @@ export default function HomePage() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-[0.12] [background-image:radial-gradient(circle_at_1px_1px,#fff_1px,transparent_0)] [background-size:18px_18px]"
         />
-        <div className="relative grid items-center gap-8 lg:grid-cols-[1.35fr_0.65fr]">
+        <div className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)]">
           <div className="flex flex-col gap-4">
             <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-mostaza">
               <SparklesIcon size={14} /> Corrientes · Comparador de precios

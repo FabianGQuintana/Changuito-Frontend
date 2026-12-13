@@ -56,7 +56,7 @@ function DetailSkeleton() {
         <span className="h-4 w-24 rounded bg-white/70 dark:bg-superficie/70" />
         <span className="h-9 w-72 rounded bg-white/70 dark:bg-superficie/70" />
       </div>
-      <div className="grid gap-5 lg:grid-cols-[1.65fr_1fr]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-5">
           <span className="h-56 rounded-2xl bg-white/70 dark:bg-superficie/70" />
           <span className="h-80 rounded-2xl bg-white/70 dark:bg-superficie/70" />

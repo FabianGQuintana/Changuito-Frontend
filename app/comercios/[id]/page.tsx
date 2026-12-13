@@ -32,7 +32,7 @@ async function Retail({ params }: { params: PageProps<"/comercios/[id]">["params
     <>
       <RetailHeader retail={retail} />
 
-      <div className="grid items-start gap-5 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <ReviewsSection retail={retail} initialReviews={reviews} />
 
         <aside className="flex flex-col gap-4">
@@ -87,7 +87,7 @@ function RetailSkeleton() {
   return (
     <div aria-busy="true" aria-label="Cargando el comercio" className="flex animate-pulse flex-col gap-5">
       <span className="h-52 rounded-2xl bg-white/70 dark:bg-superficie/70" />
-      <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <span className="h-96 rounded-2xl bg-white/70 dark:bg-superficie/70" />
         <span className="h-72 rounded-2xl bg-white/70 dark:bg-superficie/70" />
       </div>

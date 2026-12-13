@@ -266,7 +266,7 @@ export function GuestComparatorView({
       </div>
 
       {step === "lista" ? (
-        <div className="grid items-start gap-5 lg:grid-cols-[1.65fr_1fr]">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
           <div className="flex min-w-0 flex-col gap-5">
             {/* Resumen */}
             <section
