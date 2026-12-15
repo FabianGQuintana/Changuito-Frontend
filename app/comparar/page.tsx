@@ -11,7 +11,21 @@ export const metadata: Metadata = {
 
 import ComparatorSection from "./ComparatorSection";
 
-export default async function CompararPublicoPage() {
+export default function CompararPublicoPage() {
+  return (
+    <PageTransition>
+    <main className="mx-auto flex w-full max-w-[1160px] flex-col gap-6 px-6 pb-12 pt-8">
+      <RevealSuspense fallback={<ComparatorSkeleton />}>
+        <ComparatorData />
+      </RevealSuspense>
+    </main>
+    </PageTransition>
+  );
+}
+
+// Los datos se piden adentro del Suspense: si se esperaban en la página, el esqueleto nunca se
+// mostraba y Next marcaba la ruta como "uncached data outside of <Suspense>".
+async function ComparatorData() {
   const [catalog, retails] = await Promise.all([
     searchProducts({ limit: 40, offset: 0 }),
     getRetails(),
@@ -20,18 +34,12 @@ export default async function CompararPublicoPage() {
   const categories: unknown[] = []; // categorías se obtienen del GuestComparatorView internamente
 
   return (
-    <PageTransition>
-    <main className="mx-auto flex w-full max-w-[1160px] flex-col gap-6 px-6 pb-12 pt-8">
-      <RevealSuspense fallback={<ComparatorSkeleton />}>
-        <ComparatorSection
-          initialProducts={catalog.items}
-          totalProducts={catalog.total}
-          categories={categories}
-          retails={retails}
-        />
-      </RevealSuspense>
-    </main>
-    </PageTransition>
+    <ComparatorSection
+      initialProducts={catalog.items}
+      totalProducts={catalog.total}
+      categories={categories}
+      retails={retails}
+    />
   );
 }
 

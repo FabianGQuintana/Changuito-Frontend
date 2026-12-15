@@ -8,6 +8,7 @@ import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { useUser } from "@/components/providers/UserProvider";
 import { ChevronDownIcon } from "@/components/ui/Icons";
 import { LogoMark } from "@/components/brand/Logo";
+import { marcarIrArriba, useIrArribaAlNavegar } from "@/lib/scroll-arriba";
 
 export const privateLinks = [
   { href: "/", label: "Inicio" },
@@ -24,6 +25,7 @@ export const publicLinks = [
 
 export default function Navbar() {
   const pathname = usePathname();
+  useIrArribaAlNavegar(pathname);
 
   // En login y registro no mostramos la navegación (igual que en el prototipo).
   // El panel de administración tiene su propia barra lateral.
@@ -32,7 +34,7 @@ export default function Navbar() {
   return (
     <header style={{ viewTransitionName: "site-header" }} className="sticky top-3 z-40 px-3 sm:px-6">
       <div className="nav-pill vidrio-denso mx-auto grid w-full max-w-[1120px] grid-cols-[auto_1fr_auto] items-center gap-2 rounded-full px-4 text-tinta sm:px-5">
-        <Link href="/" className="flex items-center gap-2">
+        <Link href="/" onNavigate={marcarIrArriba} className="flex items-center gap-2">
           <LogoMark size={24} animated />
           <span className="font-titulo text-lg font-extrabold">Changuito</span>
         </Link>
@@ -80,7 +82,7 @@ function CenterNav({ pathname }: { pathname: string }) {
       {links.map((link) => {
         const active = pathname === link.href;
         return (
-          <Link key={link.href} href={link.href} aria-current={active ? "page" : undefined}
+          <Link key={link.href} href={link.href} onNavigate={marcarIrArriba} aria-current={active ? "page" : undefined}
             className={`relative flex h-9 items-center rounded-full px-3 text-sm transition-colors ${
               active ? "font-bold text-marca" : "font-medium text-tinta-suave hover-texto"
             }`}>

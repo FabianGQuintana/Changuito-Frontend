@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { AccountMenuItems, initialsOf, useMenuState } from "@/components/layout/AccountMenu";
 import { privateLinks, publicLinks } from "@/components/layout/Navbar";
 import { useUser } from "@/components/providers/UserProvider";
+import { marcarIrArriba } from "@/lib/scroll-arriba";
 import { CompareIcon, HomeIcon, ListIcon, MapPinIcon, UserIcon } from "@/components/ui/Icons";
 
 const ICONS: Record<string, ReactNode> = {
@@ -97,7 +98,7 @@ export function TabLink({ href, label, icon, active, badge, badgeLabel }: {
 }) {
   return (
     <li className="min-w-0 flex-1">
-      <Link href={href} aria-current={active ? "page" : undefined} className={tabClass(active)}>
+      <Link href={href} onNavigate={marcarIrArriba} aria-current={active ? "page" : undefined} className={tabClass(active)}>
         <ActiveMark active={active} />
         {icon}
         <Badge count={badge} />

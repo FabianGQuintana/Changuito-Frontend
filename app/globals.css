@@ -454,15 +454,29 @@ body {
   right: 4%; top: 50%; width: 520px; height: 520px; transform: translateY(-50%);
   background: radial-gradient(circle, var(--halo-hero), transparent 65%);
 }
-@media (max-width: 1023px) { .hero-brillo { right: 50%; top: auto; bottom: -20%; transform: translateX(50%); } }
+/* En una columna el halo va detrás del changuito, bien adentro del hero: más abajo, el
+   overflow-hidden del hero lo recortaba con una línea recta justo donde empieza la historia. */
+@media (max-width: 1023px) { .hero-brillo { right: 50%; top: auto; bottom: 0; width: 440px; height: 440px; transform: translateX(50%); } }
 
 /* Entrada del changuito grande del hero: un solo salto al cargar (rediseño v2, fase 6) */
 .hero-cart-enter { animation: cart-hop .7s var(--ease-resorte) .3s both; }
 @media (prefers-reduced-motion: reduce) { .hero-cart-enter { animation: none; } }
 
-/* Etiquetas que flotan alrededor del changuito del hero, cada una con su desfase */
-.hero-chip { animation: hero-chip-flotar 6s ease-in-out infinite; }
-@keyframes hero-chip-flotar { 50% { transform: translateY(-8px); } }
+/* Etiquetas que flotan alrededor del changuito del hero. Entran escalonadas después del salto
+   del changuito y después cada una deriva por su propio camino (--dx, --dy, --giro, --dur),
+   con `translate`/`rotate` para la deriva y `scale`/opacidad para la entrada, así no se pisan. */
+.hero-chip {
+  animation:
+    hero-chip-entrar .6s var(--ease-resorte) var(--entrada, .8s) both,
+    hero-chip-flotar var(--dur, 7s) ease-in-out var(--desfase, 0s) infinite;
+}
+@keyframes hero-chip-entrar { from { opacity: 0; scale: .7; } to { opacity: 1; scale: 1; } }
+@keyframes hero-chip-flotar {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  25% { translate: var(--dx) calc(var(--dy) * -1); rotate: var(--giro); }
+  50% { translate: calc(var(--dx) * .3) calc(var(--dy) * -1.6); rotate: 0deg; }
+  75% { translate: calc(var(--dx) * -1) calc(var(--dy) * -.5); rotate: calc(var(--giro) * -1); }
+}
 @media (prefers-reduced-motion: reduce) { .hero-chip { animation: none; } }
 
 /* Lo mismo para el papel translúcido de las tarjetas */

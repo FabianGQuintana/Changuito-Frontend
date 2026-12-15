@@ -5,6 +5,7 @@ import { useEffect, useState, type RefObject } from "react";
 import { useFormStatus } from "react-dom";
 import { logoutAction } from "@/app/actions/logout";
 import type { useUser } from "@/components/providers/UserProvider";
+import { marcarIrArriba } from "@/lib/scroll-arriba";
 import { FlagIcon, LogoutIcon, ShieldIcon, UserIcon } from "@/components/ui/Icons";
 
 type User = NonNullable<ReturnType<typeof useUser>>;
@@ -56,12 +57,12 @@ export function AccountMenuItems({ user, pathname, showAdminLink = true }: { use
         <p className="truncate text-xs text-tinta-suave">{user.email}</p>
       </div>
       <div className="pt-1.5">
-        <Link href="/mi-cuenta" role="menuitem" aria-current={pathname === "/mi-cuenta" ? "page" : undefined}
+        <Link href="/mi-cuenta" role="menuitem" onNavigate={marcarIrArriba} aria-current={pathname === "/mi-cuenta" ? "page" : undefined}
           className={itemClass}>
           <UserIcon size={18} />
           Mi cuenta
         </Link>
-        <Link href="/mis-reportes" role="menuitem" aria-current={pathname === "/mis-reportes" ? "page" : undefined}
+        <Link href="/mis-reportes" role="menuitem" onNavigate={marcarIrArriba} aria-current={pathname === "/mis-reportes" ? "page" : undefined}
           className={itemClass}>
           <FlagIcon size={18} />
           Mis reportes

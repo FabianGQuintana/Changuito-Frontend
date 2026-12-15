@@ -270,6 +270,15 @@ Ramas apiladas sobre `feature/redesign-admin`, una por fase, con commits Convent
 - `npx tsc --noEmit`, `npm run lint` (0 errores, 9 avisos de siempre) y `npm run build` pasan. Verificado en el navegador a 1280×800 en claro y oscuro (hero, los 4 capítulos, bento, cierre, login). En mobile (375×812) la captura de pantalla del navegador de la sesión sale en blanco pasado cierto scroll (también fuera de la historia), así que la escena se verificó midiendo las cajas: texto, maqueta y ruta entran entre la cabecera y la barra inferior en los 4 capítulos.
 - No hecho: el login entre ~768 y 900px de ancho tapa parte del formulario con el panel verde; viene de antes de esta fase y queda para la Fase 7 (usabilidad).
 
+**Fase 6 · Tercera pasada (hero, costuras de la historia y repaso de vistas):**
+- **Etiquetas del hero.** Flotan cada una a su ritmo (`--dx`, `--dy`, `--giro`, `--dur`, `--desfase`): la entrada usa `scale`/`opacity` y la flotación `translate`/`rotate`, así no se pisan. Con movimiento reducido quedan quietas.
+- **Sin cortes.** El avance de la historia se mide desde que la sección asoma (no desde que se fija), así el capítulo 1 ya está armado cuando la escena queda fija. El primer capítulo pesa 1,5 y los demás 1, y la sección pasó a `500vh`. El halo del hero en mobile se apoya abajo en vez de salirse (el `overflow-hidden` lo cortaba con una línea recta).
+- **Vistas revisadas** con el backend local (base sin comercios ni productos, así que se vieron los estados vacíos): mapa, comparar, listas, detalle de lista, crear lista, menú de cuenta, mi cuenta y mis reportes, en claro y oscuro.
+  - `/comparar` pedía los datos fuera del `Suspense`: el esqueleto nunca se mostraba y Next avisaba "uncached data outside of <Suspense>". Los datos pasaron a un componente adentro del límite.
+  - La CSP de reporte tenía `'self':` (con dos puntos) y el navegador lo marcaba como error en cada página.
+  - Next conserva el scroll si la página nueva queda visible: desde el final de una lista, "Mi cuenta" abría a mitad de página. Los links del navbar, del menú de cuenta y de la barra inferior marcan el salto con `onNavigate` y el layout sube al tope (`lib/scroll-arriba.ts`); atrás/adelante conservan la posición.
+- `tsc`, lint (0 errores, 9 avisos de siempre) y build (25/25) pasan.
+
 ### Riesgos
 - **Animaciones ligadas al scroll.** Hay soporte en Chrome, Edge y Safari reciente; no en Firefox estable. Mitigación: la alternativa apilada es una versión completa, no un parche.
 - **Lienzo claro nuevo.** Cambiarlo toca todas las pantallas. Se mide el contraste del texto suave y del vidrio antes de cerrar la Fase 1.

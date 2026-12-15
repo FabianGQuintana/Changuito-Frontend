@@ -1,6 +1,7 @@
 import { PageTransition, RevealSuspense } from "@/components/ui/PageTransition";
 import Link from "next/link";
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import { Changuito } from "@/components/auth/Changuito";
 import { CountUp } from "@/components/ui/CountUp";
 import { FeatureBento } from "@/components/landing/FeatureBento";
@@ -24,10 +25,15 @@ export const metadata: Metadata = {
 };
 
 // Etiquetas que flotan alrededor del changuito del hero: dicen qué hace la app, sin números inventados
+// Cada una con su camino de deriva (--dx/--dy en px, --giro), su duración y su desfase, para que
+// no se muevan al unísono.
 const HERO_CHIPS = [
-  { label: "Del más barato al más caro", icon: TrendDownIcon, className: "right-0 top-0 [animation-delay:0s]" },
-  { label: "Abiertos y cerca tuyo", icon: MapPinIcon, className: "-right-6 bottom-[14%] [animation-delay:-2s]" },
-  { label: "Tu lista, sin cuenta", icon: BasketIcon, className: "-left-10 bottom-[2%] [animation-delay:-4s]" },
+  { label: "Del más barato al más caro", icon: TrendDownIcon, className: "right-0 top-0",
+    motion: { "--dx": "10px", "--dy": "12px", "--giro": "-2deg", "--dur": "7s", "--desfase": "0s", "--entrada": ".8s" } },
+  { label: "Abiertos y cerca tuyo", icon: MapPinIcon, className: "-right-6 bottom-[14%]",
+    motion: { "--dx": "-12px", "--dy": "10px", "--giro": "2deg", "--dur": "8.5s", "--desfase": "-3s", "--entrada": ".95s" } },
+  { label: "Tu lista, sin cuenta", icon: BasketIcon, className: "-left-10 bottom-[2%]",
+    motion: { "--dx": "14px", "--dy": "9px", "--giro": "1.5deg", "--dur": "6.5s", "--desfase": "-5s", "--entrada": "1.1s" } },
 ];
 
 export default function HomePage() {
@@ -69,9 +75,10 @@ export default function HomePage() {
             <div className="hero-cart-enter flex justify-center px-6 py-10">
               <Changuito state="idle" className="h-auto w-64 sm:w-[20rem]" />
             </div>
-            {HERO_CHIPS.map(({ label, icon: Icon, className }) => (
+            {HERO_CHIPS.map(({ label, icon: Icon, className, motion }) => (
               <span
                 key={label}
+                style={motion as CSSProperties}
                 aria-hidden="true"
                 className={`hero-chip absolute hidden items-center gap-2 rounded-full border border-linea bg-papel py-1.5 pl-1.5 pr-3 text-[13px] font-semibold shadow-[0_8px_24px_-12px_rgb(36_49_41/.25)] sm:inline-flex ${className}`}
               >

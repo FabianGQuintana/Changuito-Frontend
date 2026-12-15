@@ -50,6 +50,9 @@ const CHAPTERS: { stop: string; kicker: string; title: string; text: string; fac
 ];
 
 const SAVINGS = 4380;
+const WEIGHTS = [1.5, 1, 1, 1];
+const WEIGHT_START = WEIGHTS.map((_, i) => WEIGHTS.slice(0, i).reduce((a, b) => a + b, 0));
+const WEIGHT_TOTAL = WEIGHTS.reduce((a, b) => a + b, 0);
 const clamp = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v));
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -120,10 +123,16 @@ export function StoryScroll() {
 
     const frame = () => {
       raf = 0;
-      const total = root.offsetHeight - window.innerHeight;
-      const p = total > 0 ? clamp(-root.getBoundingClientRect().top / total) : 0;
-      const seg = Math.min(3, Math.floor(p * 4));
-      const t = p * 4 - seg;
+      // El avance arranca apenas la sección asoma por abajo (no recién cuando se fija): así,
+      // mientras sube desde el hero, el changuito ya entra rodando y la primera maqueta se arma,
+      // en vez de mostrar una tarjeta vacía. Termina justo cuando la escena se suelta.
+      const p = clamp((window.innerHeight - root.getBoundingClientRect().top) / root.offsetHeight);
+      // El capítulo 1 pesa más: parte de su tramo se recorre mientras la sección todavía sube
+      // y le tiene que quedar una pausa para leerlo una vez fija.
+      const at = p * WEIGHT_TOTAL;
+      let seg = 0;
+      while (seg < 3 && at >= WEIGHT_START[seg + 1]) seg++;
+      const t = clamp((at - WEIGHT_START[seg]) / WEIGHTS[seg]);
 
       // Avance de cada maqueta: las anteriores completas, las siguientes en cero
       const cps = CHAPTERS.map((_, i) => (i < seg ? 1 : i > seg ? 0 : clamp((t - 0.12) / 0.68)));
@@ -193,7 +202,7 @@ export function StoryScroll() {
   }
 
   return (
-    <section ref={rootRef} aria-labelledby="historia-titulo" data-capitulo="0" className="story relative h-[460vh]">
+    <section ref={rootRef} aria-labelledby="historia-titulo" data-capitulo="0" className="story relative h-[500vh]">
       <h2 id="historia-titulo" className="sr-only">Cómo funciona Changuito</h2>
       <div className="sticky top-0 flex h-svh flex-col overflow-hidden">
         <div aria-hidden="true" className="story-mancha" />
