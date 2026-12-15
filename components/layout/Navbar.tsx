@@ -7,6 +7,7 @@ import { AccountMenuItems, initialsOf, useMenuState } from "@/components/layout/
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { useUser } from "@/components/providers/UserProvider";
 import { ChevronDownIcon } from "@/components/ui/Icons";
+import { LogoMark } from "@/components/brand/Logo";
 
 export const privateLinks = [
   { href: "/", label: "Inicio" },
@@ -32,7 +33,7 @@ export default function Navbar() {
     <header style={{ viewTransitionName: "site-header" }} className="vidrio-marca sticky top-0 z-40 border-x-0 border-t-0 text-crema">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2">
-          <CartIcon />
+          <LogoMark size={28} />
           <span className="font-titulo text-xl font-extrabold">Changuito</span>
         </Link>
 
@@ -121,14 +122,4 @@ function UserMenu({ pathname }: { pathname: string }) {
     </div>
   );
 }
-
-export function CartIcon() {
-  return (
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-mostaza">
-      <circle cx="9" cy="20" r="1.5" />
-      <circle cx="18" cy="20" r="1.5" />
-      <path d="M2 3h3l2.7 12.3a1 1 0 0 0 1 .7h9.6a1 1 0 0 0 1-.8L21 7H6" />
-    </svg>
-  );
-}
+

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowLeftIcon } from "@/components/ui/Icons";
+import { LogoMark } from "@/components/brand/Logo";
 
 export const adminLinks = [
   { href: "/admin", label: "Dashboard general", exact: true },
@@ -18,11 +19,7 @@ export const adminLinks = [
 function AdminBrand() {
   return (
     <>
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-mostaza">
-        <circle cx="9" cy="20" r="1.5" /><circle cx="18" cy="20" r="1.5" />
-        <path d="M2 3h3l2.7 12.3a1 1 0 0 0 1 .7h9.6a1 1 0 0 0 1-.8L21 7H6" />
-      </svg>
+      <LogoMark size={26} />
       <span className="font-titulo text-[19px] font-extrabold text-white">Changuito</span>
       <span className="rounded-[5px] bg-mostaza px-1.5 py-0.5 text-[10px] font-bold text-sobre-acento">ADMIN</span>
     </>

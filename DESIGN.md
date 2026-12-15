@@ -207,7 +207,13 @@ Generadas en OKLCH a partir de los tonos de marca, que quedan fijos en un escal�
 Uso previsto: `verde-50` y `mostaza-50` como fondo de capítulo en la landing (fase 6); el resto, para estados y gráficos que necesiten más de un tono de la misma familia. No reemplazan a los tokens semánticos (`marca`, `acento`…), que siguen siendo la referencia para componentes.
 
 ### Tokens del logo
-`logo-dorado` (`#F6AB32`) y `logo-naranja` (`#EA6226`) son los colores del personaje Changuito (el cuerpo del carrito y su respaldo). Antes vivían sueltos como constantes en `Changuito.tsx`; ahora son tokens para que el logo (fase 4) los comparta.
+`logo-dorado` (`#F6AB32`) y `logo-naranja` (`#EA6226`) son los colores del personaje Changuito (el cuerpo del carrito y su respaldo). Antes vivían sueltos como constantes en `Changuito.tsx`; ahora son tokens que comparte con `components/brand/Logo.tsx` (fase 4).
+
+### Logo
+**Rediseño v2, fase 4.** `components/brand/Logo.tsx` exporta `LogoMark` (solo el isotipo) y `Logo` (isotipo + wordmark "Changuito" en Plus Jakarta Sans 800). No es un dibujo nuevo: son **los mismos paths exactos** del Changuito del hero (`components/auth/Changuito.tsx`), sin patas ni la máquina de estados (acá siempre está quieto, mirando), pensado para verse chico (20–32px) en la navbar y la barra del admin. `variant="color"` (la de siempre, dorado/naranja/marfil) es la que se usa en la app; `variant="mono"` pinta todo con `currentColor` para contextos de un solo color. `animated` prende el mismo parpadeo (`cart-blink`/`cart-look`) que ya usa el personaje grande.
+- `app/icon.svg` (favicon) son los mismos paths, en estático, con los hex sueltos porque un favicon no puede leer variables CSS del tema.
+- `app/apple-icon.tsx` genera el ícono de iOS con `next/og`. Como Satori no soporta `clip-path` de SVG, el "pupil" del ojo no está recortado como en el resto: es un círculo más chico puesto a mano para que quede dentro del almendra sin pasarse. Es la única de las tres versiones que no es un calco exacto, por esa limitación técnica.
+- Se reemplazaron los dos carritos de línea (outline, genéricos) que había en `Navbar.tsx` y `AdminSidebar.tsx` por este mismo `LogoMark`.
 
 ### Marca y acento
 | Rol | Claro | Oscuro | Uso |

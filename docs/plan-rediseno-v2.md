@@ -235,6 +235,14 @@ Ramas apiladas sobre `feature/redesign-admin`, una por fase, con commits Convent
 - `npx tsc --noEmit`, `npm run lint` (0 errores, 9 avisos ya existentes) y `npm run build` pasan. Verificado en el navegador: home (ícono de tema, flecha del CTA, "Ir a mis listas →") y login (ícono de mostrar/ocultar contraseña).
 - No hecho: no se pudo iniciar sesión para ver `/listas`, la barra de mobile ni el admin, porque el backend no estaba disponible en esta sesión; esos cambios quedaron verificados solo por tipos y build.
 
+**Fase 4 · Logo (hecha, en `feature/brand-logo`):**
+- `components/brand/Logo.tsx` (nuevo): `LogoMark` + `Logo` (con wordmark). No es un diseño nuevo: reutiliza **los mismos paths exactos** del Changuito del hero (`components/auth/Changuito.tsx`) — así lo pidió el usuario explícitamente después de ver un primer intento con un ícono simplificado desde cero ("no estás haciendo otro icono, no es el mismo... debe ser exactamente como el svg que tenemos en el hero"). Sin patas ni estados, pensado para 20–32px. Variantes `color` (la de siempre) y `mono` (`currentColor`, por si hace falta en algún contexto de un solo tono); `animated` opcional reusa `cart-blink`/`cart-look`.
+- Se reemplazaron los dos carritos de línea genéricos que había en `Navbar.tsx` y `AdminSidebar.tsx` (duplicados entre sí, señalados en la fase 3) por este mismo `LogoMark`.
+- `app/icon.svg` (favicon) y `app/apple-icon.tsx` (ícono de iOS, con `next/og`): mismos paths. El apple-icon es la única versión que no es un calco exacto: Satori no soporta `clip-path` de SVG, así que el pupil del ojo es un círculo más chico puesto a mano en vez de recortado.
+- Bug de paso, no introducido por esta fase pero encontrado al probar el apple-icon: `proxy.ts` mandaba cualquier ruta sin sesión y sin punto en la URL a `/login`, y `/apple-icon` (ruta generada por Next, sin extensión) caía ahí. Se agregó a `PUBLIC_EXACT`.
+- `npx tsc --noEmit`, `npm run lint` (0 errores, 9 avisos de siempre) y `npm run build` pasan. Verificado en el navegador: navbar (logo chico, idéntico al carrito del hero) y la imagen generada en `/apple-icon`.
+- No hecho: no se pudo ver el logo en la barra lateral del admin ni en mobile (necesitan sesión y el backend no estaba arriba); el cambio ahí es el mismo componente ya probado en la navbar, así que el riesgo es bajo.
+
 ### Riesgos
 - **Animaciones ligadas al scroll.** Hay soporte en Chrome, Edge y Safari reciente; no en Firefox estable. Mitigación: la alternativa apilada es una versión completa, no un parche.
 - **Lienzo claro nuevo.** Cambiarlo toca todas las pantallas. Se mide el contraste del texto suave y del vidrio antes de cerrar la Fase 1.
