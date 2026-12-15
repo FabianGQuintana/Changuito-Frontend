@@ -10,12 +10,12 @@ export function AdminHeader({ title, action }: { title: string; action?: ReactNo
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex flex-col gap-1">
-        <span className="text-xs font-semibold uppercase tracking-[.05em] text-texto-suave dark:text-noche-suave">Panel de administración</span>
+        <span className="text-xs font-semibold uppercase tracking-[.05em] text-tinta-suave">Panel de administración</span>
         <h1 className="font-titulo text-[28px] font-extrabold leading-tight">{title}</h1>
       </div>
       <div className="flex items-center gap-2.5">
         {action}
-        <ThemeToggle className="border border-borde dark:border-noche-borde bg-white dark:bg-superficie hover:bg-crema dark:hover:bg-elevado" />
+        <ThemeToggle className="border border-linea-fuerte bg-papel hover:bg-hundido" />
         <Suspense fallback={<span className="size-10 rounded-full bg-verde" />}>
           <AdminAvatar />
         </Suspense>

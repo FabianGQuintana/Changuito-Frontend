@@ -76,7 +76,7 @@ export default function RetailMap({ retails, distances, selectedId, onSelect, us
       const marker = L.marker([lat, lng], { icon: storeIcon(false), title: retail.name, keyboard: true })
         .bindPopup(
           `<strong>${escapeHtml(retail.name)}</strong><br>${escapeHtml(retailAddress(retail))}<br>` +
-          `<span style="color:#085A2E">${formatDistance(distances[key] ?? 0)} ${user ? "de tu ubicación" : "del centro"}</span>`,
+          `<span style="color:var(--marca)">${formatDistance(distances[key] ?? 0)} ${user ? "de tu ubicación" : "del centro"}</span>`,
         )
         .on("click", () => onSelectRef.current(key))
         .addTo(map);
@@ -111,7 +111,7 @@ export default function RetailMap({ retails, distances, selectedId, onSelect, us
   return (
     <div className="relative size-full">
       <div ref={containerRef} className="size-full" role="application" aria-label="Mapa de supermercados de Corrientes" />
-      <div className="pointer-events-none absolute left-2 top-2 z-[400] flex max-w-[calc(100%-4.5rem)] items-center gap-2 whitespace-nowrap rounded-full sm:left-3 sm:top-3 border border-borde dark:border-noche-borde bg-white/95 dark:bg-superficie/95 px-3 py-1.5 text-[11px] text-texto-suave dark:text-noche-suave shadow-sm">
+      <div className="pointer-events-none absolute left-2 top-2 z-[400] flex max-w-[calc(100%-4.5rem)] items-center gap-2 whitespace-nowrap rounded-full sm:left-3 sm:top-3 border border-linea-fuerte bg-papel/95 px-3 py-1.5 text-[11px] text-tinta-suave shadow-sm">
         <span className="size-2.5 rounded-full bg-naranja" /> {user ? "Tu ubicación" : "Centro"}
         <span className="ml-1 size-2.5 rounded-[3px] bg-verde" /> Supermercados
       </div>

@@ -64,6 +64,14 @@ Sin cambio visual. Es la base de todo lo demás.
 
 **Listo cuando:** las clases `dark:` bajan de 750 a menos de 150, no quedan hex sueltos en `.tsx` (salvo Changuito y los marcadores del mapa) y las capturas antes/después de las pantallas principales son iguales en los dos temas.
 
+**Resultado (hecha):**
+- Clases `dark:` de 750 a 2 (las dos que quedan no tienen equivalente semántico: texto sobre el avatar activo y texto de un chip de estado). Hex sueltos en `.tsx`: solo la estrella de `ui/Icons.tsx` y las ilustraciones de `Changuito.tsx`.
+- En esta fase los tokens reemplazan **los mismos valores** que tenían las clases de antes: `papel` es opaco, `linea` y `linea-fuerte` valen igual y los tintes usan los colores actuales (`tinte-alerta` = `#F3DCD1`). Los valores definitivos de `DESIGN.md` (papel translúcido, línea translúcida, tintes nuevos) se adoptan en las fases 1 y 4.
+- Tokens agregados que no estaban en `DESIGN.md` porque hacían falta para no cambiar nada: `lienzo-suave`, `resalte`, `cabecera`, `cabecera-suave`, `fila-hover`, `linea-vacio`, `divisor`, `fondo-tinta`, `marca-fuerte`, `tinte-alerta-texto`, `sobre-acento`, `sobre-aviso` y `sobre-tinta`.
+- Verificado en el navegador comparando los estilos calculados de cada elemento antes y después (home, comparar, login y registro, en claro y oscuro): en claro, cero diferencias. Las páginas con sesión y el admin no se compararon renderizadas; para ellas se comprobó que las 57 clases semánticas usadas generan CSS y que las 21 variables tienen el valor correcto en los dos temas.
+- Cambios visibles intencionales, todos en oscuro: el ícono del ojo en login y registro, la lupa y los íconos de la tarjeta de lista pasan a seguir el tema (antes verde oscuro o gris sobre fondo oscuro, 1.5:1 a 2.4:1), y el spinner de carga ahora muestra su segmento (antes el override `dark:border-noche-borde` lo ocultaba).
+- Diferencia de 1/255 sin efecto visible: `#FBF7F2` (hover de fila en `PriceMatrix`) pasó a `#FBF8F3` (`fila-hover`).
+
 ### Fase 1 · Vidrio y fondo ambiental (S) · `feature/glass-foundation`
 1. Capa ambiental en `layout.tsx` (un `div` `fixed`, `-z-10`, `pointer-events-none`) con los tres degradados de `DESIGN.md`, uno por tema; a mitad de intensidad en `/admin`.
 2. Utilidades en `globals.css`: `.vidrio`, `.vidrio-denso`, `.vidrio-marca`, `.vidrio-tinta`. Cada una con su `::before` para el desenfoque, el borde de luz y la sombra.

@@ -42,7 +42,7 @@ function Bar({ pathname, pendingReports }: { pathname: string; pendingReports: n
   const user = useUser();
   const itemClass = (active: boolean) =>
     `flex h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm transition-colors ${
-      active ? "bg-verde/10 dark:bg-menta/10 font-bold text-verde dark:text-menta" : "font-medium text-texto dark:text-noche-texto hover:bg-crema dark:hover:bg-elevado"}`;
+      active ? "bg-marca/10 font-bold text-marca" : "font-medium text-tinta hover:bg-hundido"}`;
 
   return (
     <BottomBar label="Administración">
@@ -53,7 +53,7 @@ function Bar({ pathname, pendingReports }: { pathname: string; pendingReports: n
       <SheetTab pathname={pathname} label="Más" menuLabel="Más opciones del panel"
         active={MORE_LINKS.some((l) => isActive(pathname, l.href))}
         icon={() => <DotsIcon />}>
-        <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-texto-suave dark:text-noche-suave">Secciones</p>
+        <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-tinta-suave">Secciones</p>
         {MORE_LINKS.map((l) => {
           const active = isActive(pathname, l.href);
           return (
@@ -63,12 +63,12 @@ function Bar({ pathname, pendingReports }: { pathname: string; pendingReports: n
             </Link>
           );
         })}
-        <Link href="/listas" role="menuitem" className={`${itemClass(false)} text-naranja-texto dark:text-naranja-claro`}>
+        <Link href="/listas" role="menuitem" className={`${itemClass(false)} text-alerta`}>
           <BackIcon />
           Volver a la app
         </Link>
         {user && (
-          <div className="mt-1.5 border-t border-borde dark:border-noche-borde pt-1.5">
+          <div className="mt-1.5 border-t border-linea-fuerte pt-1.5">
             <AccountMenuItems user={user} pathname={pathname} showAdminLink={false} />
           </div>
         )}
