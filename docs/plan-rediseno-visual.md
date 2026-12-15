@@ -98,6 +98,12 @@ Sin cambio visual. Es la base de todo lo demás.
 - Pendiente a propósito: `Badge` y `Pill` del admin siguen igual (fase 6), y `chip-alerta` usa el `tinte-alerta` actual hasta que 4b a 6 adopten el valor nuevo.
 - Verificado con una muestra de todas las primitivas en claro y oscuro. No probé el panel admin en pantalla (necesita un usuario administrador).
 
+**Fase 4b (hecha en `feature/redesign-home`):**
+- Home: hero con brillo mostaza detrás de Changuito (`hero-brillo`) y radio `hero`; CTAs con `btn-acento btn-lg` (sin el salto de `btn-pop`, que chocaba con el labio); estadísticas y tarjetas de funciones con `tarjeta` e `icono-tarjeta` (sin ícono en las estadísticas en mobile); pasos con `chip-acento`; esqueleto de estadísticas con `esqueleto`.
+- Auth: campos con `input`, botón de envío con `btn-primario btn-lg`, slider con radio de 24px y degradé tomado de `marca-relleno` y `marca-labio`.
+- `--linea` pasa a su valor translúcido definitivo (tinta suave 18% en claro, crema 9% en oscuro) y lo usa `tarjeta`; con `prefers-reduced-transparency` o `prefers-contrast: more` vuelve a ser opaca. El hover de las tarjetas sube 2px y el borde pasa a `marca` al 40%.
+- Verificado en claro y oscuro (home en desktop y mobile, login en desktop). No revisé el registro ni el estado de error de los campos en pantalla.
+
 ### Fase 1 · Vidrio y fondo ambiental (S) · `feature/glass-foundation`
 1. Capa ambiental en `layout.tsx` (un `div` `fixed`, `-z-10`, `pointer-events-none`) con los tres degradados de `DESIGN.md`, uno por tema; a mitad de intensidad en `/admin`.
 2. Utilidades en `globals.css`: `.vidrio`, `.vidrio-denso`, `.vidrio-marca`, `.vidrio-tinta`. Cada una con su `::before` para el desenfoque, el borde de luz y la sombra.

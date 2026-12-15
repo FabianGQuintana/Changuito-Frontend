@@ -45,7 +45,7 @@
   --cabecera: #F7F1EA;
   --cabecera-suave: #F7F1EA;
   --fila-hover: #FBF8F3;
-  --linea: #DED2C4;
+  --linea: rgb(86 98 90 / .18);
   --linea-fuerte: #DED2C4;
   --linea-vacio: #C9B79F;
   --divisor: #EEE5DA;
@@ -115,7 +115,7 @@
   --cabecera: #1D2620;
   --cabecera-suave: rgba(41, 52, 44, .4);
   --fila-hover: rgba(41, 52, 44, .5);
-  --linea: #3A473D;
+  --linea: rgb(236 230 220 / .09);
   --linea-fuerte: #3A473D;
   --linea-vacio: #3A473D;
   --divisor: rgba(58, 71, 61, .6);
@@ -334,7 +334,7 @@ body {
 
   /* Tarjeta de contenido y su ícono */
   .tarjeta {
-    border-radius: 16px; border: 1px solid var(--linea-fuerte); background: var(--papel-suave);
+    border-radius: 16px; border: 1px solid var(--linea); background: var(--papel-suave);
     padding: 1.25rem; box-shadow: 0 1px 2px rgb(36 49 41 / .04);
   }
   .icono-tarjeta { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--tinte-marca); color: var(--marca); }
@@ -351,12 +351,20 @@ body {
 @media (prefers-reduced-motion: reduce) { .esqueleto { animation: none; } }
 
 
+/* Brillo mostaza detrás de Changuito en el hero */
+.hero-brillo {
+  right: 4%; top: 50%; width: 420px; height: 420px; transform: translateY(-50%);
+  background: radial-gradient(circle, rgb(231 180 102 / .18), transparent 65%);
+}
+@media (max-width: 1023px) { .hero-brillo { right: 50%; top: auto; bottom: -20%; transform: translateX(50%); } }
+
 /* Lo mismo para el papel translúcido de las tarjetas */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root, .dark { --papel-suave: var(--papel); }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  :root, .dark { --papel-suave: var(--papel); }
+  :root { --papel-suave: var(--papel); --linea: var(--linea-fuerte); }
+  .dark { --papel-suave: var(--papel); --linea: var(--linea-fuerte); }
   .modal::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
@@ -412,8 +420,8 @@ body {
 }
 .list-card > article { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
 .list-card > article:hover {
-  transform: translateY(-3px);
-  border-color: var(--marca);
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--marca) 40%, transparent);
   box-shadow: var(--elevar);
 }
 .list-card-icon { transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); }

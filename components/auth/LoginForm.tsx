@@ -8,7 +8,7 @@ import { initialLoginState, type LoginField } from "@/lib/definitions";
 import type { ChanguitoState } from "./Changuito";
 
 const inputClass =
-  "h-12 w-full rounded-xl border border-linea-fuerte bg-papel px-3.5 outline-foco focus:outline-2 aria-invalid:border-naranja";
+  "input h-12 rounded-xl px-3.5";
 
 // Tiempo para que se vea la celebración de Changuito antes de cambiar de pantalla
 const CELEBRATION_MS = 1100;
@@ -94,7 +94,7 @@ export default function LoginForm({ onMascotChange }: { onMascotChange?: (state:
 
       <button type="submit" disabled={isPending || state.ok}
         onMouseDown={(e) => e.preventDefault()}
-        className="h-12 rounded-xl bg-verde font-bold text-white transition-colors hover:bg-verde-oscuro disabled:cursor-wait disabled:opacity-70">
+        className="btn btn-primario btn-lg">
         {isPending ? "Ingresando…" : state.ok ? "¡Bienvenido!" : "Iniciar sesión"}
       </button>
     </form>

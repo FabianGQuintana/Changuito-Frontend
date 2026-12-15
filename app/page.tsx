@@ -24,11 +24,12 @@ export default function HomePage() {
   return (
     <main className="mx-auto flex w-full max-w-[1160px] flex-col gap-8 px-6 pb-14 pt-8">
       {/* Hero */}
-      <section className="appear relative overflow-hidden rounded-3xl bg-verde px-6 py-10 text-white sm:px-10 sm:py-12">
+      <section className="appear relative overflow-hidden rounded-hero bg-verde px-6 py-10 text-white sm:px-10 sm:py-12">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-[0.12] [background-image:radial-gradient(circle_at_1px_1px,#fff_1px,transparent_0)] [background-size:18px_18px]"
         />
+        <div aria-hidden="true" className="hero-brillo pointer-events-none absolute" />
         <div className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)]">
           <div className="flex flex-col gap-4">
             <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-mostaza">
@@ -95,8 +96,8 @@ export default function HomePage() {
             },
           ].map((card, i) => (
             <li key={card.title} className="list-card" style={{ "--i": i } as CSSProperties}>
-              <article className="flex h-full flex-col gap-4 rounded-2xl border border-linea-fuerte bg-papel p-6">
-                <span className="list-card-icon grid size-12 place-items-center rounded-xl bg-hundido text-marca">
+              <article className="tarjeta flex h-full flex-col gap-4 p-6">
+                <span className="list-card-icon icono-tarjeta">
                   {card.icon}
                 </span>
                 <div className="flex flex-col gap-1.5">
@@ -118,7 +119,7 @@ export default function HomePage() {
       {/* Cómo funciona */}
       <section
         aria-labelledby="pasos-titulo"
-        className="appear rounded-2xl border border-linea-fuerte bg-papel p-6 sm:p-8 [animation-delay:180ms]"
+        className="appear tarjeta p-6 sm:p-8 [animation-delay:180ms]"
       >
         <h2 id="pasos-titulo" className="font-titulo text-xl font-extrabold">
           Cómo funciona en 3 pasos
@@ -142,7 +143,7 @@ export default function HomePage() {
             },
           ].map((item) => (
             <li key={item.step} className="flex items-start gap-3.5">
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-mostaza font-titulo text-sm font-extrabold text-verde-oscuro">
+              <span className="chip-acento grid size-9 shrink-0 place-items-center rounded-xl font-titulo text-sm font-extrabold">
                 {item.step}
               </span>
               <div>
@@ -165,13 +166,13 @@ async function HeroActions() {
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <Link
           href="/listas"
-          className="btn-pop flex h-12 items-center gap-2 rounded-xl bg-mostaza px-5.5 text-sm font-bold text-verde-oscuro hover:bg-hundido"
+          className="btn btn-acento btn-lg"
         >
           Ir a mis listas <ArrowRightIcon size={17} />
         </Link>
         <Link
           href="/mapa"
-          className="flex h-12 items-center gap-2 rounded-xl border border-white/30 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+          className="btn btn-lg border-white/30 font-semibold text-white hover:bg-white/10"
         >
           <MapPinIcon size={17} /> Explorar mapa
         </Link>
@@ -183,13 +184,13 @@ async function HeroActions() {
     <div className="mt-2 flex flex-wrap items-center gap-3">
       <Link
         href="/comparar"
-        className="btn-pop flex h-12 items-center gap-2 rounded-xl bg-mostaza px-5.5 text-sm font-bold text-verde-oscuro hover:bg-hundido"
+        className="btn btn-acento btn-lg"
       >
         <TrendDownIcon size={17} /> Armar lista y comparar
       </Link>
       <Link
         href="/mapa"
-        className="flex h-12 items-center gap-2 rounded-xl border border-white/30 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+        className="btn btn-lg border-white/30 font-semibold text-white hover:bg-white/10"
       >
         <MapPinIcon size={17} /> Explorar mapa
       </Link>
@@ -239,8 +240,8 @@ async function LiveStats() {
   return (
     <section aria-label="Datos disponibles en Changuito" className="appear grid gap-3 sm:grid-cols-3 [animation-delay:80ms]">
       {stats.map((stat) => (
-        <div key={stat.label} className="flex items-center gap-3.5 rounded-2xl border border-linea-fuerte bg-papel px-5 py-4">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-hundido text-marca">
+        <div key={stat.label} className="tarjeta flex items-center gap-3.5 px-5 py-4">
+          <span className="icono-tarjeta max-sm:hidden">
             {stat.icon}
           </span>
           <div>
@@ -259,7 +260,7 @@ function StatsSkeleton() {
   return (
     <div aria-busy="true" className="grid gap-3 sm:grid-cols-3">
       {Array.from({ length: 3 }, (_, i) => (
-        <span key={i} className="h-20 animate-pulse rounded-2xl bg-papel/70" />
+        <span key={i} className="esqueleto h-20 rounded-2xl" />
       ))}
     </div>
   );
