@@ -3,15 +3,15 @@
 import Link from "next/link";
 import { Suspense, useId, useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { AccountMenuItems, initialsOf, useMenuState, UserIcon } from "@/components/layout/AccountMenu";
+import { AccountMenuItems, initialsOf, useMenuState } from "@/components/layout/AccountMenu";
 import { privateLinks, publicLinks } from "@/components/layout/Navbar";
 import { useUser } from "@/components/providers/UserProvider";
-import { MapPinIcon } from "@/components/ui/Icons";
+import { CompareIcon, HomeIcon, ListIcon, MapPinIcon, UserIcon } from "@/components/ui/Icons";
 
 const ICONS: Record<string, ReactNode> = {
-  "/": <HomeIcon />,
-  "/comparar": <CompareIcon />,
-  "/listas": <ListIcon />,
+  "/": <HomeIcon size={22} />,
+  "/comparar": <CompareIcon size={22} />,
+  "/listas": <ListIcon size={22} />,
   "/mapa": <MapPinIcon size={22} />,
 };
 
@@ -156,32 +156,3 @@ export function AvatarIcon({ initials, active }: { initials: string; active: boo
   );
 }
 
-function HomeIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
-    </svg>
-  );
-}
-
-function CompareIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M6 20V11M12 20V4M18 20v-6M3 20h18" />
-    </svg>
-  );
-}
-
-function ListIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M9 6h11M9 12h11M9 18h11" />
-      <circle cx="4.5" cy="6" r="1" />
-      <circle cx="4.5" cy="12" r="1" />
-      <circle cx="4.5" cy="18" r="1" />
-    </svg>
-  );
-}

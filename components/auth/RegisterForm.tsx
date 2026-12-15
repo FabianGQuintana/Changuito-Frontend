@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { registerAction } from "@/app/(auth)/register/actions";
 import { initialRegisterState, type RegisterField } from "@/lib/definitions";
 import type { ChanguitoState } from "./Changuito";
+import { EyeIcon } from "@/components/ui/Icons";
 
 const inputClass =
   "input h-12 rounded-xl px-3.5";
@@ -86,11 +87,7 @@ export default function RegisterForm({ onMascotChange }: { onMascotChange?: (sta
             onMouseDown={(e) => e.preventDefault()}
             aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
             className="absolute right-0.5 top-0.5 flex h-11 w-11 items-center justify-center rounded-lg hover:bg-hundido">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-              strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-marca">
-              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
-              <circle cx="12" cy="12" r="3" />
-            </svg>
+            <EyeIcon size={20} className="text-marca" />
           </button>
         </div>
         {fieldError("password") ?? <span className="text-xs text-tinta-suave">Mínimo 8 caracteres, con mayúscula, minúscula y número.</span>}

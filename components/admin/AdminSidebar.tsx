@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ArrowLeftIcon } from "@/components/ui/Icons";
 
 export const adminLinks = [
   { href: "/admin", label: "Dashboard general", exact: true },
@@ -70,8 +71,8 @@ export function AdminSidebar({ pendingReports }: { pendingReports: number }) {
         })}
       </ul>
 
-      <Link href="/listas" className="mt-3 rounded-[10px] px-3 py-2.5 text-meta text-mostaza hover-sobre-marca">
-        ← Volver a la app
+      <Link href="/listas" className="mt-3 flex items-center gap-1.5 rounded-[10px] px-3 py-2.5 text-meta text-mostaza hover-sobre-marca">
+        <ArrowLeftIcon size={15} /> Volver a la app
       </Link>
     </nav>
   );

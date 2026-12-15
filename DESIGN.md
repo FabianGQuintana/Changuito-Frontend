@@ -349,6 +349,16 @@ Las áreas táctiles miden 44px como mínimo (64px en la barra inferior).
 | `hero` | 24px | Hero y bloques destacados |
 | `full` | 9999px | Avatares, contadores, pills, toggle de tema |
 
+## Íconos
+
+**Rediseño v2, fase 3.** `components/ui/Icons.tsx` reexporta `lucide-react` bajo los mismos nombres de siempre (`PlusIcon`, `TrashIcon`…), así ningún import cambió. Trazo uniforme de **1.75px** (antes variaba entre 2 y 2.4 según el componente), tamaños 15 a 28px según el lugar. Siguen heredando el color con `currentColor` y llevan `aria-hidden="true"` salvo que el llamador lo pise.
+
+- **Excepción:** la estrella llena de las reseñas (`StarIcon`) sigue siendo un trazo propio, porque es una ilustración (la silueta rellena), no un ícono de interfaz.
+- **Cero emojis.** El botón de tema usaba ☀️/🌙; ahora son `Sun`/`Moon` de lucide.
+- **Cero flechas de texto.** "← Anterior", "Siguiente →" y "← Volver a la app" del admin eran glifos sueltos; ahora son `ArrowLeftIcon`/`ArrowRightIcon` reales, con el mismo texto accesible al lado.
+- **Centralizados.** Los ~20 SVG que vivían sueltos en 10 componentes (barra de mobile, menú de cuenta, toggle de contraseña del login/registro, toast, tarjetas de lista, barra del admin) pasaron a `Icons.tsx`.
+- **Excepciones que quedan fuera de `Icons.tsx` a propósito:** el ícono del carrito de la navbar y del admin (es el logotipo, no un ícono genérico — se resuelve en la fase 4) y el SVG del marcador del mapa en `RetailMap.tsx` (Leaflet pide un string de HTML para `divIcon`, no admite un componente de React).
+
 ## Movimiento
 
 ### Tokens

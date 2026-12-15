@@ -227,6 +227,14 @@ Ramas apiladas sobre `feature/redesign-admin`, una por fase, con commits Convent
 - `npm run lint` (0 errores, 9 avisos ya existentes) y `npm run build` pasan. Verificado en el navegador: el CTA de la home (color de hover confirmado por computed style: `mostaza-400`), el botón "Iniciar sesión" sin sombra, y las tarjetas de funciones sin transform al hover.
 - No hecho: no se revisó el `StarPicker` en la pantalla real de reseñas (necesita el backend arriba) ni el admin.
 
+**Fase 3 · Sistema de íconos (hecha, en `feature/icon-system`):**
+- Se agregó `lucide-react` (única dependencia nueva del rediseño v2; `package-lock.json` sí se incluyó en este commit, al revés de la regla habitual, porque el cambio es real). `components/ui/Icons.tsx` pasó de 25 trazos propios a reexportar íconos de lucide con los mismos nombres, trazo uniforme de 1.75px.
+- Se sacaron los 2 emojis que quedaban (☀️/🌙 del toggle de tema → `Sun`/`Moon`) y las 3 flechas de texto del admin (paginación y "Volver a la app" → `ArrowLeftIcon`/`ArrowRightIcon`, con su texto al lado).
+- Se centralizaron los ~20 SVG sueltos de 10 componentes (`AdminMobileBar`, `AdminSidebar`, `LoginForm`, `RegisterForm`, `AccountMenu`, `MobileTabBar`, `Navbar`, `ListsView`, `Toast`) en `Icons.tsx`, agregando 15 íconos nuevos al set compartido (`DashboardIcon`, `BoxIcon`, `TagIcon`, `MoreIcon`, `FolderIcon`, `UsersIcon`, `UserIcon`, `EyeIcon`, `LogoutIcon`, `ShieldIcon`, `HomeIcon`, `CompareIcon`, `ListIcon`).
+- Quedan 2 excepciones deliberadas, documentadas en `DESIGN.md`: el carrito-logo (duplicado en `Navbar.tsx` y `AdminSidebar.tsx`, para unificar en la fase 4) y el marcador SVG de `RetailMap.tsx` (Leaflet exige un string de HTML, no admite un componente React).
+- `npx tsc --noEmit`, `npm run lint` (0 errores, 9 avisos ya existentes) y `npm run build` pasan. Verificado en el navegador: home (ícono de tema, flecha del CTA, "Ir a mis listas →") y login (ícono de mostrar/ocultar contraseña).
+- No hecho: no se pudo iniciar sesión para ver `/listas`, la barra de mobile ni el admin, porque el backend no estaba disponible en esta sesión; esos cambios quedaron verificados solo por tipos y build.
+
 ### Riesgos
 - **Animaciones ligadas al scroll.** Hay soporte en Chrome, Edge y Safari reciente; no en Firefox estable. Mitigación: la alternativa apilada es una versión completa, no un parche.
 - **Lienzo claro nuevo.** Cambiarlo toca todas las pantallas. Se mide el contraste del texto suave y del vidrio antes de cerrar la Fase 1.

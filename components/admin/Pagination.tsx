@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/Icons";
 
 /** Paginación por URL (?page=2) que conserva la búsqueda y el filtro. */
 export function Pagination({ page, totalPages, total, basePath, params }: {
@@ -19,19 +20,19 @@ export function Pagination({ page, totalPages, total, basePath, params }: {
     return qs ? `${basePath}?${qs}` : basePath;
   };
 
-  const link = "btn btn-secundario h-9 rounded-lg px-3 text-meta text-marca";
-  const off = "inline-flex h-9 items-center rounded-lg border border-linea-fuerte px-3 text-meta font-semibold text-tinta-suave/60";
+  const link = "btn btn-secundario h-9 gap-1.5 rounded-lg px-3 text-meta text-marca";
+  const off = "inline-flex h-9 items-center gap-1.5 rounded-lg border border-linea-fuerte px-3 text-meta font-semibold text-tinta-suave/60";
 
   return (
     <nav aria-label="Paginación" className="flex flex-wrap items-center justify-between gap-3 text-sm text-tinta-suave">
       <span>{total} {total === 1 ? "resultado" : "resultados"} · página {page} de {totalPages}</span>
       <div className="flex gap-2">
         {page > 1
-          ? <Link href={href(page - 1)} className={link} scroll={false}>← Anterior</Link>
-          : <span aria-disabled="true" className={off}>← Anterior</span>}
+          ? <Link href={href(page - 1)} className={link} scroll={false}><ArrowLeftIcon size={15} /> Anterior</Link>
+          : <span aria-disabled="true" className={off}><ArrowLeftIcon size={15} /> Anterior</span>}
         {page < totalPages
-          ? <Link href={href(page + 1)} className={link} scroll={false}>Siguiente →</Link>
-          : <span aria-disabled="true" className={off}>Siguiente →</span>}
+          ? <Link href={href(page + 1)} className={link} scroll={false}>Siguiente <ArrowRightIcon size={15} /></Link>
+          : <span aria-disabled="true" className={off}>Siguiente <ArrowRightIcon size={15} /></span>}
       </div>
     </nav>
   );

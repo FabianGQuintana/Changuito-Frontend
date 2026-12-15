@@ -1,5 +1,6 @@
 "use client";
 
+import { Moon, Sun } from "lucide-react";
 import { useSyncExternalStore, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { THEME_KEY } from "@/lib/theme";
@@ -54,7 +55,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   return (
     <button type="button" onClick={toggle} aria-pressed={dark} aria-label="Modo oscuro" title="Modo oscuro"
       className={`grid size-11 shrink-0 place-items-center rounded-lg ${className}`}>
-      <span aria-hidden="true">{dark ? "☀️" : "🌙"}</span>
+      {dark ? <Sun size={18} strokeWidth={1.75} aria-hidden="true" /> : <Moon size={18} strokeWidth={1.75} aria-hidden="true" />}
     </button>
   );
 }
