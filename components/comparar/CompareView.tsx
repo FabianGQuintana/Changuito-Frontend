@@ -51,7 +51,7 @@ export function CompareView({ list, comparison, products, retails }: {
   const [expanded, setExpanded] = useState<string | null>(cheapest?.retail.id ?? null);
 
   const backLink = (
-    <Link href={`/listas/${list.id}`} className="flex w-fit items-center gap-1.5 text-sm font-medium text-tinta-suave hover:text-marca">
+    <Link href={`/listas/${list.id}`} transitionTypes={["nav-back"]} className="flex w-fit items-center gap-1.5 text-sm font-medium text-tinta-suave hover:text-marca">
       <ArrowLeftIcon size={16} /> Volver a la lista
     </Link>
   );

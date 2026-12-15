@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { ViewTransition, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { useComparison } from "@/components/listas/useComparison";
 import {
   addListItemAction,
@@ -261,13 +261,15 @@ export function ListDetailView({
   return (
     <>
       <div className="appear flex flex-col gap-3">
-        <Link href="/listas" className="flex w-fit items-center gap-1.5 text-sm font-medium text-tinta-suave hover:text-marca">
+        <Link href="/listas" transitionTypes={["nav-back"]} className="flex w-fit items-center gap-1.5 text-sm font-medium text-tinta-suave hover:text-marca">
           <ArrowLeftIcon size={16} /> Mis listas
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="truncate font-titulo text-[32px] font-extrabold leading-tight">{list.nameList}</h1>
+              <ViewTransition name={`lista-${list.id}`} share="morph" default="none">
+                <h1 className="truncate font-titulo text-[32px] font-extrabold leading-tight">{list.nameList}</h1>
+              </ViewTransition>
               <button type="button" onClick={() => setEditing("name")} aria-label="Cambiar el nombre de la lista"
                 className="btn btn-secundario size-11 shrink-0 p-0 text-marca">
                 <PencilIcon size={18} />
@@ -279,7 +281,7 @@ export function ListDetailView({
             </p>
           </div>
           {list.items.length > 0 ? (
-            <Link href={`/listas/${list.id}/comparar`}
+            <Link href={`/listas/${list.id}/comparar`} transitionTypes={["nav-forward"]}
               className="btn btn-primario btn-lg">
               Comparar precios <ArrowRightIcon size={18} />
             </Link>

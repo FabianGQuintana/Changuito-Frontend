@@ -412,14 +412,14 @@ body {
 
 /* ---------- Animaciones de las vistas (mismo estilo que Changuito) ---------- */
 /* Entrada suave: sube un poco y aparece */
-.appear { animation: appear .45s cubic-bezier(.2, .8, .2, 1) both; }
+.appear { animation: appear var(--dur-largo) var(--ease-salir) both; }
 /* Para superficies de vidrio: sin `both`, porque una animación de opacidad que sigue "activa" al terminar hace que el elemento sea raíz del desenfoque y el vidrio deje de desenfocar */
 .entrada-vidrio { animation: appear var(--dur-medio) var(--ease-salir) backwards; }
 
 /* Tarjetas de listas: entran escalonadas y se elevan al pasar el mouse */
 .list-card {
-  animation: appear .45s cubic-bezier(.2, .8, .2, 1) both;
-  animation-delay: calc(120ms + var(--i, 0) * 60ms);
+  animation: appear var(--dur-largo) var(--ease-salir) both;
+  animation-delay: calc(80ms + min(var(--i, 0), 5) * 40ms);
 }
 .list-card > article { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
 .list-card > article:hover {
@@ -444,7 +444,7 @@ body {
 .modal[data-closing]::backdrop { animation: fade-out .18s ease-in both; }
 
 /* Aviso inferior */
-.toast { animation: toast-in .35s cubic-bezier(.2, .9, .3, 1.2) backwards; }
+.toast { animation: toast-in var(--dur-medio) var(--ease-resorte) backwards; }
 
 @keyframes appear { from { opacity: 0; transform: translateY(14px) scale(.98); } }
 @keyframes card-out { to { opacity: 0; transform: scale(.92); } }
@@ -457,9 +457,9 @@ body {
 
 /* ---------- Detalle de lista, comparación y mapa ---------- */
 /* Fila nueva en la lista de productos */
-.row-in { animation: appear .3s cubic-bezier(.2, .8, .2, 1) both; }
+.row-in { animation: appear var(--dur-medio) var(--ease-salir) both; }
 /* Barras (presupuesto, calificaciones) que crecen al aparecer */
-.bar-grow { animation: bar-grow .6s ease-out both; transform-origin: left; transition: width .4s ease; }
+.bar-grow { animation: bar-grow var(--dur-largo) var(--ease-salir) both; transform-origin: left; transition: width .4s ease; }
 @keyframes bar-grow { from { transform: scaleX(0); } }
 
 /* Marcadores del mapa (Leaflet) */
@@ -489,4 +489,53 @@ body {
   .appear, .entrada-vidrio, .list-card, .list-card-out, .modal[open], .modal[data-closing], .modal::backdrop, .toast, .row-in, .bar-grow { animation: none; }
   .list-card > article, .list-card-icon, .btn-pop { transition: none; }
   .list-card > article:hover, .btn-pop:hover { transform: none; }
+}
+
+/* ---------- Transiciones entre páginas (React <ViewTransition>) ---------- */
+::view-transition { pointer-events: none; }
+
+/* La navbar no se mueve: es el ancla mientras el contenido se desliza */
+::view-transition-group(site-header) { animation: none; z-index: 100; }
+
+::view-transition-old(.nav-forward) {
+  --slide-offset: -48px;
+  animation: 150ms ease-in both vt-fade reverse, var(--dur-largo) var(--ease-mover) both vt-slide reverse;
+}
+::view-transition-new(.nav-forward) {
+  --slide-offset: 48px;
+  animation: 210ms ease-out 150ms both vt-fade, var(--dur-largo) var(--ease-mover) both vt-slide;
+}
+::view-transition-old(.nav-back) {
+  --slide-offset: 48px;
+  animation: 150ms ease-in both vt-fade reverse, var(--dur-largo) var(--ease-mover) both vt-slide reverse;
+}
+::view-transition-new(.nav-back) {
+  --slide-offset: -48px;
+  animation: 210ms ease-out 150ms both vt-fade, var(--dur-largo) var(--ease-mover) both vt-slide;
+}
+@keyframes vt-slide { from { translate: var(--slide-offset); } to { translate: 0; } }
+@keyframes vt-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Revelado de Suspense: el esqueleto baja y se va, el contenido sube y aparece */
+::view-transition-old(.slide-down) { animation: var(--dur-salida) var(--ease-entrar) both vt-down; }
+::view-transition-new(.slide-up) { animation: var(--dur-medio) var(--ease-salir) both vt-up; }
+@keyframes vt-down { to { opacity: 0; translate: 0 8px; } }
+@keyframes vt-up { from { opacity: 0; translate: 0 12px; filter: blur(3px); } }
+
+/* Una tarjeta que se convierte en el título de su detalle */
+::view-transition-group(.morph) { animation-duration: var(--dur-largo); animation-timing-function: var(--ease-mover); }
+
+/* Cambio de tema: círculo que crece desde el botón (se maneja desde ThemeToggle) */
+html.theme-vt::view-transition-old(root), html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.theme-vt::view-transition-old(root) { z-index: 1; }
+html.theme-vt::view-transition-new(root) { z-index: 2; }
+html.theme-vt * { transition: none !important; }
+html.theme-vt header { view-transition-name: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.nav-forward), ::view-transition-new(.nav-forward),
+  ::view-transition-old(.nav-back), ::view-transition-new(.nav-back) { animation-name: vt-fade; animation-duration: 160ms; animation-delay: 0s; translate: none; }
+  ::view-transition-old(.slide-down) { animation-name: vt-fade; animation-direction: reverse; animation-duration: 120ms; }
+  ::view-transition-new(.slide-up) { animation-name: vt-fade; animation-duration: 160ms; }
+  ::view-transition-group(.morph) { animation-duration: 1ms; }
 }

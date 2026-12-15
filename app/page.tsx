@@ -1,4 +1,5 @@
-import { Suspense, type CSSProperties } from "react";
+import { PageTransition, RevealSuspense } from "@/components/ui/PageTransition";
+import { type CSSProperties } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Changuito } from "@/components/auth/Changuito";
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   return (
+    <PageTransition>
     <main className="mx-auto flex w-full max-w-[1160px] flex-col gap-8 px-6 pb-14 pt-8">
       {/* Hero */}
       <section className="appear relative overflow-hidden rounded-hero bg-verde px-6 py-10 text-white sm:px-10 sm:py-12">
@@ -43,9 +45,9 @@ export default function HomePage() {
               revisá horarios y ubicá las sucursales cercanas antes de salir.
             </p>
 
-            <Suspense fallback={<HeroActionsSkeleton />}>
+            <RevealSuspense fallback={<HeroActionsSkeleton />}>
               <HeroActions />
-            </Suspense>
+            </RevealSuspense>
           </div>
 
           <div className="mx-auto flex flex-col items-center">
@@ -55,9 +57,9 @@ export default function HomePage() {
       </section>
 
       {/* Estadísticas en vivo desde el backend */}
-      <Suspense fallback={<StatsSkeleton />}>
+      <RevealSuspense fallback={<StatsSkeleton />}>
         <LiveStats />
-      </Suspense>
+      </RevealSuspense>
 
       {/* Funcionalidades principales */}
       <section aria-labelledby="funciones-titulo" className="flex flex-col gap-4">
@@ -155,6 +157,7 @@ export default function HomePage() {
         </ol>
       </section>
     </main>
+    </PageTransition>
   );
 }
 

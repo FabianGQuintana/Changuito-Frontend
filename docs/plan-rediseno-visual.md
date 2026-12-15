@@ -123,6 +123,16 @@ Sin cambio visual. Es la base de todo lo demás.
 - Token nuevo `sobre-marca`: texto sobre un fondo `marca` (blanco en claro, verde oscuro en oscuro). Elimina la última clase `dark:` de `MobileTabBar`: ya no queda ninguna en el código.
 - Verificado `mi-cuenta` y el estado vacío de `mis-reportes` en claro; no se vio la lista de reportes con datos.
 
+**Fase 5 (hecha en `feature/motion-system`):**
+- Duraciones de `appear`, `list-card`, `row-in`, `bar-grow` y `toast` pasadas a los tokens (todas hasta 400ms); el retraso escalonado de las tarjetas es de 40ms con tope en 6 elementos.
+- Navegación entre páginas con `<ViewTransition>`: `PageTransition` envuelve el `<main>` de home, listas, detalle, comparar de lista, comparar público, mapa y comercio. Los links `Abrir lista` y `Comparar precios` llevan `transitionTypes={["nav-forward"]}` y los de volver (`← Mis listas`, `Volver a la lista`) `["nav-back"]`. La navbar tiene `view-transition-name: site-header` y no se mueve.
+- Revelado de Suspense con `RevealSuspense` (esqueleto sale hacia abajo, contenido entra hacia arriba con `blur(3px)`) en las mismas páginas.
+- Morph: el título de la tarjeta de lista se convierte en el título del detalle (`name="lista-<id>"`, `share="morph"`).
+- Cambio de tema con revelado circular desde el botón (`document.startViewTransition`). Si el navegador no llega a pintar, el cambio se aplica igual a los 1,2 s; sin soporte o con movimiento reducido, es instantáneo. `apply` lee el tema del DOM, no del estado, para no desincronizarse con clics rápidos.
+- `::view-transition { pointer-events: none }` y reglas de movimiento reducido: solo fundidos.
+- No hecho: morph de tarjeta de comercio a cabecera (no hay comercios en la base local para probarlo) y fundido cruzado al cambiar el radio o los filtros de comparar y del admin. Quedan como mejora futura.
+- Verificado: el cambio de tema (con clics espaciados), la navegación lista a detalle y la vuelta. La animación en sí no se pudo ver: este navegador integrado no pinta cuadros durante las transiciones, así que la fluidez y el morph hay que mirarlos en Chrome.
+
 ### Fase 1 · Vidrio y fondo ambiental (S) · `feature/glass-foundation`
 1. Capa ambiental en `layout.tsx` (un `div` `fixed`, `-z-10`, `pointer-events-none`) con los tres degradados de `DESIGN.md`, uno por tema; a mitad de intensidad en `/admin`.
 2. Utilidades en `globals.css`: `.vidrio`, `.vidrio-denso`, `.vidrio-marca`, `.vidrio-tinta`. Cada una con su `::before` para el desenfoque, el borde de luz y la sombra.

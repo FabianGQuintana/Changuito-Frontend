@@ -28,7 +28,7 @@ export default function Navbar() {
   if (pathname === "/login" || pathname === "/register" || pathname.startsWith("/admin")) return null;
 
   return (
-    <header className="vidrio-marca sticky top-0 z-40 border-x-0 border-t-0 text-crema">
+    <header style={{ viewTransitionName: "site-header" }} className="vidrio-marca sticky top-0 z-40 border-x-0 border-t-0 text-crema">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2">
           <CartIcon />

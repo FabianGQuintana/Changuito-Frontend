@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useId, useState, type CSSProperties, type FormEvent } from "react";
+import { Suspense, ViewTransition, useId, useState, type CSSProperties, type FormEvent } from "react";
 import { createListAction, deleteListAction } from "@/app/listas/actions";
 import { Changuito } from "@/components/auth/Changuito";
 import { useUser } from "@/components/providers/UserProvider";
@@ -140,13 +140,15 @@ function ListCard({ list, index, removing, onDelete }: {
           </span>
         </div>
         <div className="flex flex-col gap-1">
-          <h2 className="font-titulo text-[19px] font-extrabold leading-tight">{list.nameList}</h2>
+          <ViewTransition name={`lista-${list.id}`} share="morph" default="none">
+            <h2 className="w-fit font-titulo text-[19px] font-extrabold leading-tight">{list.nameList}</h2>
+          </ViewTransition>
           <p className="text-[13px] text-tinta-suave">
             {list.itemsCount} {list.itemsCount === 1 ? "artículo" : "artículos"} · Modificada {formatRelativeDate(list.lastModifiedAt)}
           </p>
         </div>
         <div className="mt-auto flex gap-2">
-          <Link href={`/listas/${list.id}`}
+          <Link href={`/listas/${list.id}`} transitionTypes={["nav-forward"]}
             className="btn btn-fantasma flex-1 bg-tinte-marca">
             Abrir lista
           </Link>

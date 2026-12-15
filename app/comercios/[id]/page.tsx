@@ -1,4 +1,5 @@
-import { Suspense } from "react";
+import { PageTransition, RevealSuspense } from "@/components/ui/PageTransition";
+
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -12,14 +13,16 @@ export const metadata: Metadata = { title: "Comercio · Changuito" };
 
 export default function ComercioPage({ params }: PageProps<"/comercios/[id]">) {
   return (
+    <PageTransition>
     <main className="mx-auto flex w-full max-w-[1160px] flex-col gap-5 px-6 pb-12 pt-8">
       <Link href="/mapa" className="flex w-fit items-center gap-1.5 text-sm font-medium text-tinta-suave hover:text-marca">
         <ArrowLeftIcon size={16} /> Volver al mapa
       </Link>
-      <Suspense fallback={<RetailSkeleton />}>
+      <RevealSuspense fallback={<RetailSkeleton />}>
         <Retail params={params} />
-      </Suspense>
+      </RevealSuspense>
     </main>
+    </PageTransition>
   );
 }
 

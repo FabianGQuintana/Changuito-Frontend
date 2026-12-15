@@ -1,4 +1,5 @@
-import { Suspense } from "react";
+import { PageTransition, RevealSuspense } from "@/components/ui/PageTransition";
+
 import type { Metadata } from "next";
 import { ListsView } from "@/components/listas/ListsView";
 import { getMyLists } from "@/lib/listas";
@@ -7,11 +8,13 @@ export const metadata: Metadata = { title: "Mis listas · Changuito" };
 
 export default function ListasPage() {
   return (
+    <PageTransition>
     <main className="mx-auto flex w-full max-w-[1160px] flex-col gap-6 px-6 pb-12 pt-8">
-      <Suspense fallback={<ListsSkeleton />}>
+      <RevealSuspense fallback={<ListsSkeleton />}>
         <Lists />
-      </Suspense>
+      </RevealSuspense>
     </main>
+    </PageTransition>
   );
 }
 
