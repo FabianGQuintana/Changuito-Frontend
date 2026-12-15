@@ -2,13 +2,13 @@
 
 export default function AdminError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <section role="alert" className="rounded-2xl border border-linea-fuerte bg-papel p-6">
+    <section role="alert" className="tarjeta bg-papel p-6">
       <h1 className="font-titulo text-xl font-extrabold text-alerta">No pudimos cargar esta sección</h1>
       <p className="mt-1 text-sm text-tinta-suave">
         {error.message.length < 200 ? error.message : "Ocurrió un error inesperado. Probá de nuevo."}
       </p>
       <button type="button" onClick={reset}
-        className="mt-4 inline-flex h-11 items-center rounded-[10px] bg-verde px-4 text-sm font-bold text-white hover:bg-verde-oscuro">
+        className="btn btn-primario mt-4 h-11 rounded-[10px] px-4 text-sm">
         Reintentar
       </button>
     </section>

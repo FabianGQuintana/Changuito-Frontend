@@ -3,26 +3,23 @@ import type { ReactNode } from "react";
 // Estilos compartidos del panel (misma paleta que el resto de Changuito)
 export const btnPrimary = "btn btn-primario";
 export const btnSecondary = "btn btn-secundario";
-export const btnRowEdit =
-  "inline-flex h-9 items-center rounded-lg border border-linea-fuerte bg-papel px-3 text-[13px] font-semibold text-marca hover:bg-hundido";
-export const btnRowOk =
-  "inline-flex h-9 items-center rounded-lg bg-verde px-3 text-[13px] font-semibold text-white hover:bg-verde-oscuro disabled:cursor-wait disabled:opacity-70";
-export const btnRowDanger =
-  "inline-flex h-9 items-center rounded-lg border-[1.5px] border-naranja-texto bg-papel px-3 text-[13px] font-semibold text-alerta hover:bg-naranja-texto/10 disabled:cursor-wait disabled:opacity-70";
+export const btnRowEdit = "btn btn-secundario h-9 rounded-lg px-3 text-[13px] text-marca";
+export const btnRowOk = "btn btn-primario h-9 rounded-lg px-3 text-[13px]";
+export const btnRowDanger = "btn h-9 rounded-lg border-[1.5px] border-alerta-relleno bg-papel px-3 text-[13px] font-semibold text-alerta hover:bg-alerta-relleno/10";
 export const inputClass = "input";
 
 type Tone = "green" | "mustard" | "sand" | "red";
 const tones: Record<Tone, string> = {
-  green: "bg-verde text-white",
-  mustard: "bg-mostaza text-sobre-acento",
+  green: "chip-marca",
+  mustard: "chip-acento",
   sand: "bg-hundido text-tinta",
-  red: "bg-tinte-alerta text-tinte-alerta-texto",
+  red: "chip-alerta",
 };
 
 /** Etiqueta de color (estado, rol, valor sugerido). */
 export function Badge({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
-    <span className={`inline-block whitespace-nowrap rounded-md px-2 py-[3px] text-xs font-bold ${tones[tone]}`}>
+    <span className={`chip ${tones[tone]}`}>
       {children}
     </span>
   );
@@ -39,7 +36,7 @@ export function Pill({ children }: { children: ReactNode }) {
 
 /** Tarjeta blanca que envuelve la barra de herramientas y la tabla. */
 export function Panel({ children }: { children: ReactNode }) {
-  return <section className="flex flex-col gap-4 rounded-2xl border border-linea-fuerte bg-papel p-4 sm:p-5">{children}</section>;
+  return <section className="tarjeta flex flex-col gap-4 bg-papel p-4 sm:p-5">{children}</section>;
 }
 
 /** Tabla accesible con scroll horizontal en pantallas chicas. */

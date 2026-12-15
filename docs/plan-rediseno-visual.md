@@ -133,6 +133,12 @@ Sin cambio visual. Es la base de todo lo demás.
 - No hecho: morph de tarjeta de comercio a cabecera (no hay comercios en la base local para probarlo) y fundido cruzado al cambiar el radio o los filtros de comparar y del admin. Quedan como mejora futura.
 - Verificado: el cambio de tema (con clics espaciados), la navegación lista a detalle y la vuelta. La animación en sí no se pudo ver: este navegador integrado no pinta cuadros durante las transiciones, así que la fluidez y el morph hay que mirarlos en Chrome.
 
+**Fase 6 (hecha en `feature/redesign-admin`):**
+- Sidebar y cabecera mobile en `vidrio-tinta` (la cabecera mobile es `sticky`); el fondo del panel ya no es opaco, así que se ve el ambiente. Paneles, tablas y KPI siguen en `papel` opaco.
+- Primitivas en `admin/ui.tsx` (`btnRowEdit`, `btnRowOk`, `btnRowDanger`, `Badge` con `chip-*`, `Panel`), `Toolbar` (`input`, filtro activo con `tinte-marca`), `Pagination`, `ConfirmButton`, `error.tsx` y `Skeletons`.
+- No hecho: fundido cruzado al filtrar y paginar (mejora futura).
+- Verificado con el usuario de prueba promovido temporalmente a Admin en la base local (ya vuelto a su rol): dashboard en oscuro, categorías en claro y el modal de nueva categoría. No se vieron tablas con datos, `ResolveButtons` ni `ScheduleFields`.
+
 ### Fase 1 · Vidrio y fondo ambiental (S) · `feature/glass-foundation`
 1. Capa ambiental en `layout.tsx` (un `div` `fixed`, `-z-10`, `pointer-events-none`) con los tres degradados de `DESIGN.md`, uno por tema; a mitad de intensidad en `/admin`.
 2. Utilidades en `globals.css`: `.vidrio`, `.vidrio-denso`, `.vidrio-marca`, `.vidrio-tinta`. Cada una con su `::before` para el desenfoque, el borde de luz y la sombra.

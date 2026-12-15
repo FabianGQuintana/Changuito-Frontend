@@ -31,7 +31,7 @@ function AdminBrand() {
 /** Mobile: barra superior simple con el logo; las secciones van en la barra inferior (AdminMobileBar). */
 export function AdminMobileHeader() {
   return (
-    <header className="flex items-center gap-2 bg-fondo-tinta px-4 py-3 md:hidden">
+    <header className="vidrio-tinta sticky top-0 z-30 flex items-center gap-2 rounded-none border-x-0 border-t-0 px-4 py-3 md:hidden">
       <Link href="/admin" className="flex items-center gap-2"><AdminBrand /></Link>
     </header>
   );
@@ -43,7 +43,7 @@ export function AdminSidebar({ pendingReports }: { pendingReports: number }) {
 
   return (
     <nav aria-label="Administración"
-      className="hidden flex-col gap-1 bg-fondo-tinta px-3.5 py-5 md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:overflow-y-auto">
+      className="vidrio-tinta hidden flex-col gap-1 rounded-none border-y-0 border-l-0 px-3.5 py-5 md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:overflow-y-auto">
       <div className="flex items-center gap-2 px-2 pb-4">
         <AdminBrand />
       </div>

@@ -44,7 +44,7 @@ async function Dashboard() {
         ))}
       </dl>
 
-      <section aria-labelledby="actividad" className="rounded-2xl border border-linea-fuerte bg-papel p-4 sm:p-5">
+      <section aria-labelledby="actividad" className="tarjeta bg-papel p-4 sm:p-5">
         <h2 id="actividad" className="mb-2 font-titulo text-[17px] font-extrabold">Actividad reciente</h2>
         {data.activity.length === 0 ? (
           <p className="py-6 text-center text-sm text-tinta-suave">Todavía no hay actividad para mostrar.</p>

@@ -19,7 +19,7 @@ export function Pagination({ page, totalPages, total, basePath, params }: {
     return qs ? `${basePath}?${qs}` : basePath;
   };
 
-  const link = "inline-flex h-9 items-center rounded-lg border border-linea-fuerte bg-papel px-3 text-[13px] font-semibold text-marca hover:bg-hundido";
+  const link = "btn btn-secundario h-9 rounded-lg px-3 text-[13px] text-marca";
   const off = "inline-flex h-9 items-center rounded-lg border border-linea-fuerte px-3 text-[13px] font-semibold text-tinta-suave/60";
 
   return (
