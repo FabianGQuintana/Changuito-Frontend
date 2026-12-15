@@ -62,7 +62,7 @@ export function ListsView({ initialLists }: { initialLists: ShoppingListSummary[
           <h1 className="font-titulo text-[32px] font-extrabold leading-tight">Mis listas de compras</h1>
         </div>
         <button type="button" onClick={() => setCreating(true)}
-          className="btn-pop flex h-12.5 items-center gap-2 rounded-xl bg-verde px-5.5 font-bold text-white transition-colors hover:bg-verde-oscuro">
+          className={`btn btn-lg ${lists.length ? "btn-primario" : "btn-secundario"}`}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"
             strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
           Crear nueva lista
@@ -78,7 +78,7 @@ export function ListsView({ initialLists }: { initialLists: ShoppingListSummary[
           </svg>
           <input id="buscar-listas" type="search" value={query} onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar en mis listas…"
-            className="h-12 w-full rounded-xl border border-linea-fuerte bg-papel pl-10.5 pr-3.5 outline-foco focus:outline-2" />
+            className="input h-12 rounded-xl pl-10.5 pr-3.5" />
         </div>
         <span className="text-sm text-tinta-suave" aria-live="polite">{countText}</span>
       </div>
@@ -104,11 +104,11 @@ export function ListsView({ initialLists }: { initialLists: ShoppingListSummary[
         </p>
         <div className="flex flex-wrap justify-end gap-2.5">
           <button type="button" onClick={() => setToDelete(null)}
-            className="h-11.5 rounded-[10px] border border-linea-fuerte bg-papel px-4.5 text-sm font-semibold hover:bg-hundido">
+            className="btn btn-secundario h-11.5">
             Cancelar
           </button>
           <button type="button" onClick={confirmDelete}
-            className="h-11.5 rounded-[10px] bg-naranja-texto px-4.5 text-sm font-bold text-white hover:brightness-90">
+            className="btn btn-peligro h-11.5">
             Eliminar lista
           </button>
         </div>
@@ -129,13 +129,13 @@ function ListCard({ list, index, removing, onDelete }: {
 }) {
   return (
     <li className={`list-card ${removing ? "list-card-out" : ""}`} style={{ "--i": index } as CSSProperties}>
-      <article className="flex h-full flex-col gap-3.5 rounded-2xl border border-linea-fuerte bg-papel p-5">
+      <article className="tarjeta flex h-full flex-col gap-3.5">
         <div className="flex items-start justify-between gap-2">
-          <span className="list-card-icon grid size-11 shrink-0 place-items-center rounded-xl bg-hundido">
+          <span className="list-card-icon icono-tarjeta shrink-0">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
               strokeLinecap="round" aria-hidden="true" className="text-marca"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /></svg>
           </span>
-          <span className="rounded-md bg-mostaza px-2 py-1 text-xs font-semibold text-sobre-acento">
+          <span className="chip chip-acento">
             Ref. {formatPrice(list.referencePrice)}
           </span>
         </div>
@@ -147,16 +147,16 @@ function ListCard({ list, index, removing, onDelete }: {
         </div>
         <div className="mt-auto flex gap-2">
           <Link href={`/listas/${list.id}`}
-            className="flex h-11 flex-1 items-center justify-center rounded-[10px] bg-verde text-sm font-semibold text-white transition-colors hover:bg-verde-oscuro">
+            className="btn btn-fantasma flex-1 bg-tinte-marca">
             Abrir lista
           </Link>
           <Link href={`/listas/${list.id}`} aria-label={`Editar ${list.nameList}`}
-            className="grid size-11 place-items-center rounded-[10px] border border-linea-fuerte hover:bg-hundido">
+            className="btn btn-secundario size-11 p-0">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-marca"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>
           </Link>
           <button type="button" onClick={onDelete} aria-label={`Eliminar ${list.nameList}`}
-            className="grid size-11 place-items-center rounded-[10px] border border-linea-fuerte bg-papel hover:bg-hundido">
+            className="btn btn-secundario size-11 p-0">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-alerta"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
           </button>
@@ -168,7 +168,7 @@ function ListCard({ list, index, removing, onDelete }: {
 
 function EmptyState({ searching, onCreate }: { searching: boolean; onCreate: () => void }) {
   return (
-    <div className="appear flex flex-col items-center gap-2.5 rounded-2xl border border-dashed border-linea-vacio bg-papel px-6 py-10 text-center">
+    <div className="appear flex flex-col items-center gap-2.5 rounded-2xl border border-dashed border-linea-vacio bg-papel-suave px-6 py-10 text-center">
       <Changuito state="idle" className="h-auto w-32" />
       <p className="text-[17px] font-bold">{searching ? "No hay listas para mostrar" : "Todavía no tenés listas"}</p>
       <p className="text-sm text-tinta-suave">
@@ -176,7 +176,7 @@ function EmptyState({ searching, onCreate }: { searching: boolean; onCreate: () 
       </p>
       {!searching && (
         <button type="button" onClick={onCreate}
-          className="mt-2 h-11 rounded-[10px] bg-verde px-5 text-sm font-bold text-white hover:bg-verde-oscuro">
+          className="btn btn-primario mt-2 px-5">
           Crear mi primera lista
         </button>
       )}
@@ -251,7 +251,7 @@ function CreateListModal({ open, existing, onClose, onCreated }: {
           <input id={`${ids}-nombre`} value={name} onChange={(e) => setName(e.target.value)} maxLength={100}
             placeholder="Ej.: Cena familiar" autoFocus aria-invalid={!!errors.name || undefined}
             aria-describedby={errors.name ? `${ids}-nombre-error` : undefined}
-            className="h-12 rounded-xl border border-linea-fuerte px-3.5 outline-foco focus:outline-2 aria-invalid:border-naranja" />
+            className="input h-12 rounded-xl px-3.5" />
           {errors.name && <span id={`${ids}-nombre-error`} className="text-xs font-medium text-alerta">{errors.name}</span>}
         </div>
         <div className="flex flex-col gap-1.5">
@@ -259,7 +259,7 @@ function CreateListModal({ open, existing, onClose, onCreated }: {
           <input id={`${ids}-precio`} value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal"
             placeholder="$ 0" aria-invalid={!!errors.price || undefined}
             aria-describedby={errors.price ? `${ids}-precio-error` : `${ids}-precio-ayuda`}
-            className="h-12 rounded-xl border border-linea-fuerte px-3.5 outline-foco focus:outline-2 aria-invalid:border-naranja" />
+            className="input h-12 rounded-xl px-3.5" />
           {errors.price
             ? <span id={`${ids}-precio-error`} className="text-xs font-medium text-alerta">{errors.price}</span>
             : <span id={`${ids}-precio-ayuda`} className="text-xs text-tinta-suave">Cuánto esperás gastar. Te sirve para comparar.</span>}
@@ -267,11 +267,11 @@ function CreateListModal({ open, existing, onClose, onCreated }: {
         {errors.form && <p role="alert" className="text-xs font-medium text-alerta">{errors.form}</p>}
         <div className="flex flex-wrap justify-end gap-2.5">
           <button type="button" onClick={onClose} disabled={saving}
-            className="h-11.5 rounded-[10px] border border-linea-fuerte bg-papel px-4.5 text-sm font-semibold hover:bg-hundido disabled:opacity-70">
+            className="btn btn-secundario h-11.5">
             Cancelar
           </button>
           <button type="submit" disabled={saving || done}
-            className="h-11.5 rounded-[10px] bg-verde px-4.5 text-sm font-bold text-white hover:bg-verde-oscuro disabled:opacity-70">
+            className="btn btn-primario h-11.5">
             {done ? "¡Lista creada!" : saving ? "Creando…" : "Crear lista"}
           </button>
         </div>

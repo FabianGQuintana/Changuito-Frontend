@@ -104,6 +104,11 @@ Sin cambio visual. Es la base de todo lo demás.
 - `--linea` pasa a su valor translúcido definitivo (tinta suave 18% en claro, crema 9% en oscuro) y lo usa `tarjeta`; con `prefers-reduced-transparency` o `prefers-contrast: more` vuelve a ser opaca. El hover de las tarjetas sube 2px y el borde pasa a `marca` al 40%.
 - Verificado en claro y oscuro (home en desktop y mobile, login en desktop). No revisé el registro ni el estado de error de los campos en pantalla.
 
+**Fase 4c (hecha en `feature/redesign-lists`):**
+- `ListsView`, `ListDetailView` y `ProductPicker` usan `btn-*`, `input`, `tarjeta`, `icono-tarjeta`, `chip-acento` (precio de referencia) y `esqueleto`; los esqueletos de `/listas` y `/listas/[id]` también.
+- Una sola acción verde por vista: en la lista, "Crear nueva lista" (pasa a secundario cuando no hay listas y el botón verde es el del estado vacío); en las tarjetas, "Abrir lista" es `btn-fantasma` con `tinte-marca`; en el detalle, "Comparar precios". Los chips de categoría activos y el "+" al pasar el mouse usan `tinte-marca` en lugar de verde sólido. La nota "Tip de Changuito" usa `tinte-acento`.
+- Verificado con un usuario de prueba local: lista vacía, tarjeta, detalle en claro y oscuro. No se ve el estado con productos (el catálogo local está vacío), por lo que las filas de productos, el stepper y los botones de quitar no se vieron en pantalla.
+
 ### Fase 1 · Vidrio y fondo ambiental (S) · `feature/glass-foundation`
 1. Capa ambiental en `layout.tsx` (un `div` `fixed`, `-z-10`, `pointer-events-none`) con los tres degradados de `DESIGN.md`, uno por tema; a mitad de intensidad en `/admin`.
 2. Utilidades en `globals.css`: `.vidrio`, `.vidrio-denso`, `.vidrio-marca`, `.vidrio-tinta`. Cada una con su `::before` para el desenfoque, el borde de luz y la sombra.

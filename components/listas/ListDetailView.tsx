@@ -269,7 +269,7 @@ export function ListDetailView({
             <div className="flex items-center gap-2">
               <h1 className="truncate font-titulo text-[32px] font-extrabold leading-tight">{list.nameList}</h1>
               <button type="button" onClick={() => setEditing("name")} aria-label="Cambiar el nombre de la lista"
-                className="grid size-11 shrink-0 place-items-center rounded-[10px] border border-linea-fuerte bg-papel text-marca hover:bg-hundido">
+                className="btn btn-secundario size-11 shrink-0 p-0 text-marca">
                 <PencilIcon size={18} />
               </button>
             </div>
@@ -280,11 +280,11 @@ export function ListDetailView({
           </div>
           {list.items.length > 0 ? (
             <Link href={`/listas/${list.id}/comparar`}
-              className="btn-pop flex h-12.5 items-center gap-2 rounded-xl bg-verde px-5.5 font-bold text-white transition-colors hover:bg-verde-oscuro">
+              className="btn btn-primario btn-lg">
               Comparar precios <ArrowRightIcon size={18} />
             </Link>
           ) : (
-            <span className="flex h-12.5 cursor-not-allowed items-center gap-2 rounded-xl bg-verde/50 px-5.5 font-bold text-white"
+            <span className="btn btn-primario btn-lg cursor-not-allowed opacity-50" aria-disabled="true"
               title="Agregá productos para comparar">
               Comparar precios <ArrowRightIcon size={18} />
             </span>
@@ -357,7 +357,7 @@ export function ListDetailView({
           </section>
 
           {/* Productos */}
-          <section aria-labelledby="productos-titulo" className="appear overflow-hidden rounded-2xl border border-linea-fuerte bg-papel [animation-delay:120ms]">
+          <section aria-labelledby="productos-titulo" className="appear tarjeta overflow-hidden p-0 [animation-delay:120ms]">
             <div className="flex items-center justify-between gap-3 border-b border-linea-fuerte px-4 py-3.5">
               <h2 id="productos-titulo" className="flex items-center gap-2 font-titulo text-base font-extrabold">
                 Productos en la lista
@@ -401,7 +401,7 @@ export function ListDetailView({
                         <p className="text-[11px] text-tinta-suave">subtotal</p>
                       </div>
                       <button type="button" onClick={() => removeProduct(product.id)} aria-label={`Quitar ${product.name}`}
-                        className="grid size-10 place-items-center rounded-[10px] text-alerta hover:bg-hundido md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
+                        className="btn btn-fantasma size-10 p-0 text-alerta hover:!bg-hundido md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
                         <TrashIcon size={17} />
                       </button>
                     </li>
@@ -423,7 +423,7 @@ export function ListDetailView({
             onAdd={addProduct}
             onToast={showToast}
           />
-          <p className="rounded-2xl border border-mostaza/50 bg-mostaza/15 p-4 text-xs leading-relaxed text-tinta-suave">
+          <p className="rounded-2xl border border-linea bg-tinte-acento p-4 text-xs leading-relaxed text-tinta-suave">
             <strong className="block text-sm text-marca">Tip de Changuito</strong>
             El &quot;mejor precio&quot; es el más bajo publicado entre todos los comercios. En la comparación ves el total en cada uno.
           </p>
@@ -458,9 +458,9 @@ export function ListDetailView({
         <p className="leading-relaxed text-tinta-suave">Se quitan todos los productos. El nombre y el precio de referencia se mantienen.</p>
         <div className="flex flex-wrap justify-end gap-2.5">
           <button type="button" onClick={() => setEditing(null)} disabled={clearing}
-            className="h-11.5 rounded-[10px] border border-linea-fuerte bg-papel px-4.5 text-sm font-semibold hover:bg-hundido disabled:opacity-70">Cancelar</button>
+            className="btn btn-secundario h-11.5">Cancelar</button>
           <button type="button" onClick={clearList} disabled={clearing}
-            className="h-11.5 rounded-[10px] bg-naranja-texto px-4.5 text-sm font-bold text-white hover:brightness-90 disabled:opacity-70">
+            className="btn btn-peligro h-11.5">
             {clearing ? "Vaciando…" : "Vaciar lista"}
           </button>
         </div>
@@ -504,7 +504,7 @@ function RenameModal({ open, current, onClose, onSave }: {
           <input id={`${ids}-nombre`} value={value} maxLength={100} autoFocus
             onChange={(e) => { setValue(e.target.value); setError(null); }}
             aria-invalid={!!error || undefined} aria-describedby={error ? `${ids}-nombre-error` : undefined}
-            className="h-12 w-full rounded-xl border border-linea-fuerte px-3.5 outline-foco focus:outline-2 aria-invalid:border-naranja" />
+            className="input h-12 rounded-xl px-3.5" />
         </Field>
         <ModalButtons onCancel={onClose} submitLabel={pending ? "Guardando…" : "Guardar"} pending={pending} />
       </form>
@@ -544,7 +544,7 @@ function ReferencePriceModal({ open, current, onClose, onSave }: {
           <input id={`${ids}-precio`} value={value} inputMode="decimal" autoFocus placeholder="$ 0"
             onChange={(e) => { setValue(e.target.value); setError(null); }}
             aria-invalid={!!error || undefined} aria-describedby={error ? `${ids}-precio-error` : `${ids}-precio-ayuda`}
-            className="h-12 w-full rounded-xl border border-linea-fuerte px-3.5 outline-foco focus:outline-2 aria-invalid:border-naranja" />
+            className="input h-12 rounded-xl px-3.5" />
         </Field>
         <ModalButtons onCancel={onClose} submitLabel={pending ? "Guardando…" : "Guardar"} pending={pending} />
       </form>
