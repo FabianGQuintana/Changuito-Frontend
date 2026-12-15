@@ -52,7 +52,7 @@ function PriceTable({ items, retails, prices, products, onReport }: PriceMatrixP
         {canReport && <span className="ml-auto flex items-center gap-1"><InfoIcon size={14} /> Tocá un precio para reportarlo</span>}
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-linea-fuerte bg-papel">
+      <div className="tarjeta overflow-hidden bg-papel p-0">
         <div className="max-h-[70vh] overflow-auto">
           <table className="w-full border-collapse text-sm">
             <caption className="sr-only">Precio de cada producto en cada comercio</caption>
@@ -84,7 +84,7 @@ function PriceTable({ items, retails, prices, products, onReport }: PriceMatrixP
                   {cells.map((price, i) => {
                     const cheapest = price !== null && price.value === min;
                     return (
-                      <td key={retails[i].id} className={`border-b border-linea-fuerte/70 px-2 py-2 text-center ${cheapest ? "bg-marca/10" : "group-hover:bg-fila-hover"}`}>
+                      <td key={retails[i].id} className={`border-b border-linea-fuerte/70 px-2 py-2 text-center ${cheapest ? "bg-tinte-marca" : "group-hover:bg-fila-hover"}`}>
                         {price ? (
                           price.id ? (
                             <button type="button" onClick={() => onReport({ product, retail: retails[i], price })}
@@ -200,7 +200,7 @@ function ListTotals({ rows, retails }: { rows: Row[]; retails: Retail[] }) {
           const isBest = best?.retail.id === t.retail.id;
           const diff = best ? t.total - best.total : 0;
           return (
-            <li key={t.retail.id} className={`${rowBase} ${isBest ? "bg-marca/10" : ""}`}>
+            <li key={t.retail.id} className={`${rowBase} ${isBest ? "bg-tinte-marca" : ""}`}>
               <span className={`${rank} ${isBest ? "text-marca" : "text-tinta-suave"}`}>{i + 1}</span>
               <div className="min-w-0 flex-1">
                 <p className="line-clamp-2 text-[15px] font-bold leading-snug">{t.retail.name}</p>
@@ -250,7 +250,7 @@ function ProductCard({ item, product, offers, onReport }: Row & { onReport: (tar
         {priced.map(({ retail, price }, i) => {
           const cheapest = price.value === min;
           return (
-            <li key={retail.id} className={`${rowBase} ${cheapest ? "bg-marca/10" : ""}`}>
+            <li key={retail.id} className={`${rowBase} ${cheapest ? "bg-tinte-marca" : ""}`}>
               <span className={`${rank} ${cheapest ? "text-marca" : "text-tinta-suave"}`}>{i + 1}</span>
               <div className="min-w-0 flex-1">
                 <p className="line-clamp-2 text-[15px] font-bold leading-snug">{retail.name}</p>

@@ -34,17 +34,17 @@ export default async function CompararPublicoPage() {
 
 function ComparatorSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Cargando comparador" className="flex animate-pulse flex-col gap-6">
+    <div aria-busy="true" aria-label="Cargando comparador" className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <span className="h-4 w-44 rounded bg-papel/70" />
-        <span className="h-9 w-80 rounded bg-papel/70" />
+        <span className="esqueleto h-4 w-44 rounded" />
+        <span className="esqueleto h-9 w-80 rounded" />
       </div>
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-5">
-          <span className="h-52 rounded-2xl bg-papel/70" />
-          <span className="h-72 rounded-2xl bg-papel/70" />
+          <span className="esqueleto h-52 rounded-2xl" />
+          <span className="esqueleto h-72 rounded-2xl" />
         </div>
-        <span className="h-[520px] rounded-2xl bg-papel/70" />
+        <span className="esqueleto h-[520px] rounded-2xl" />
       </div>
     </div>
   );

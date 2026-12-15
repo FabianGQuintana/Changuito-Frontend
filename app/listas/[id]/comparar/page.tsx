@@ -37,11 +37,11 @@ async function Compare({ params }: { params: PageProps<"/listas/[id]/comparar">[
 
 function CompareSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Cargando la comparación" className="flex animate-pulse flex-col gap-5">
-      <span className="h-4 w-32 rounded bg-papel/70" />
-      <span className="h-9 w-80 rounded bg-papel/70" />
-      <span className="h-28 rounded-2xl bg-papel/70" />
-      {Array.from({ length: 4 }, (_, i) => <span key={i} className="h-32 rounded-2xl bg-papel/70" />)}
+    <div aria-busy="true" aria-label="Cargando la comparación" className="flex flex-col gap-5">
+      <span className="esqueleto h-4 w-32 rounded" />
+      <span className="esqueleto h-9 w-80 rounded" />
+      <span className="esqueleto h-28 rounded-2xl" />
+      {Array.from({ length: 4 }, (_, i) => <span key={i} className="esqueleto h-32 rounded-2xl" />)}
     </div>
   );
 }

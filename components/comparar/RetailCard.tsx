@@ -47,9 +47,9 @@ export function RetailCard({ comparison: c, rank, items, prices, products, expan
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="truncate font-titulo text-[17px] font-extrabold">{retail.name}</h3>
-              {c.cheapest && <span className="rounded-md bg-verde px-2 py-0.5 text-[11px] font-bold text-white">Más económico</span>}
+              {c.cheapest && <span className="chip chip-marca">Más económico</span>}
               {c.distanceKm != null && (
-                <span className="rounded-full bg-mostaza/40 px-2 py-0.5 text-[11px] font-bold tabular-nums text-marca-fuerte">
+                <span className="chip chip-acento rounded-full tabular-nums">
                   {formatDistance(c.distanceKm)}
                 </span>
               )}
@@ -58,7 +58,7 @@ export function RetailCard({ comparison: c, rank, items, prices, products, expan
               <MapPinIcon size={14} /> {retailAddress(retail)} · {retail.zone}
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11.5px]">
-              <span className={`rounded-md px-2 py-0.5 font-semibold ${complete ? "bg-marca/10 text-marca" : "bg-naranja/15 text-alerta"}`}>
+              <span className={`rounded-md px-2 py-0.5 font-semibold ${complete ? "bg-tinte-marca text-marca" : "bg-naranja/15 text-alerta"}`}>
                 {c.availableCount}/{c.totalCount} con precio
               </span>
               {retail.dataSource && <span className="rounded-md bg-hundido px-2 py-0.5 font-semibold text-tinta-suave">{retail.dataSource}</span>}
@@ -94,7 +94,7 @@ export function RetailCard({ comparison: c, rank, items, prices, products, expan
         <div id={panelId} className="appear border-t border-linea-fuerte p-4 sm:p-5">
           <div className="overflow-x-auto rounded-xl border border-linea-fuerte">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-hundido/60 text-left text-[11px] uppercase tracking-wide text-tinta-suave">
+              <thead className="esqueleto text-left text-[11px] uppercase tracking-wide text-tinta-suave">
                 <tr>
                   <th scope="col" className="px-3 py-2.5 font-semibold">Producto</th>
                   <th scope="col" className="px-3 py-2.5 text-center font-semibold">Cant.</th>
