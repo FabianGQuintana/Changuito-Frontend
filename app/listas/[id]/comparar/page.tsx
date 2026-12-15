@@ -1,4 +1,5 @@
-import { Suspense } from "react";
+import { PageTransition, RevealSuspense } from "@/components/ui/PageTransition";
+
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CompareView } from "@/components/comparar/CompareView";
@@ -11,11 +12,13 @@ export const metadata: Metadata = { title: "Comparar precios · Changuito" };
 
 export default function CompararPage({ params }: PageProps<"/listas/[id]/comparar">) {
   return (
+    <PageTransition>
     <main className="mx-auto flex w-full max-w-[1160px] flex-col gap-6 px-6 pb-12 pt-8">
-      <Suspense fallback={<CompareSkeleton />}>
+      <RevealSuspense fallback={<CompareSkeleton />}>
         <Compare params={params} />
-      </Suspense>
+      </RevealSuspense>
     </main>
+    </PageTransition>
   );
 }
 
@@ -37,11 +40,11 @@ async function Compare({ params }: { params: PageProps<"/listas/[id]/comparar">[
 
 function CompareSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Cargando la comparación" className="flex animate-pulse flex-col gap-5">
-      <span className="h-4 w-32 rounded bg-white/70 dark:bg-superficie/70" />
-      <span className="h-9 w-80 rounded bg-white/70 dark:bg-superficie/70" />
-      <span className="h-28 rounded-2xl bg-white/70 dark:bg-superficie/70" />
-      {Array.from({ length: 4 }, (_, i) => <span key={i} className="h-32 rounded-2xl bg-white/70 dark:bg-superficie/70" />)}
+    <div aria-busy="true" aria-label="Cargando la comparación" className="flex flex-col gap-5">
+      <span className="esqueleto h-4 w-32 rounded" />
+      <span className="esqueleto h-9 w-80 rounded" />
+      <span className="esqueleto h-28 rounded-2xl" />
+      {Array.from({ length: 4 }, (_, i) => <span key={i} className="esqueleto h-32 rounded-2xl" />)}
     </div>
   );
 }

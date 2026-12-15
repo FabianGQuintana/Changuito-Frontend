@@ -1,13 +1,17 @@
-import { Suspense, type CSSProperties } from "react";
+import { PageTransition, RevealSuspense } from "@/components/ui/PageTransition";
 import Link from "next/link";
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import { Changuito } from "@/components/auth/Changuito";
+import { CountUp } from "@/components/ui/CountUp";
+import { FeatureBento } from "@/components/landing/FeatureBento";
+import { Marquee } from "@/components/landing/Marquee";
+import { StoryScroll } from "@/components/landing/StoryScroll";
 import {
   ArrowRightIcon,
   BasketIcon,
+  CheckIcon,
   MapPinIcon,
-  SparklesIcon,
-  StoreIcon,
   TrendDownIcon,
 } from "@/components/ui/Icons";
 import { getCategories, getProductsCount } from "@/lib/catalogo.server";
@@ -20,184 +24,122 @@ export const metadata: Metadata = {
     "Armá tu lista de compras, compará precios entre supermercados de Corrientes y encontrá el comercio más cercano.",
 };
 
+// Etiquetas que flotan alrededor del changuito del hero: dicen qué hace la app, sin números inventados
+// Cada una con su camino de deriva (--dx/--dy en px, --giro), su duración y su desfase, para que
+// no se muevan al unísono.
+const HERO_CHIPS = [
+  { label: "Del más barato al más caro", icon: TrendDownIcon, className: "right-0 top-0",
+    motion: { "--dx": "10px", "--dy": "12px", "--giro": "-2deg", "--dur": "7s", "--desfase": "0s", "--entrada": ".8s" } },
+  { label: "Abiertos y cerca tuyo", icon: MapPinIcon, className: "-right-6 bottom-[14%]",
+    motion: { "--dx": "-12px", "--dy": "10px", "--giro": "2deg", "--dur": "8.5s", "--desfase": "-3s", "--entrada": ".95s" } },
+  { label: "Tu lista, sin cuenta", icon: BasketIcon, className: "-left-10 bottom-[2%]",
+    motion: { "--dx": "14px", "--dy": "9px", "--giro": "1.5deg", "--dur": "6.5s", "--desfase": "-5s", "--entrada": "1.1s" } },
+];
+
 export default function HomePage() {
   return (
-    <main className="mx-auto flex w-full max-w-[1160px] flex-col gap-8 px-6 pb-14 pt-8">
+    <PageTransition>
+    <main className="flex w-full flex-col pb-14">
       {/* Hero */}
-      <section className="appear relative overflow-hidden rounded-3xl bg-verde px-6 py-10 text-white sm:px-10 sm:py-12">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.12] [background-image:radial-gradient(circle_at_1px_1px,#fff_1px,transparent_0)] [background-size:18px_18px]"
-        />
-        <div className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)]">
-          <div className="flex flex-col gap-4">
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-mostaza">
-              <SparklesIcon size={14} /> Corrientes · Comparador de precios
+      <section className="relative overflow-hidden px-6 pb-16 pt-12 sm:px-10 sm:pb-24 sm:pt-16">
+        <div aria-hidden="true" className="hero-brillo pointer-events-none absolute" />
+        <div className="relative mx-auto grid w-full max-w-[1160px] grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+          <div className="flex flex-col items-start gap-5">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-linea bg-papel py-1 pl-1 pr-3 text-[13px] font-medium text-tinta-suave">
+              <span className="rounded-full bg-tinte-marca px-2 py-0.5 text-xs font-bold text-marca">Corrientes</span>
+              Comparador de precios de supermercados
             </span>
-            <h1 className="font-titulo text-4xl font-extrabold leading-[1.12] sm:text-[46px]">
-              Armá tu lista. Compará. Ahorrá.
+            <h1 className="font-titulo text-[44px] font-extrabold leading-[1.02] sm:text-7xl" style={{ letterSpacing: "-0.03em" }}>
+              Armá tu lista.<br />Compará. <span className="text-marca">Ahorrá.</span>
             </h1>
-            <p className="max-w-xl text-base leading-relaxed text-crema/90 sm:text-lg">
+            <p className="max-w-md text-base leading-relaxed text-tinta-suave sm:text-lg">
               Descubrí en qué supermercado de Corrientes te sale más barata tu compra completa,
-              revisá horarios y ubicá las sucursales cercanas antes de salir.
+              antes de salir de casa.
             </p>
 
-            <Suspense fallback={<HeroActionsSkeleton />}>
+            <RevealSuspense fallback={<HeroActionsSkeleton />}>
               <HeroActions />
-            </Suspense>
+            </RevealSuspense>
+
+            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[13px] font-medium text-tinta-suave">
+              {["Gratis", "Sin registrarte", "Precios SEPA"].map((item) => (
+                <li key={item} className="inline-flex items-center gap-1.5">
+                  <span className="grid size-4 place-items-center rounded-full bg-tinte-marca text-marca"><CheckIcon size={11} strokeWidth={3} /></span>
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <div className="mx-auto flex flex-col items-center">
-            <Changuito state="idle" className="h-auto w-44 sm:w-52" />
-          </div>
-        </div>
-      </section>
-
-      {/* Estadísticas en vivo desde el backend */}
-      <Suspense fallback={<StatsSkeleton />}>
-        <LiveStats />
-      </Suspense>
-
-      {/* Funcionalidades principales */}
-      <section aria-labelledby="funciones-titulo" className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <p className="text-sm font-semibold text-naranja-texto dark:text-naranja-claro">Todo en un solo lugar</p>
-          <h2 id="funciones-titulo" className="font-titulo text-2xl font-extrabold sm:text-[28px]">
-            ¿Qué podés hacer con Changuito?
-          </h2>
-        </div>
-
-        <ul className="grid gap-4 md:grid-cols-3">
-          {[
-            {
-              title: "Listas de compras",
-              description:
-                "Armá una lista rápida sin registrarte o guardá tus listas en tu cuenta con presupuesto de referencia y categorías propias.",
-              href: "/listas",
-              cta: "Ir a mis listas",
-              icon: <BasketIcon size={22} />,
-            },
-            {
-              title: "Comparación de precios",
-              description:
-                "Calculamos el total de tu lista en cada comercio sin pedirte cuenta, cuánto ahorrás frente al más caro y qué productos faltan.",
-              href: "/comparar",
-              cta: "Armar lista y comparar",
-              icon: <TrendDownIcon size={22} />,
-            },
-            {
-              title: "Mapa de supermercados",
-              description:
-                "Explorá los comercios de Corrientes sin necesidad de iniciar sesión, filtrá por cadena y mirá cuáles están abiertos.",
-              href: "/mapa",
-              cta: "Abrir el mapa",
-              icon: <MapPinIcon size={22} />,
-            },
-          ].map((card, i) => (
-            <li key={card.title} className="list-card" style={{ "--i": i } as CSSProperties}>
-              <article className="flex h-full flex-col gap-4 rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie p-6">
-                <span className="list-card-icon grid size-12 place-items-center rounded-xl bg-crema dark:bg-elevado text-verde dark:text-menta">
-                  {card.icon}
-                </span>
-                <div className="flex flex-col gap-1.5">
-                  <h3 className="font-titulo text-lg font-extrabold">{card.title}</h3>
-                  <p className="text-sm leading-relaxed text-texto-suave dark:text-noche-suave">{card.description}</p>
-                </div>
-                <Link
-                  href={card.href}
-                  className="mt-auto inline-flex w-fit items-center gap-1.5 text-sm font-bold text-verde dark:text-menta hover:text-verde-oscuro dark:hover:text-menta hover:underline"
-                >
-                  {card.cta} <ArrowRightIcon size={15} />
-                </Link>
-              </article>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* Cómo funciona */}
-      <section
-        aria-labelledby="pasos-titulo"
-        className="appear rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie p-6 sm:p-8 [animation-delay:180ms]"
-      >
-        <h2 id="pasos-titulo" className="font-titulo text-xl font-extrabold">
-          Cómo funciona en 3 pasos
-        </h2>
-        <ol className="mt-5 grid gap-5 sm:grid-cols-3">
-          {[
-            {
-              step: "1",
-              title: "Armá tu changuito",
-              text: "Creá una lista con tus productos habituales y fijá cuánto esperás gastar.",
-            },
-            {
-              step: "2",
-              title: "Compará totales",
-              text: "Consultamos los últimos precios publicados (SEPA y carga manual) en cada comercio.",
-            },
-            {
-              step: "3",
-              title: "Elegí dónde comprar",
-              text: "Revisá el ahorro estimado, la ubicación en el mapa y los horarios de atención.",
-            },
-          ].map((item) => (
-            <li key={item.step} className="flex items-start gap-3.5">
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-mostaza font-titulo text-sm font-extrabold text-verde-oscuro">
-                {item.step}
+          <div className="relative mx-auto w-full max-w-[26rem]">
+            <div className="hero-cart-enter flex justify-center px-6 py-10">
+              <Changuito state="idle" className="h-auto w-64 sm:w-[20rem]" />
+            </div>
+            {HERO_CHIPS.map(({ label, icon: Icon, className, motion }) => (
+              <span
+                key={label}
+                style={motion as CSSProperties}
+                aria-hidden="true"
+                className={`hero-chip absolute hidden items-center gap-2 rounded-full border border-linea bg-papel py-1.5 pl-1.5 pr-3 text-[13px] font-semibold shadow-[0_8px_24px_-12px_rgb(36_49_41/.25)] sm:inline-flex ${className}`}
+              >
+                <span className="grid size-6 place-items-center rounded-full bg-tinte-marca text-marca"><Icon size={13} /></span>
+                {label}
               </span>
-              <div>
-                <p className="font-titulo text-sm font-extrabold">{item.title}</p>
-                <p className="mt-1 text-xs leading-relaxed text-texto-suave dark:text-noche-suave">{item.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+            ))}
+          </div>
+        </div>
       </section>
+
+      {/* El viaje del changuito: la historia que cuenta cómo funciona */}
+      <StoryScroll />
+
+      {/* Banda en movimiento */}
+      <Marquee />
+
+      <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-20 px-6 pt-16 sm:gap-24 sm:pt-20">
+        {/* Estadísticas en vivo desde el backend */}
+        <RevealSuspense fallback={<StatsSkeleton />}>
+          <LiveStats />
+        </RevealSuspense>
+
+        <FeatureBento />
+
+        {/* Cierre: el changuito "aterriza" en la tarjeta con el CTA final */}
+        <section className="relative overflow-hidden rounded-hero bg-verde-700 px-6 py-14 text-center text-crema sm:px-10 sm:py-20">
+          <div aria-hidden="true" className="cart-land mx-auto flex w-fit justify-center">
+            <Changuito state="happy" className="h-auto w-40 sm:w-52" />
+          </div>
+          <h2 className="mt-4 font-titulo text-3xl font-extrabold sm:text-5xl" style={{ letterSpacing: "-0.02em" }}>
+            ¿Lista la próxima compra?
+          </h2>
+          <p className="mx-auto mt-3 max-w-md text-crema/80 sm:text-lg">
+            Armá tu changuito, compará entre los supermercados de Corrientes y elegí dónde te conviene hoy.
+          </p>
+          <div className="mt-8 flex justify-center">
+            <Link href="/comparar" className="btn btn-acento btn-cta btn-lg">
+              Comparar mi compra <span className="btn-cta-icono" aria-hidden="true"><ArrowRightIcon size={16} /></span>
+            </Link>
+          </div>
+        </section>
+      </div>
     </main>
+    </PageTransition>
   );
 }
 
 async function HeroActions() {
   const user = await getOptionalUser();
-
-  if (user) {
-    return (
-      <div className="mt-2 flex flex-wrap items-center gap-3">
-        <Link
-          href="/listas"
-          className="btn-pop flex h-12 items-center gap-2 rounded-xl bg-mostaza px-5.5 text-sm font-bold text-verde-oscuro hover:bg-crema dark:hover:bg-elevado"
-        >
-          Ir a mis listas <ArrowRightIcon size={17} />
-        </Link>
-        <Link
-          href="/mapa"
-          className="flex h-12 items-center gap-2 rounded-xl border border-white/30 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
-        >
-          <MapPinIcon size={17} /> Explorar mapa
-        </Link>
-      </div>
-    );
-  }
+  const primary = user
+    ? { href: "/listas", label: "Ir a mis listas" }
+    : { href: "/comparar", label: "Comparar mi compra" };
 
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-3">
-      <Link
-        href="/comparar"
-        className="btn-pop flex h-12 items-center gap-2 rounded-xl bg-mostaza px-5.5 text-sm font-bold text-verde-oscuro hover:bg-crema dark:hover:bg-elevado"
-      >
-        <TrendDownIcon size={17} /> Armar lista y comparar
+    <div className="mt-1 flex flex-wrap items-center gap-3">
+      <Link href={primary.href} className="btn btn-primario btn-cta btn-lg">
+        {primary.label} <span className="btn-cta-icono" aria-hidden="true"><ArrowRightIcon size={16} /></span>
       </Link>
-      <Link
-        href="/mapa"
-        className="flex h-12 items-center gap-2 rounded-xl border border-white/30 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
-      >
-        <MapPinIcon size={17} /> Explorar mapa
-      </Link>
-      <Link
-        href="/register"
-        className="px-2 text-sm font-semibold text-crema/90 underline-offset-4 hover:text-white hover:underline"
-      >
-        Crear cuenta gratis
+      <Link href="/mapa" className="btn btn-fantasma btn-lg">
+        <MapPinIcon size={17} /> Ver el mapa
       </Link>
     </div>
   );
@@ -205,17 +147,15 @@ async function HeroActions() {
 
 function HeroActionsSkeleton() {
   return (
-    <div className="mt-2 flex flex-wrap gap-3">
-      <span className="h-12 w-52 animate-pulse rounded-xl bg-white/20" />
-      <span className="h-12 w-44 animate-pulse rounded-xl bg-white/15" />
+    <div className="mt-1 flex flex-wrap gap-3">
+      <span className="esqueleto h-[52px] w-56 rounded-full" />
+      <span className="esqueleto h-[52px] w-32 rounded-full" />
     </div>
   );
 }
 
 async function LiveStats() {
-  let retailsCount = 0;
-  let productsCount = 0;
-  let categoriesCount = 0;
+  let stats: { label: string; value: number }[];
 
   try {
     const [retails, productsTotal, categories] = await Promise.all([
@@ -223,34 +163,29 @@ async function LiveStats() {
       getProductsCount(),
       getCategories(),
     ]);
-    retailsCount = retails.length;
-    productsCount = productsTotal;
-    categoriesCount = categories.length;
+    stats = [
+      { label: "comercios de Corrientes", value: retails.length },
+      { label: "productos en el catálogo", value: productsTotal },
+      { label: "categorías para buscar", value: categories.length },
+    ];
   } catch {
-    // Si el backend no responde todavía, no rompemos el Home
+    // Si el backend no responde, no mostramos ceros: la sección directamente no aparece
+    return null;
   }
 
-  const stats = [
-    { label: "Comercios activos", value: retailsCount, icon: <StoreIcon size={18} /> },
-    { label: "Productos en catálogo", value: productsCount, icon: <BasketIcon size={18} /> },
-    { label: "Categorías", value: categoriesCount, icon: <SparklesIcon size={18} /> },
-  ];
-
   return (
-    <section aria-label="Datos disponibles en Changuito" className="appear grid gap-3 sm:grid-cols-3 [animation-delay:80ms]">
-      {stats.map((stat) => (
-        <div key={stat.label} className="flex items-center gap-3.5 rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-5 py-4">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-crema dark:bg-elevado text-verde dark:text-menta">
-            {stat.icon}
-          </span>
-          <div>
-            <p className="font-titulo text-2xl font-extrabold leading-none tabular-nums text-verde dark:text-menta">
-              {stat.value.toLocaleString("es-AR")}
-            </p>
-            <p className="mt-1 text-xs font-medium text-texto-suave dark:text-noche-suave">{stat.label}</p>
+    <section aria-labelledby="numeros-titulo" className="flex flex-col gap-6">
+      <h2 id="numeros-titulo" className="font-titulo text-sm font-bold text-marca">Changuito hoy</h2>
+      <dl className="grid border-y border-linea sm:grid-cols-3 sm:divide-x sm:divide-linea max-sm:divide-y max-sm:divide-linea">
+        {stats.map((stat) => (
+          <div key={stat.label} className="flex flex-col gap-1 py-7 sm:px-8 sm:first:pl-0">
+            <dd className="order-1 font-titulo text-5xl font-extrabold leading-none tabular-nums sm:text-6xl" style={{ letterSpacing: "-0.03em" }}>
+              <CountUp value={stat.value} />
+            </dd>
+            <dt className="order-2 text-sm text-tinta-suave">{stat.label}</dt>
           </div>
-        </div>
-      ))}
+        ))}
+      </dl>
     </section>
   );
 }
@@ -259,7 +194,7 @@ function StatsSkeleton() {
   return (
     <div aria-busy="true" className="grid gap-3 sm:grid-cols-3">
       {Array.from({ length: 3 }, (_, i) => (
-        <span key={i} className="h-20 animate-pulse rounded-2xl bg-white/70 dark:bg-superficie/70" />
+        <span key={i} className="esqueleto h-28 rounded-2xl" />
       ))}
     </div>
   );

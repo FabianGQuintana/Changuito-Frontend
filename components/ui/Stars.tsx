@@ -23,11 +23,11 @@ export function StarPicker({ value, onChange }: { value: number; onChange: (valu
         <button key={star} type="button" role="radio" aria-checked={value === star}
           aria-label={`${star} ${star === 1 ? "estrella" : "estrellas"}`}
           onMouseEnter={() => setHover(star)} onMouseLeave={() => setHover(0)} onClick={() => onChange(star)}
-          className="grid size-10 place-items-center rounded-lg transition-transform hover:scale-110 active:scale-95">
+          className="hover-tinte grid size-10 place-items-center rounded-lg">
           <StarIcon size={28} filled={star <= active} />
         </button>
       ))}
-      <span className="ml-1 text-sm text-texto-suave dark:text-noche-suave">{active ? `${active} de 5` : "Elegí una puntuación"}</span>
+      <span className="ml-1 text-sm text-tinta-suave">{active ? `${active} de 5` : "Elegí una puntuación"}</span>
     </div>
   );
 }

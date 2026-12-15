@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { ViewTransition, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { useComparison } from "@/components/listas/useComparison";
 import {
   addListItemAction,
@@ -261,30 +261,32 @@ export function ListDetailView({
   return (
     <>
       <div className="appear flex flex-col gap-3">
-        <Link href="/listas" className="flex w-fit items-center gap-1.5 text-sm font-medium text-texto-suave dark:text-noche-suave hover:text-verde dark:hover:text-menta">
+        <Link href="/listas" transitionTypes={["nav-back"]} className="flex w-fit items-center gap-1.5 text-sm font-medium text-tinta-suave hover:text-marca">
           <ArrowLeftIcon size={16} /> Mis listas
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="truncate font-titulo text-[32px] font-extrabold leading-tight">{list.nameList}</h1>
+              <ViewTransition name={`lista-${list.id}`} share="morph" default="none">
+                <h1 className="truncate font-titulo text-[32px] font-extrabold leading-tight">{list.nameList}</h1>
+              </ViewTransition>
               <button type="button" onClick={() => setEditing("name")} aria-label="Cambiar el nombre de la lista"
-                className="grid size-11 shrink-0 place-items-center rounded-[10px] border border-borde dark:border-noche-borde bg-white dark:bg-superficie text-verde dark:text-menta hover:bg-crema dark:hover:bg-elevado">
+                className="btn btn-secundario size-11 shrink-0 p-0 text-marca">
                 <PencilIcon size={18} />
               </button>
             </div>
-            <p className="mt-1 text-sm text-texto-suave dark:text-noche-suave">
+            <p className="mt-1 text-sm text-tinta-suave">
               Modificada <span suppressHydrationWarning>{formatRelativeDate(list.lastModifiedAt)}</span>
               {" · "}{plural(list.items.length, "producto", "productos")} · {plural(totalUnits, "artículo", "artículos")}
             </p>
           </div>
           {list.items.length > 0 ? (
-            <Link href={`/listas/${list.id}/comparar`}
-              className="btn-pop flex h-12.5 items-center gap-2 rounded-xl bg-verde px-5.5 font-bold text-white transition-colors hover:bg-verde-oscuro">
+            <Link href={`/listas/${list.id}/comparar`} transitionTypes={["nav-forward"]}
+              className="btn btn-primario btn-lg">
               Comparar precios <ArrowRightIcon size={18} />
             </Link>
           ) : (
-            <span className="flex h-12.5 cursor-not-allowed items-center gap-2 rounded-xl bg-verde/50 px-5.5 font-bold text-white"
+            <span className="btn btn-primario btn-lg cursor-not-allowed opacity-50" aria-disabled="true"
               title="Agregá productos para comparar">
               Comparar precios <ArrowRightIcon size={18} />
             </span>
@@ -337,7 +339,7 @@ export function ListDetailView({
                     </div>
                   </div>
                   <button type="button" onClick={() => setEditing("price")}
-                    className="flex h-10 items-center gap-1.5 rounded-lg border border-white/25 px-3 text-xs font-semibold text-white hover:bg-white/10">
+                    className="flex h-10 items-center gap-1.5 rounded-lg border border-white/25 px-3 text-xs font-semibold text-white hover-sobre-marca">
                     <PencilIcon size={14} /> Editar
                   </button>
                 </div>
@@ -357,15 +359,15 @@ export function ListDetailView({
           </section>
 
           {/* Productos */}
-          <section aria-labelledby="productos-titulo" className="appear overflow-hidden rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie [animation-delay:120ms]">
-            <div className="flex items-center justify-between gap-3 border-b border-borde dark:border-noche-borde px-4 py-3.5">
+          <section aria-labelledby="productos-titulo" className="appear tarjeta overflow-hidden p-0 [animation-delay:120ms]">
+            <div className="flex items-center justify-between gap-3 border-b border-linea-fuerte px-4 py-3.5">
               <h2 id="productos-titulo" className="flex items-center gap-2 font-titulo text-base font-extrabold">
                 Productos en la lista
-                <span className="rounded-full bg-crema dark:bg-elevado px-2 py-0.5 text-xs font-semibold text-texto-suave dark:text-noche-suave">{list.items.length}</span>
+                <span className="rounded-full bg-hundido px-2 py-0.5 text-xs font-semibold text-tinta-suave">{list.items.length}</span>
               </h2>
               {list.items.length > 0 && (
                 <button type="button" onClick={() => setEditing("clear")}
-                  className="flex h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-texto-suave dark:text-noche-suave hover:text-naranja-texto dark:hover:text-naranja-claro">
+                  className="flex h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-tinta-suave hover:text-alerta">
                   <TrashIcon size={15} /> Vaciar lista
                 </button>
               )}
@@ -375,7 +377,7 @@ export function ListDetailView({
               <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
                 <Changuito state="idle" className="h-auto w-28" />
                 <p className="font-bold">Tu changuito está vacío</p>
-                <p className="text-sm text-texto-suave dark:text-noche-suave">Buscá productos en el panel y después compará precios.</p>
+                <p className="text-sm text-tinta-suave">Buscá productos en el panel y después compará precios.</p>
               </div>
             ) : (
               <ul>
@@ -384,24 +386,24 @@ export function ListDetailView({
                   if (!product) return null;
                   const price = best[product.id];
                   return (
-                    <li key={item.id} className="row-in group flex flex-wrap items-center gap-3 border-b border-borde/70 dark:border-noche-borde/70 px-4 py-3 last:border-0 hover:bg-crema/40 dark:hover:bg-elevado/40 sm:flex-nowrap sm:gap-4">
+                    <li key={item.id} className="row-in group flex flex-wrap items-center gap-3 border-b border-linea-fuerte/70 px-4 py-3 last:border-0 hover:bg-hundido/40 sm:flex-nowrap sm:gap-4">
                       <ProductThumb product={product} />
                       <div className="min-w-0 flex-1 basis-[calc(100%-4.5rem)] sm:basis-auto">
                         <p className="truncate text-sm font-semibold">{product.name}</p>
-                        <p className="truncate text-xs text-texto-suave dark:text-noche-suave">{product.brand} · {product.unitOfMeasurement}</p>
-                        <p className="mt-0.5 text-xs text-verde dark:text-menta sm:hidden">{price ? `desde ${formatPrice(price)}` : "Sin precio"}</p>
+                        <p className="truncate text-xs text-tinta-suave">{product.brand} · {product.unitOfMeasurement}</p>
+                        <p className="mt-0.5 text-xs text-marca sm:hidden">{price ? `desde ${formatPrice(price)}` : "Sin precio"}</p>
                       </div>
                       <div className="hidden w-24 text-right sm:block">
                         <p className="text-sm font-medium tabular-nums">{price ? formatPrice(price) : "—"}</p>
-                        <p className="text-[11px] text-texto-suave dark:text-noche-suave">mejor precio</p>
+                        <p className="text-kicker text-tinta-suave">mejor precio</p>
                       </div>
                       <div className="ml-15 sm:ml-0"><QuantityStepper value={item.amount} onChange={(v) => changeAmount(product.id, v)} label={`Cantidad de ${product.name}`} /></div>
                       <div className="ml-auto text-right sm:ml-0 sm:w-24">
                         <p className="text-sm font-bold tabular-nums">{price ? formatPrice(price * item.amount) : "—"}</p>
-                        <p className="text-[11px] text-texto-suave dark:text-noche-suave">subtotal</p>
+                        <p className="text-kicker text-tinta-suave">subtotal</p>
                       </div>
                       <button type="button" onClick={() => removeProduct(product.id)} aria-label={`Quitar ${product.name}`}
-                        className="grid size-10 place-items-center rounded-[10px] text-naranja-texto dark:text-naranja-claro hover:bg-crema dark:hover:bg-elevado md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
+                        className="btn btn-fantasma size-10 p-0 text-alerta hover:!bg-hundido md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
                         <TrashIcon size={17} />
                       </button>
                     </li>
@@ -423,8 +425,8 @@ export function ListDetailView({
             onAdd={addProduct}
             onToast={showToast}
           />
-          <p className="rounded-2xl border border-mostaza/50 bg-mostaza/15 p-4 text-xs leading-relaxed text-texto-suave dark:text-noche-suave">
-            <strong className="block text-sm text-verde dark:text-menta">Tip de Changuito</strong>
+          <p className="rounded-2xl border border-linea bg-tinte-acento p-4 text-xs leading-relaxed text-tinta-suave">
+            <strong className="block text-sm text-marca">Tip de Changuito</strong>
             El &quot;mejor precio&quot; es el más bajo publicado entre todos los comercios. En la comparación ves el total en cada uno.
           </p>
         </div>
@@ -455,12 +457,12 @@ export function ListDetailView({
       <Modal open={editing === "clear"} onClose={() => setEditing(null)} labelledBy="vaciar-titulo" role="alertdialog">
         <Changuito state="private" className="mx-auto h-auto w-24" />
         <h2 id="vaciar-titulo" className="font-titulo text-xl font-extrabold">¿Vaciar la lista?</h2>
-        <p className="leading-relaxed text-texto-suave dark:text-noche-suave">Se quitan todos los productos. El nombre y el precio de referencia se mantienen.</p>
+        <p className="leading-relaxed text-tinta-suave">Se quitan todos los productos. El nombre y el precio de referencia se mantienen.</p>
         <div className="flex flex-wrap justify-end gap-2.5">
           <button type="button" onClick={() => setEditing(null)} disabled={clearing}
-            className="h-11.5 rounded-[10px] border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-4.5 text-sm font-semibold hover:bg-crema dark:hover:bg-elevado disabled:opacity-70">Cancelar</button>
+            className="btn btn-secundario">Cancelar</button>
           <button type="button" onClick={clearList} disabled={clearing}
-            className="h-11.5 rounded-[10px] bg-naranja-texto px-4.5 text-sm font-bold text-white hover:brightness-90 disabled:opacity-70">
+            className="btn btn-peligro">
             {clearing ? "Vaciando…" : "Vaciar lista"}
           </button>
         </div>
@@ -504,7 +506,7 @@ function RenameModal({ open, current, onClose, onSave }: {
           <input id={`${ids}-nombre`} value={value} maxLength={100} autoFocus
             onChange={(e) => { setValue(e.target.value); setError(null); }}
             aria-invalid={!!error || undefined} aria-describedby={error ? `${ids}-nombre-error` : undefined}
-            className="h-12 w-full rounded-xl border border-borde dark:border-noche-borde px-3.5 outline-verde dark:outline-menta focus:outline-2 aria-invalid:border-naranja" />
+            className="input h-12 rounded-xl px-3.5" />
         </Field>
         <ModalButtons onCancel={onClose} submitLabel={pending ? "Guardando…" : "Guardar"} pending={pending} />
       </form>
@@ -544,7 +546,7 @@ function ReferencePriceModal({ open, current, onClose, onSave }: {
           <input id={`${ids}-precio`} value={value} inputMode="decimal" autoFocus placeholder="$ 0"
             onChange={(e) => { setValue(e.target.value); setError(null); }}
             aria-invalid={!!error || undefined} aria-describedby={error ? `${ids}-precio-error` : `${ids}-precio-ayuda`}
-            className="h-12 w-full rounded-xl border border-borde dark:border-noche-borde px-3.5 outline-verde dark:outline-menta focus:outline-2 aria-invalid:border-naranja" />
+            className="input h-12 rounded-xl px-3.5" />
         </Field>
         <ModalButtons onCancel={onClose} submitLabel={pending ? "Guardando…" : "Guardar"} pending={pending} />
       </form>

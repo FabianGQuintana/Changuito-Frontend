@@ -5,6 +5,8 @@ import { useEffect, useState, type RefObject } from "react";
 import { useFormStatus } from "react-dom";
 import { logoutAction } from "@/app/actions/logout";
 import type { useUser } from "@/components/providers/UserProvider";
+import { marcarIrArriba } from "@/lib/scroll-arriba";
+import { FlagIcon, LogoutIcon, ShieldIcon, UserIcon } from "@/components/ui/Icons";
 
 type User = NonNullable<ReturnType<typeof useUser>>;
 
@@ -46,28 +48,28 @@ export function useMenuState(pathname: string, containerRef: RefObject<HTMLEleme
 /** Contenido del menú de cuenta: datos del usuario, Mi cuenta, Mis reportes, Panel admin y Cerrar sesión. */
 export function AccountMenuItems({ user, pathname, showAdminLink = true }: { user: User; pathname: string; showAdminLink?: boolean }) {
   const itemClass =
-    "flex h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-medium text-texto dark:text-noche-texto hover:bg-crema dark:hover:bg-elevado";
+    "flex h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-medium text-tinta hover:bg-hundido";
 
   return (
     <>
-      <div className="border-b border-borde dark:border-noche-borde px-3 pb-2.5 pt-2">
-        <p className="truncate text-sm font-bold text-texto dark:text-noche-texto">{user.name} {user.lastName}</p>
-        <p className="truncate text-xs text-texto-suave dark:text-noche-suave">{user.email}</p>
+      <div className="border-b border-linea-fuerte px-3 pb-2.5 pt-2">
+        <p className="truncate text-sm font-bold text-tinta">{user.name} {user.lastName}</p>
+        <p className="truncate text-xs text-tinta-suave">{user.email}</p>
       </div>
       <div className="pt-1.5">
-        <Link href="/mi-cuenta" role="menuitem" aria-current={pathname === "/mi-cuenta" ? "page" : undefined}
+        <Link href="/mi-cuenta" role="menuitem" onNavigate={marcarIrArriba} aria-current={pathname === "/mi-cuenta" ? "page" : undefined}
           className={itemClass}>
-          <UserIcon />
+          <UserIcon size={18} />
           Mi cuenta
         </Link>
-        <Link href="/mis-reportes" role="menuitem" aria-current={pathname === "/mis-reportes" ? "page" : undefined}
+        <Link href="/mis-reportes" role="menuitem" onNavigate={marcarIrArriba} aria-current={pathname === "/mis-reportes" ? "page" : undefined}
           className={itemClass}>
-          <FlagIcon />
+          <FlagIcon size={18} />
           Mis reportes
         </Link>
         {showAdminLink && user.role === "Admin" && (
           <Link href="/admin" role="menuitem" className={itemClass}>
-            <ShieldIcon />
+            <ShieldIcon size={18} />
             Panel admin
           </Link>
         )}
@@ -84,43 +86,9 @@ function LogoutButton({ className }: { className: string }) {
   return (
     <button type="submit" role="menuitem" disabled={pending}
       className={`${className} disabled:cursor-wait disabled:opacity-70`}>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-        <path d="m16 17 5-5-5-5" />
-        <path d="M21 12H9" />
-      </svg>
+      <LogoutIcon size={18} />
       {pending ? "Saliendo…" : "Cerrar sesión"}
     </button>
   );
 }
 
-export function UserIcon({ size = 18 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 21a8 8 0 0 1 16 0" />
-    </svg>
-  );
-}
-
-function FlagIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 21V4" />
-      <path d="M4 4h13l-2.5 4L17 12H4" />
-    </svg>
-  );
-}
-
-function ShieldIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6l-8-3z" />
-      <path d="m9 12 2 2 4-4" />
-    </svg>
-  );
-}

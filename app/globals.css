@@ -26,20 +26,467 @@
   --color-menta: #74D29C;
   --color-naranja-claro: #F29B66;
 
+  /* Dorado y naranja del personaje Changuito: antes vivían sueltos en Changuito.tsx */
+  --color-logo-dorado: #F6AB32;
+  --color-logo-naranja: #EA6226;
+
+  /*
+   * Escalas de verde y mostaza (fase 1 del rediseño v2), en OKLCH, mismo tono que la marca.
+   * El 700 de verde y el 300 de mostaza son los tonos de marca de siempre (#085A2E y #E7B466):
+   * no cambian de valor, solo ganan vecinos más claros y más oscuros para fondos de capítulo,
+   * tintes y estados. Son absolutas (no cambian con el tema), como el resto de las escalas de Tailwind.
+   */
+  --color-verde-50: #ECF9EF;
+  --color-verde-100: #DCEDE0;
+  --color-verde-200: #C0D8C6;
+  --color-verde-300: #83CB98;
+  --color-verde-400: #64AB7A;
+  --color-verde-500: #458C5C;
+  --color-verde-600: #287143;
+  --color-verde-700: #085A2E;
+  --color-verde-800: #004019;
+  --color-verde-900: #002A09;
+  --color-mostaza-50: #FCF4E9;
+  --color-mostaza-100: #F1E6D8;
+  --color-mostaza-200: #DECFB9;
+  --color-mostaza-300: #E7B466;
+  --color-mostaza-400: #BF8E3F;
+  --color-mostaza-500: #A0701A;
+  --color-mostaza-600: #845600;
+  --color-mostaza-700: #693C00;
+  --color-mostaza-800: #4F2800;
+  --color-mostaza-900: #361500;
+
   /* Tipografías */
   --font-sans: var(--font-inter), sans-serif;
   --font-titulo: var(--font-jakarta), sans-serif;
 }
 
-body {
-  background: var(--color-crema);
-  color: var(--color-texto);
+/*
+ * Tokens semánticos: un nombre por rol y un valor por tema.
+ * Los componentes usan bg-papel, text-tinta, border-linea-fuerte… y el tema se resuelve solo.
+ * Los valores de esta fase son los mismos que tenían las clases `x dark:y` que reemplazan.
+ */
+:root {
+  /* Fase 1 (rediseño v2): lienzo más limpio, menos amarillo que el original (#F0E6DA) */
+  --lienzo: #F6F1EA;
+  --lienzo-suave: #FAF7F2;
+  --papel: #FFFFFF;
+  --hundido: #EFE7DC;
+  --resalte: #FFFFFF;
+  --cabecera: #FAF7F2;
+  --cabecera-suave: #FAF6F0;
+  --fila-hover: #FCFAF6;
+  --linea: rgb(86 98 90 / .18);
+  --linea-fuerte: #E2D7C9;
+  --linea-vacio: #CDBCA5;
+  --divisor: #F1E9DE;
+  --tinta: #243129;
+  --tinta-suave: #56625A;
+  --fondo-tinta: #243129;
+  --marca: #085A2E;
+  --marca-fuerte: #06401F;
+  --foco: #085A2E;
+  --alerta: #A9461A;
+  --tinte-alerta: #F3DCD1;
+  --tinte-alerta-texto: #7A3212;
+
+  /* Papel translúcido para tarjetas (se adopta en la fase 4). No usar en menús, modales ni celdas sticky. */
+  --papel-suave: rgb(255 255 255 / .80);
+  --velo-modal: rgb(36 49 41 / .40);
+
+  /* Acciones y tintes (primitivas de la fase 4a) */
+  --sobre-marca: #FFFFFF;
+  --marca-relleno: #085A2E;
+  --marca-hover: #06401F;
+  --alerta-relleno: #A9461A;
+  --tinte-marca: #E6EFEA;
+  --tinte-acento: #FAF0E0;
+  --texto-chip-acento: #6B4A12;
+  --brillo-esqueleto: rgb(255 255 255 / .35);
+
+  /* Botones (segunda pasada de la fase 6): degradé vertical leve + relieve de Superlist */
+  --btn-primario: linear-gradient(180deg, #13703C 0%, #085A2E 100%);
+  --btn-primario-hover: linear-gradient(180deg, #187D44 0%, #0A6334 100%);
+  --btn-acento: linear-gradient(180deg, #F2C681 0%, #E2A851 100%);
+  --btn-acento-hover: linear-gradient(180deg, #F5CE91 0%, #E7B466 100%);
+  --btn-peligro: linear-gradient(180deg, #B9531F 0%, #A9461A 100%);
+  --btn-peligro-hover: linear-gradient(180deg, #C45C27 0%, #B24D1E 100%);
+  --btn-relieve: inset 0 1px 0 rgb(255 255 255 / .24), 0 1px 1px rgb(36 49 41 / .14), 0 2px 6px rgb(36 49 41 / .10);
+
+  /* Halo detrás del changuito del hero y manchas de la historia: en oscuro bajan mucho para no encandilar */
+  --halo-hero: rgb(116 210 156 / .28);
+  --mancha-verde: rgb(116 210 156 / .22);
+  --mancha-mostaza: rgb(231 180 102 / .26);
+
+  /* Vidrio: relleno translúcido, su versión opaca (si no hay desenfoque o el usuario pide menos transparencia), borde y brillo */
+  --vidrio-bg: rgb(255 255 255 / .62);
+  --vidrio-denso-bg: rgb(255 255 255 / .82);
+  --vidrio-marca-bg: rgb(8 90 46 / .88);
+  --vidrio-tinta-bg: rgb(36 49 41 / .86);
+  --vidrio-marca-opaco: #085A2E;
+  --vidrio-borde: rgb(255 255 255 / .60);
+  --vidrio-denso-borde: rgb(255 255 255 / .70);
+  --vidrio-marca-borde: rgb(240 230 218 / .14);
+  --vidrio-tinta-borde: rgb(255 255 255 / .08);
+  --vidrio-brillo: rgb(255 255 255 / .55);
+  --sombra-vidrio: 0 8px 32px rgb(36 49 41 / .10);
+
+  /* Manchas de color detrás de todo: dan algo que desenfocar al vidrio. Opacidades medidas para mantener 4.5:1 en tinta-suave */
+  --ambiente:
+    radial-gradient(circle 46vmax at 8% 4%, rgb(8 90 46 / .06), transparent 70%),
+    radial-gradient(circle 38vmax at 92% 18%, rgb(231 180 102 / .14), transparent 70%),
+    radial-gradient(circle 34vmax at 70% 96%, rgb(221 110 61 / .05), transparent 70%);
+
+  --dur-micro: 120ms;
+  --dur-corto: 200ms;
+  --dur-salida: 160ms;
+  --dur-medio: 280ms;
+  --dur-largo: 400ms;
+  --ease-salir: cubic-bezier(.2, .8, .2, 1);
+  --ease-entrar: cubic-bezier(.4, 0, 1, 1);
+  --ease-mover: cubic-bezier(.65, 0, .35, 1);
+  --ease-resorte: cubic-bezier(.34, 1.4, .64, 1);
 }
 
-.dark { color-scheme: dark; }
-.dark body {
-  background: var(--color-noche);
-  color: var(--color-noche-texto);
+.dark {
+  color-scheme: dark;
+  /* Fase 1 (rediseño v2): lienzo algo más profundo que el original (#141B16), para separar mejor del papel */
+  --lienzo: #101612;
+  --lienzo-suave: #101612;
+  --papel: #1D2620;
+  --hundido: #29342C;
+  --resalte: #29342C;
+  --cabecera: #1D2620;
+  --cabecera-suave: rgba(41, 52, 44, .4);
+  --fila-hover: rgba(41, 52, 44, .5);
+  --linea: rgb(236 230 220 / .09);
+  --linea-fuerte: #3A473D;
+  --linea-vacio: #3A473D;
+  --divisor: rgba(58, 71, 61, .6);
+  --tinta: #ECE6DC;
+  --tinta-suave: #A9B4AB;
+  --fondo-tinta: #0D120F;
+  --marca: #74D29C;
+  --marca-fuerte: #74D29C;
+  --foco: #74D29C;
+  --alerta: #F29B66;
+  --tinte-alerta: #4A2616;
+  --tinte-alerta-texto: #F29B66;
+
+  --papel-suave: rgb(29 38 32 / .82);
+  --velo-modal: rgb(0 0 0 / .55);
+
+  --sobre-marca: #06401F;
+  --marca-hover: #0A6B37;
+  --tinte-marca: #293E31;
+  --tinte-acento: #393A2A;
+  --texto-chip-acento: #E7B466;
+  --brillo-esqueleto: rgb(255 255 255 / .05);
+
+  --btn-primario: linear-gradient(180deg, #1C8A4E 0%, #0E6B39 100%);
+  --btn-primario-hover: linear-gradient(180deg, #229657 0%, #127542 100%);
+  --btn-acento: linear-gradient(180deg, #EDC07C 0%, #DCA24E 100%);
+  --btn-acento-hover: linear-gradient(180deg, #F1C98D 0%, #E2AC5E 100%);
+  --btn-peligro: linear-gradient(180deg, #C15A26 0%, #A9461A 100%);
+  --btn-peligro-hover: linear-gradient(180deg, #CC642E 0%, #B24D1E 100%);
+  --btn-relieve: inset 0 1px 0 rgb(255 255 255 / .16), 0 1px 2px rgb(0 0 0 / .45), 0 2px 8px rgb(0 0 0 / .22);
+
+  --halo-hero: rgb(116 210 156 / .07);
+  --mancha-verde: rgb(116 210 156 / .07);
+  --mancha-mostaza: rgb(231 180 102 / .07);
+
+  --vidrio-bg: rgb(29 38 32 / .62);
+  --vidrio-denso-bg: rgb(29 38 32 / .80);
+  --vidrio-marca-bg: rgb(6 64 31 / .72);
+  --vidrio-tinta-bg: rgb(13 18 15 / .84);
+  --vidrio-marca-opaco: #06401F;
+  --vidrio-borde: rgb(236 230 220 / .08);
+  --vidrio-denso-borde: rgb(236 230 220 / .10);
+  --vidrio-marca-borde: rgb(236 230 220 / .08);
+  --vidrio-tinta-borde: rgb(255 255 255 / .08);
+  --vidrio-brillo: rgb(255 255 255 / .06);
+  --sombra-vidrio: 0 8px 32px rgb(0 0 0 / .40);
+
+  --ambiente:
+    radial-gradient(circle 46vmax at 8% 4%, rgb(116 210 156 / .10), transparent 70%),
+    radial-gradient(circle 40vmax at 92% 18%, rgb(8 90 46 / .35), transparent 70%),
+    radial-gradient(circle 34vmax at 70% 96%, rgb(242 155 102 / .05), transparent 70%);
+}
+
+@theme inline {
+  --color-papel-suave: var(--papel-suave);
+  --color-marca-relleno: var(--marca-relleno);
+  --color-marca-hover: var(--marca-hover);
+  --color-alerta-relleno: var(--alerta-relleno);
+  --color-tinte-marca: var(--tinte-marca);
+  --color-tinte-acento: var(--tinte-acento);
+  --color-texto-chip-acento: var(--texto-chip-acento);
+  --color-lienzo: var(--lienzo);
+  --color-lienzo-suave: var(--lienzo-suave);
+  --color-papel: var(--papel);
+  --color-hundido: var(--hundido);
+  --color-resalte: var(--resalte);
+  --color-cabecera: var(--cabecera);
+  --color-cabecera-suave: var(--cabecera-suave);
+  --color-fila-hover: var(--fila-hover);
+  --color-linea: var(--linea);
+  --color-linea-fuerte: var(--linea-fuerte);
+  --color-linea-vacio: var(--linea-vacio);
+  --color-divisor: var(--divisor);
+  --color-tinta: var(--tinta);
+  --color-tinta-suave: var(--tinta-suave);
+  --color-fondo-tinta: var(--fondo-tinta);
+  --color-marca: var(--marca);
+  --color-marca-fuerte: var(--marca-fuerte);
+  --color-foco: var(--foco);
+  --color-alerta: var(--alerta);
+  --color-tinte-alerta: var(--tinte-alerta);
+  --color-tinte-alerta-texto: var(--tinte-alerta-texto);
+
+  /* Colores iguales en los dos temas (texto sobre fondos de color) */
+  --color-sobre-marca: var(--sobre-marca);
+  --color-sobre-acento: #3A2A08;
+  --color-sobre-aviso: #1F1208;
+  --color-sobre-tinta: #E9E2D8;
+
+  /* Radios */
+  --radius-chip: 6px;
+  --radius-control: 10px;
+  --radius-tarjeta: 16px;
+  --radius-hoja: 20px;
+  --radius-hero: 24px;
+
+  /* Tamaños de texto chicos que hoy se escriben como text-[13px], text-[11px]… */
+  --text-meta: 13px;
+  --text-etiqueta: 12px;
+  --text-kicker: 11px;
+  --text-pestana: 11px;
+
+}
+
+body {
+  background: var(--lienzo);
+  color: var(--tinta);
+}
+
+/* Fondo ambiental: fijo, estático y detrás de todo */
+.ambiente {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--ambiente);
+}
+
+/*
+ * Vidrio. El desenfoque va en ::before y no en el elemento: un backdrop-filter en el propio
+ * contenedor hace que sus hijos `position: fixed` se ubiquen respecto de él y no de la ventana.
+ * `isolation` mantiene el ::before dentro del elemento y por encima de lo que pasa por debajo;
+ * quien lo use define su posición (sticky, fixed…) y su z-index.
+ */
+@layer components {
+  .vidrio, .vidrio-denso, .vidrio-marca, .vidrio-tinta {
+    position: relative;
+    isolation: isolate;
+    background: var(--v-bg);
+    border: 1px solid var(--v-borde);
+    box-shadow: var(--sombra-vidrio);
+  }
+  .vidrio::before, .vidrio-denso::before, .vidrio-marca::before, .vidrio-tinta::before,
+  .vidrio::after, .vidrio-denso::after, .vidrio-marca::after, .vidrio-tinta::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .vidrio::before, .vidrio-denso::before, .vidrio-marca::before, .vidrio-tinta::before {
+    -webkit-backdrop-filter: blur(var(--v-blur)) saturate(var(--v-sat));
+    backdrop-filter: blur(var(--v-blur)) saturate(var(--v-sat));
+  }
+  /* El canto de luz va aparte: dentro del contenedor el desenfoque lo borraría */
+  .vidrio::after, .vidrio-denso::after, .vidrio-marca::after, .vidrio-tinta::after {
+    box-shadow: inset 0 1px 0 var(--v-brillo);
+  }
+
+  .vidrio {
+    --v-bg: var(--vidrio-bg); --v-borde: var(--vidrio-borde); --v-brillo: var(--vidrio-brillo);
+    --v-opaco: var(--papel); --v-blur: 20px; --v-sat: 1.6;
+  }
+  .vidrio-denso {
+    --v-bg: var(--vidrio-denso-bg); --v-borde: var(--vidrio-denso-borde); --v-brillo: var(--vidrio-brillo);
+    --v-opaco: var(--papel); --v-blur: 28px; --v-sat: 1.6;
+  }
+  .vidrio-marca {
+    --v-bg: var(--vidrio-marca-bg); --v-borde: var(--vidrio-marca-borde); --v-brillo: rgb(255 255 255 / .10);
+    --v-opaco: var(--vidrio-marca-opaco); --v-blur: 20px; --v-sat: 1.4;
+  }
+  .vidrio-tinta {
+    --v-bg: var(--vidrio-tinta-bg); --v-borde: var(--vidrio-tinta-borde); --v-brillo: rgb(255 255 255 / .06);
+    --v-opaco: var(--fondo-tinta); --v-blur: 16px; --v-sat: 1.2;
+  }
+
+  /* Sin soporte de backdrop-filter: superficies opacas */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .vidrio, .vidrio-denso, .vidrio-marca, .vidrio-tinta { background: var(--v-opaco); }
+  }
+  /* El usuario pidió menos transparencia o más contraste: opaco, con borde marcado y sin desenfoque */
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .vidrio, .vidrio-denso, .vidrio-marca, .vidrio-tinta { background: var(--v-opaco); border-color: var(--linea-fuerte); }
+    .vidrio::before, .vidrio-denso::before, .vidrio-marca::before, .vidrio-tinta::before {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
+
+/*
+ * Primitivas de UI. Un nombre por pieza; van en @layer components para que cualquier utilidad de
+ * Tailwind (h-12, w-full…) las pueda ajustar.
+ *
+ * Botones (rediseño v2, segunda pasada de la fase 6, referencia: Superlist). Todos son píldoras.
+ * Los rellenos llevan un degradé vertical apenas perceptible, un canto de luz de 1px arriba y dos
+ * sombras mínimas (`--btn-relieve`): se leen como un objeto, no como una tecla de juego. El hover
+ * aclara el relleno un escalón; al presionar, scale(.98) y el relieve se hunde. Sin labio, sin
+ * sombras que crecen, sin desplazamientos.
+ */
+@layer components {
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    height: 44px; padding: 0 1.125rem; border-radius: 9999px; border: 0;
+    font-size: .875rem; line-height: 1.25rem; font-weight: 600; letter-spacing: -.005em;
+    white-space: nowrap; cursor: pointer; text-decoration: none;
+    transition: background var(--dur-micro) ease, color var(--dur-micro) ease,
+      box-shadow var(--dur-micro) ease, transform 80ms ease;
+  }
+  .btn:focus-visible { outline: 2px solid var(--foco); outline-offset: 3px; }
+  .btn:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; opacity: .55; }
+  .btn:active:not(:disabled) { transform: scale(.98); }
+  .btn-lg { height: 52px; padding: 0 1.5rem; font-size: .9375rem; }
+  .btn-sm { height: 36px; padding: 0 .875rem; font-size: .8125rem; }
+
+  /* Rellenos: verde (la acción de la vista), mostaza (el CTA de la landing) y peligro */
+  .btn-primario { background: var(--btn-primario); color: #fff; box-shadow: var(--btn-relieve); }
+  .btn-primario:hover:not(:disabled) { background: var(--btn-primario-hover); }
+  .btn-acento { background: var(--btn-acento); color: var(--color-sobre-acento); box-shadow: var(--btn-relieve); }
+  .btn-acento:hover:not(:disabled) { background: var(--btn-acento-hover); }
+  .btn-peligro { background: var(--btn-peligro); color: #fff; box-shadow: var(--btn-relieve); }
+  .btn-peligro:hover:not(:disabled) { background: var(--btn-peligro-hover); }
+  .btn-primario:active:not(:disabled), .btn-acento:active:not(:disabled), .btn-peligro:active:not(:disabled) {
+    box-shadow: inset 0 1px 3px rgb(0 0 0 / .22);
+  }
+
+  /* Secundario: papel con un filo de 1px (va como sombra, no como borde, para no sumar alto) */
+  .btn-secundario {
+    background: var(--papel); color: var(--tinta);
+    box-shadow: inset 0 0 0 1px var(--linea-fuerte), 0 1px 2px rgb(36 49 41 / .05);
+  }
+  .btn-secundario:hover:not(:disabled) { background: var(--hundido); }
+  .btn-fantasma { background: transparent; color: var(--marca); }
+  .btn-fantasma:hover:not(:disabled) { background: var(--tinte-marca); }
+
+  /*
+   * La firma de Changuito: el CTA termina en una rueda del changuito (llanta tinta, buje mostaza
+   * punteado) con la flecha adentro. Al hover la rueda da media vuelta, como si el botón rodara.
+   * Se combina con btn-primario o btn-acento.
+   */
+  .btn-cta { padding-right: .375rem; gap: .75rem; }
+  .btn-cta .btn-cta-icono {
+    position: relative; display: grid; place-items: center; flex: none;
+    width: 32px; height: 32px; border-radius: 9999px;
+    background: #151313; color: #FAF3EB;
+  }
+  .btn-lg.btn-cta .btn-cta-icono { width: 40px; height: 40px; }
+  .btn-cta .btn-cta-icono::before {
+    content: ""; position: absolute; inset: 3px; border-radius: inherit;
+    border: 1.5px dashed var(--color-mostaza);
+    transition: transform .6s var(--ease-mover);
+  }
+  .btn-cta:hover .btn-cta-icono::before { transform: rotate(180deg); }
+  @media (prefers-reduced-motion: reduce) { .btn-cta .btn-cta-icono::before { transition: none; } }
+
+  /* 4 utilidades de hover para reemplazar los valores sueltos: cada una cambia un solo atributo */
+  .hover-tinte:hover { background-color: var(--tinte-marca); }
+  .hover-texto:hover { color: var(--marca); }
+  .hover-borde:hover { border-color: var(--marca); }
+  .hover-sobre-marca:hover { background-color: rgb(255 255 255 / .10); }
+
+  /* Campos */
+  .input {
+    display: block; width: 100%; height: 44px; padding: 0 .75rem; border-radius: 10px;
+    border: 1px solid var(--linea-fuerte); background: var(--papel); color: var(--tinta);
+    font-size: .875rem; transition: border-color var(--dur-micro) ease, box-shadow var(--dur-micro) ease;
+  }
+  .input::placeholder { color: color-mix(in srgb, var(--tinta-suave) 70%, transparent); }
+  .input:focus-visible { outline: 2px solid var(--foco); outline-offset: 1px; }
+  .input[aria-invalid="true"] { border-color: var(--alerta-relleno); }
+
+  /* Chips */
+  .chip { display: inline-block; white-space: nowrap; border-radius: 6px; padding: 3px .5rem; font-size: 12px; font-weight: 700; line-height: 1.25; }
+  .chip-marca { background: var(--tinte-marca); color: var(--marca); }
+  .chip-acento { background: var(--tinte-acento); color: var(--texto-chip-acento); }
+  .chip-alerta { background: var(--tinte-alerta); color: var(--tinte-alerta-texto); }
+
+  /* Tarjeta de contenido y su ícono */
+  .tarjeta {
+    border-radius: 16px; border: 1px solid var(--linea); background: var(--papel-suave);
+    padding: 1.25rem; box-shadow: 0 1px 2px rgb(36 49 41 / .04);
+  }
+  .icono-tarjeta { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--tinte-marca); color: var(--marca); }
+
+  /* Esqueleto: el brillo cruza de izquierda a derecha; el radio lo pone quien lo usa */
+  .esqueleto {
+    background-color: var(--hundido);
+    background-image: linear-gradient(100deg, transparent 30%, var(--brillo-esqueleto) 50%, transparent 70%);
+    background-size: 220% 100%; background-position: 130% 0;
+    animation: brillo-esqueleto 1.6s linear infinite;
+  }
+}
+@keyframes brillo-esqueleto { to { background-position: -130% 0; } }
+@media (prefers-reduced-motion: reduce) { .esqueleto { animation: none; } }
+
+
+/* Halo verde suave detrás de Changuito en el hero. Va por token (`--halo-hero`): con el
+   verde-100 fijo, en oscuro se veía como un disco claro que encandilaba. */
+.hero-brillo {
+  right: 4%; top: 50%; width: 520px; height: 520px; transform: translateY(-50%);
+  background: radial-gradient(circle, var(--halo-hero), transparent 65%);
+}
+/* En una columna el halo va detrás del changuito, bien adentro del hero: más abajo, el
+   overflow-hidden del hero lo recortaba con una línea recta justo donde empieza la historia. */
+@media (max-width: 1023px) { .hero-brillo { right: 50%; top: auto; bottom: 0; width: 440px; height: 440px; transform: translateX(50%); } }
+
+/* Entrada del changuito grande del hero: un solo salto al cargar (rediseño v2, fase 6) */
+.hero-cart-enter { animation: cart-hop .7s var(--ease-resorte) .3s both; }
+@media (prefers-reduced-motion: reduce) { .hero-cart-enter { animation: none; } }
+
+/* Etiquetas que flotan alrededor del changuito del hero. Entran escalonadas después del salto
+   del changuito y después cada una deriva por su propio camino (--dx, --dy, --giro, --dur),
+   con `translate`/`rotate` para la deriva y `scale`/opacidad para la entrada, así no se pisan. */
+.hero-chip {
+  animation:
+    hero-chip-entrar .6s var(--ease-resorte) var(--entrada, .8s) both,
+    hero-chip-flotar var(--dur, 7s) ease-in-out var(--desfase, 0s) infinite;
+}
+@keyframes hero-chip-entrar { from { opacity: 0; scale: .7; } to { opacity: 1; scale: 1; } }
+@keyframes hero-chip-flotar {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  25% { translate: var(--dx) calc(var(--dy) * -1); rotate: var(--giro); }
+  50% { translate: calc(var(--dx) * .3) calc(var(--dy) * -1.6); rotate: 0deg; }
+  75% { translate: calc(var(--dx) * -1) calc(var(--dy) * -.5); rotate: calc(var(--giro) * -1); }
+}
+@media (prefers-reduced-motion: reduce) { .hero-chip { animation: none; } }
+
+/* Lo mismo para el papel translúcido de las tarjetas */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root, .dark { --papel-suave: var(--papel); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root { --papel-suave: var(--papel); --linea: var(--linea-fuerte); }
+  .dark { --papel-suave: var(--papel); --linea: var(--linea-fuerte); }
+  .modal::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* Animación de Changuito (login) */
@@ -81,39 +528,154 @@ body {
   .cart-eyes-close, .cart-eyes-fade, .cart-eyes-shut, .cart-eyes-fade-fast { display: none; }
 }
 
+/* Navbar flotante (rediseño v2, fase 5): se achica de 56px a 48px apenas pasás los primeros
+   80px de scroll, ligada al scroll con CSS (sin JS). Donde no hay soporte queda fija a 56px. */
+html { scroll-timeline: --pagina block; }
+.nav-pill {
+  height: 56px;
+  animation: nav-pill-achicar linear both;
+  animation-timeline: --pagina;
+  animation-range: 0px 80px;
+}
+@keyframes nav-pill-achicar { to { height: 48px; box-shadow: 0 2px 10px rgb(0 0 0 / .08); } }
+
+/*
+ * "El viaje del changuito" (fase 6, segunda pasada). StoryScroll escribe en .story:
+ *   data-capitulo (0–3), data-feliz, --cp0…--cp3 (avance de cada maqueta, 0 a 1),
+ *   --llenado (productos en el canasto) y --avance (px recorridos, para la línea de la ruta).
+ * Cada maqueta recibe su --cp y las clases story-* traducen ese número en opacidad, escala o
+ * recorte con clamp(): ningún elemento necesita JS propio.
+ */
+.story { --cart-w: 190px; --story-rio: rgb(120 170 196 / .30); }
+.dark .story { --story-rio: rgb(120 170 196 / .14); }
+@media (max-width: 639px) { .story { --cart-w: 112px; } }
+
+/* Paneles apilados en la misma celda: se ve solo el del capítulo activo */
+.story-panel {
+  opacity: 0; transform: translateY(18px); pointer-events: none;
+  transition: opacity .45s var(--ease-salir), transform .45s var(--ease-salir);
+}
+.story[data-capitulo="0"] .story-panel[data-i="0"],
+.story[data-capitulo="1"] .story-panel[data-i="1"],
+.story[data-capitulo="2"] .story-panel[data-i="2"],
+.story[data-capitulo="3"] .story-panel[data-i="3"] { opacity: 1; transform: none; pointer-events: auto; }
+
+/* Mancha de color detrás de las maquetas: verde en los capítulos 1 y 3, mostaza en 2 y 4 */
+.story-mancha { position: absolute; right: -10%; top: 12%; width: min(720px, 90vw); aspect-ratio: 1; pointer-events: none; }
+.story-mancha::before, .story-mancha::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; transition: opacity .7s ease;
+}
+.story-mancha::before { background: radial-gradient(circle, var(--mancha-verde), transparent 65%); }
+.story-mancha::after { background: radial-gradient(circle, var(--mancha-mostaza), transparent 65%); opacity: 0; }
+.story[data-capitulo="1"] .story-mancha::after, .story[data-capitulo="3"] .story-mancha::after { opacity: 1; }
+.story[data-capitulo="1"] .story-mancha::before, .story[data-capitulo="3"] .story-mancha::before { opacity: 0; }
+
+.story-maqueta { box-shadow: 0 1px 2px rgb(36 49 41 / .05), 0 24px 48px -16px rgb(36 49 41 / .20); }
+.story-ticket-sombra { filter: drop-shadow(0 18px 28px rgb(36 49 41 / .16)); }
+.dark .story-maqueta { box-shadow: 0 1px 2px rgb(0 0 0 / .4), 0 24px 48px -16px rgb(0 0 0 / .6); }
+.dark .story-ticket-sombra { filter: drop-shadow(0 18px 28px rgb(0 0 0 / .5)); }
+@media (max-width: 639px) { .story-maquetas { zoom: .84; } }
+
+/* Aparece cuando el avance pasa su umbral (--at) */
+.story-aparece {
+  --v: clamp(0, (var(--cp, 1) - var(--at, 0)) * 7, 1);
+  opacity: var(--v); transform: translateY(calc((1 - var(--v)) * 10px));
+}
+/* Barra que crece hasta --hasta */
+.story-barra {
+  transform-origin: left;
+  transform: scaleX(calc(clamp(0, (var(--cp, 1) - var(--at, 0)) * 3, 1) * var(--hasta, 1)));
+}
+/* El más barato se resalta al final del capítulo */
+.story-ganador { position: relative; isolation: isolate; }
+.story-ganador::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: var(--tinte-marca); opacity: clamp(0, (var(--cp, 1) - .7) * 5, 1);
+}
+/* Recorrido del mapa (pathLength=1) */
+.story-ruta { stroke-dasharray: 1; stroke-dashoffset: calc(1 - clamp(0, (var(--cp, 1) - .2) * 2.2, 1)); }
+.story-pulso { transform-box: fill-box; transform-origin: center; animation: story-pulso 1.8s ease-out infinite; }
+@keyframes story-pulso { from { transform: scale(.6); opacity: .5; } to { transform: scale(1.7); opacity: 0; } }
+/* El ticket se "imprime" de arriba hacia abajo y termina con el borde dentado */
+.story-ticket {
+  clip-path: inset(0 0 calc((1 - clamp(0, var(--cp, 1) * 1.5, 1)) * 100%) 0);
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
+}
+.story-sello {
+  --v: clamp(0, (var(--cp, 1) - .86) * 8, 1);
+  opacity: var(--v); transform: rotate(12deg) scale(calc(1.6 - .6 * var(--v)));
+}
+
+/* La ruta y el changuito */
+.story-avance { width: var(--avance, 0px); }
+.story-parada {
+  position: absolute; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  left: calc(var(--i) / 3 * (100% - var(--cart-w)) + var(--cart-w) / 2); transform: translateX(-50%);
+}
+.story-parada-punto {
+  width: 12px; height: 12px; border-radius: 9999px; margin-bottom: 1px;
+  background: var(--papel); box-shadow: inset 0 0 0 2px var(--linea-fuerte);
+  transition: background-color .3s ease, box-shadow .3s ease;
+}
+.story-parada-texto { font-size: 12px; font-weight: 600; color: var(--tinta-suave); white-space: nowrap; transition: color .3s ease; }
+.story-parada[data-pasada] .story-parada-punto { background: var(--marca); box-shadow: inset 0 0 0 2px var(--marca); }
+.story-parada[data-pasada] .story-parada-texto { color: var(--tinta); }
+.story-carro {
+  position: absolute; left: 0; width: var(--cart-w);
+  bottom: calc(34px - var(--cart-w) * .047); transform-origin: 50% 95%; will-change: transform;
+}
+.story-rueda { transform-box: fill-box; transform-origin: center; }
+.story-pupila { transition: transform .35s var(--ease-mover); }
+.story-item {
+  --v: clamp(0, var(--llenado, 1) * 3.2 - var(--k), 1);
+  opacity: var(--v); transform: translateY(calc((1 - var(--v)) * -260px));
+}
+.story-ojos, .story-ojos-felices { transition: opacity .25s ease; }
+.story-ojos-felices { opacity: 0; }
+.story[data-feliz="true"] .story-ojos { opacity: 0; }
+.story[data-feliz="true"] .story-ojos-felices { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .story-pulso { animation: none; } }
+
+/* Banda en movimiento con el isotipo y las palabras clave (fase 6) */
+.marquee-track { animation: marquee 24s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* El changuito "aterriza" en la tarjeta de cierre (fase 6): animación ligada a cuánto entró
+   en pantalla (animation-timeline: view()), sin IntersectionObserver. */
+.cart-land {
+  animation: cart-land linear both;
+  animation-timeline: view();
+  animation-range: entry 0% entry 90%;
+}
+@keyframes cart-land { from { transform: translateY(-120px) rotate(-6deg); opacity: 0; } to { transform: translateY(0) rotate(0deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cart-land { animation: none; } }
+
 /* ---------- Animaciones de las vistas (mismo estilo que Changuito) ---------- */
 /* Entrada suave: sube un poco y aparece */
-.appear { animation: appear .45s cubic-bezier(.2, .8, .2, 1) both; }
+.appear { animation: appear var(--dur-largo) var(--ease-salir) both; }
+/* Para superficies de vidrio: sin `both`, porque una animación de opacidad que sigue "activa" al terminar hace que el elemento sea raíz del desenfoque y el vidrio deje de desenfocar */
+.entrada-vidrio { animation: appear var(--dur-medio) var(--ease-salir) backwards; }
 
-/* Tarjetas de listas: entran escalonadas y se elevan al pasar el mouse */
+/* Tarjetas de listas: entran escalonadas; al pasar el mouse solo cambia el color del borde */
 .list-card {
-  animation: appear .45s cubic-bezier(.2, .8, .2, 1) both;
-  animation-delay: calc(120ms + var(--i, 0) * 60ms);
+  animation: appear var(--dur-largo) var(--ease-salir) both;
+  animation-delay: calc(80ms + min(var(--i, 0), 5) * 40ms);
 }
-.list-card > article { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
-.list-card > article:hover {
-  transform: translateY(-3px);
-  border-color: #085A2E;
-  box-shadow: 0 10px 24px rgba(8, 90, 46, .12);
-}
-.dark .list-card > article:hover { border-color: var(--color-menta); box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
-.list-card-icon { transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); }
-.list-card > article:hover .list-card-icon { transform: rotate(-8deg) scale(1.08); }
+.list-card > article { transition: border-color .2s ease; }
+.list-card > article:hover { border-color: color-mix(in srgb, var(--marca) 40%, transparent); }
 .list-card-out { animation: card-out .26s ease-in forwards; }
 
-/* Botón principal: pequeño rebote al pasar el mouse */
-.btn-pop { transition: transform .2s cubic-bezier(.3, 1.6, .5, 1), background-color .15s; }
-.btn-pop:hover { transform: translateY(-2px); }
-.btn-pop:active { transform: translateY(0) scale(.98); }
-
 /* Modal: el fondo se oscurece y la tarjeta aparece con un pequeño salto */
-.modal::backdrop { background: rgba(36, 49, 41, .45); animation: fade-in .2s ease both; }
-.modal[open] { animation: modal-in .28s cubic-bezier(.2, .9, .3, 1.2) both; }
+.modal::backdrop { background: var(--velo-modal); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: fade-in var(--dur-corto) ease both; }
+/* backwards (no both): con la animación de opacidad activa el vidrio del modal no desenfoca */
+.modal[open] { animation: modal-in var(--dur-medio) cubic-bezier(.2, .9, .3, 1.2) backwards; }
 .modal[data-closing] { animation: modal-out .18s ease-in both; }
 .modal[data-closing]::backdrop { animation: fade-out .18s ease-in both; }
 
 /* Aviso inferior */
-.toast { animation: toast-in .35s cubic-bezier(.2, .9, .3, 1.2) both; }
+.toast { animation: toast-in var(--dur-medio) var(--ease-resorte) backwards; }
 
 @keyframes appear { from { opacity: 0; transform: translateY(14px) scale(.98); } }
 @keyframes card-out { to { opacity: 0; transform: scale(.92); } }
@@ -126,9 +688,9 @@ body {
 
 /* ---------- Detalle de lista, comparación y mapa ---------- */
 /* Fila nueva en la lista de productos */
-.row-in { animation: appear .3s cubic-bezier(.2, .8, .2, 1) both; }
+.row-in { animation: appear var(--dur-medio) var(--ease-salir) both; }
 /* Barras (presupuesto, calificaciones) que crecen al aparecer */
-.bar-grow { animation: bar-grow .6s ease-out both; transform-origin: left; transition: width .4s ease; }
+.bar-grow { animation: bar-grow var(--dur-largo) var(--ease-salir) both; transform-origin: left; transition: width .4s ease; }
 @keyframes bar-grow { from { transform: scaleX(0); } }
 
 /* Marcadores del mapa (Leaflet) */
@@ -155,7 +717,55 @@ body {
 .dark .leaflet-bar a:hover { background: var(--color-elevado); }
 
 @media (prefers-reduced-motion: reduce) {
-  .appear, .list-card, .list-card-out, .modal[open], .modal[data-closing], .modal::backdrop, .toast, .row-in, .bar-grow { animation: none; }
-  .list-card > article, .list-card-icon, .btn-pop { transition: none; }
-  .list-card > article:hover, .btn-pop:hover { transform: none; }
+  .appear, .entrada-vidrio, .list-card, .list-card-out, .modal[open], .modal[data-closing], .modal::backdrop, .toast, .row-in, .bar-grow { animation: none; }
+  .list-card > article { transition: none; }
+}
+
+/* ---------- Transiciones entre páginas (React <ViewTransition>) ---------- */
+::view-transition { pointer-events: none; }
+
+/* La navbar no se mueve: es el ancla mientras el contenido se desliza */
+::view-transition-group(site-header) { animation: none; z-index: 100; }
+
+::view-transition-old(.nav-forward) {
+  --slide-offset: -48px;
+  animation: 150ms ease-in both vt-fade reverse, var(--dur-largo) var(--ease-mover) both vt-slide reverse;
+}
+::view-transition-new(.nav-forward) {
+  --slide-offset: 48px;
+  animation: 210ms ease-out 150ms both vt-fade, var(--dur-largo) var(--ease-mover) both vt-slide;
+}
+::view-transition-old(.nav-back) {
+  --slide-offset: 48px;
+  animation: 150ms ease-in both vt-fade reverse, var(--dur-largo) var(--ease-mover) both vt-slide reverse;
+}
+::view-transition-new(.nav-back) {
+  --slide-offset: -48px;
+  animation: 210ms ease-out 150ms both vt-fade, var(--dur-largo) var(--ease-mover) both vt-slide;
+}
+@keyframes vt-slide { from { translate: var(--slide-offset); } to { translate: 0; } }
+@keyframes vt-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Revelado de Suspense: el esqueleto baja y se va, el contenido sube y aparece */
+::view-transition-old(.slide-down) { animation: var(--dur-salida) var(--ease-entrar) both vt-down; }
+::view-transition-new(.slide-up) { animation: var(--dur-medio) var(--ease-salir) both vt-up; }
+@keyframes vt-down { to { opacity: 0; translate: 0 8px; } }
+@keyframes vt-up { from { opacity: 0; translate: 0 12px; filter: blur(3px); } }
+
+/* Una tarjeta que se convierte en el título de su detalle */
+::view-transition-group(.morph) { animation-duration: var(--dur-largo); animation-timing-function: var(--ease-mover); }
+
+/* Cambio de tema: círculo que crece desde el botón (se maneja desde ThemeToggle) */
+html.theme-vt::view-transition-old(root), html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.theme-vt::view-transition-old(root) { z-index: 1; }
+html.theme-vt::view-transition-new(root) { z-index: 2; }
+html.theme-vt * { transition: none !important; }
+html.theme-vt header { view-transition-name: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.nav-forward), ::view-transition-new(.nav-forward),
+  ::view-transition-old(.nav-back), ::view-transition-new(.nav-back) { animation-name: vt-fade; animation-duration: 160ms; animation-delay: 0s; translate: none; }
+  ::view-transition-old(.slide-down) { animation-name: vt-fade; animation-direction: reverse; animation-duration: 120ms; }
+  ::view-transition-new(.slide-up) { animation-name: vt-fade; animation-duration: 160ms; }
+  ::view-transition-group(.morph) { animation-duration: 1ms; }
 }

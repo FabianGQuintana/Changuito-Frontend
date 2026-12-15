@@ -4,9 +4,9 @@
   width: 900px;
   max-width: 100%;
   min-height: 620px;
-  background: #ffffff;
-  border: 1px solid var(--color-borde);
-  border-radius: 28px;
+  background: var(--papel);
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 24px;
   box-shadow: 0 12px 32px rgba(36, 49, 41, 0.12);
 }
 
@@ -20,7 +20,7 @@
   align-items: center;
   justify-content: center;
   padding: 32px 40px;
-  background: #ffffff;
+  background: var(--papel);
   transition: all 0.6s ease-in-out;
 }
 
@@ -74,7 +74,9 @@
   left: -100%;
   height: 100%;
   width: 200%;
-  background: linear-gradient(135deg, var(--color-verde) 0%, var(--color-verde-oscuro) 100%);
+  /* Verde fijo en los dos temas: `--marca-labio` se borró en la fase 2 del rediseño v2 y el
+     degradé quedaba inválido (panel transparente, texto crema sobre blanco). */
+  background: linear-gradient(135deg, var(--color-verde-700) 0%, var(--color-verde-800) 100%);
   color: var(--color-crema);
   transform: translateX(0);
   transition: all 0.6s ease-in-out;
@@ -120,7 +122,7 @@
   height: 46px;
   padding: 0 28px;
   border: 1.5px solid var(--color-crema);
-  border-radius: 12px;
+  border-radius: 9999px;
   background: transparent;
   color: var(--color-crema);
   font-weight: 700;
@@ -182,5 +184,4 @@
 }
 
 /* ---------- Modo oscuro ---------- */
-:global(.dark) .container { background: var(--color-superficie); border-color: var(--color-noche-borde); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); }
-:global(.dark) .formContainer { background: var(--color-superficie); }
+:global(.dark) .container { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); }
