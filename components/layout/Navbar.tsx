@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useId, useRef } from "react";
+import { Suspense, useId, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AccountMenuItems, initialsOf, useMenuState } from "@/components/layout/AccountMenu";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
@@ -30,14 +30,18 @@ export default function Navbar() {
   if (pathname === "/login" || pathname === "/register" || pathname.startsWith("/admin")) return null;
 
   return (
-    <header style={{ viewTransitionName: "site-header" }} className="vidrio-marca sticky top-0 z-40 border-x-0 border-t-0 text-crema">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
+    <header style={{ viewTransitionName: "site-header" }} className="sticky top-3 z-40 px-3 sm:px-6">
+      <div className="nav-pill vidrio-denso mx-auto grid w-full max-w-[1120px] grid-cols-[auto_1fr_auto] items-center gap-2 rounded-full px-4 text-tinta sm:px-5">
         <Link href="/" className="flex items-center gap-2">
-          <LogoMark size={28} />
-          <span className="font-titulo text-xl font-extrabold">Changuito</span>
+          <LogoMark size={24} animated />
+          <span className="font-titulo text-lg font-extrabold">Changuito</span>
         </Link>
 
-        <Suspense fallback={<div className="h-11" />}>
+        <Suspense fallback={null}>
+          <CenterNav pathname={pathname} />
+        </Suspense>
+
+        <Suspense fallback={<div className="h-9 justify-self-end" />}>
           <NavActions pathname={pathname} />
         </Suspense>
       </div>
@@ -45,46 +49,62 @@ export default function Navbar() {
   );
 }
 
-function NavActions({ pathname }: { pathname: string }) {
+/** Links centrados con un indicador que se desliza bajo el activo (sin fondos de hover). */
+function CenterNav({ pathname }: { pathname: string }) {
   const user = useUser();
   const links = user ? privateLinks : publicLinks;
+  const navRef = useRef<HTMLElement>(null);
+  const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const measure = () => {
+      const active = nav.querySelector<HTMLElement>('[aria-current="page"]');
+      setIndicator(active ? { left: active.offsetLeft, width: active.offsetWidth } : null);
+    };
+    measure();
+    // Por si el texto todavía no terminó de acomodarse (fuente cargando, resize).
+    const ro = new ResizeObserver(measure);
+    ro.observe(nav);
+    return () => ro.disconnect();
+  }, [pathname, links.length]);
 
   return (
-    <div className="flex flex-wrap items-center gap-1">
-      <nav aria-label="Principal" className="hidden flex-wrap gap-1 md:flex">
-        {links.map((link) => {
-          const active = pathname === link.href;
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={active ? "page" : undefined}
-              className={`flex h-11 items-center rounded-lg px-3 text-sm transition-colors ${
-                active
-                  ? "bg-crema/15 font-bold text-crema"
-                  : "font-medium text-crema hover-sobre-marca"
-              }`}
-            >
-              {link.label}
-            </Link>
-          );
-        })}
-      </nav>
+    <nav ref={navRef} aria-label="Principal" className="relative hidden justify-self-center md:flex md:items-center md:gap-1">
+      {indicator && (
+        <span aria-hidden="true"
+          className="absolute bottom-1.5 h-[2px] rounded-full bg-marca transition-[left,width] duration-200 ease-out"
+          style={{ left: indicator.left, width: indicator.width }} />
+      )}
+      {links.map((link) => {
+        const active = pathname === link.href;
+        return (
+          <Link key={link.href} href={link.href} aria-current={active ? "page" : undefined}
+            className={`relative flex h-9 items-center rounded-full px-3 text-sm transition-colors ${
+              active ? "font-bold text-marca" : "font-medium text-tinta-suave hover-texto"
+            }`}>
+            {link.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
 
-      <ThemeToggle className="hover-sobre-marca" />
+function NavActions({ pathname }: { pathname: string }) {
+  const user = useUser();
+
+  return (
+    <div className="flex items-center gap-1.5 justify-self-end">
+      <ThemeToggle className="hover-tinte" />
 
       {user ? (
         <UserMenu pathname={pathname} />
       ) : (
-        <div className="ml-1 hidden items-center gap-2 md:flex">
-          <Link href="/login"
-            className="flex h-11 items-center rounded-lg border border-crema/40 px-3 text-sm font-medium text-crema transition-colors hover-sobre-marca">
-            Iniciar sesión
-          </Link>
-          <Link href="/register"
-            className="flex h-11 items-center rounded-lg bg-mostaza px-3.5 text-sm font-bold text-verde-oscuro transition-colors hover:bg-hundido">
-            Registrarse
-          </Link>
+        <div className="ml-1 hidden items-center gap-1.5 md:flex">
+          <Link href="/login" className="btn btn-fantasma btn-sm">Ingresar</Link>
+          <Link href="/register" className="btn btn-primario btn-sm">Crear cuenta</Link>
         </div>
       )}
     </div>
@@ -100,16 +120,15 @@ function UserMenu({ pathname }: { pathname: string }) {
   if (!user) return null;
 
   return (
-    <div ref={containerRef} className="relative ml-1 hidden md:block">
+    <div ref={containerRef} className="relative hidden md:block">
       <button type="button" aria-haspopup="menu" aria-expanded={open} aria-controls={menuId}
         title={`${user.name} ${user.lastName}`}
         onClick={toggle}
-        className="flex h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-crema hover-sobre-marca">
+        className="hover-tinte flex h-10 items-center gap-1 rounded-full pl-1 pr-2">
         <span aria-hidden="true"
-          className="grid size-8 place-items-center rounded-full bg-mostaza text-xs font-extrabold text-verde-oscuro">
+          className="grid size-8 place-items-center rounded-full bg-mostaza text-xs font-extrabold text-sobre-acento">
           {initialsOf(user)}
         </span>
-        <span>Hola, {user.name}</span>
         <ChevronDownIcon size={16} strokeWidth={2.5} className={`transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
 
@@ -122,4 +141,3 @@ function UserMenu({ pathname }: { pathname: string }) {
     </div>
   );
 }
-

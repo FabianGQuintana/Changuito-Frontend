@@ -243,6 +243,14 @@ Ramas apiladas sobre `feature/redesign-admin`, una por fase, con commits Convent
 - `npx tsc --noEmit`, `npm run lint` (0 errores, 9 avisos de siempre) y `npm run build` pasan. Verificado en el navegador: navbar (logo chico, idéntico al carrito del hero) y la imagen generada en `/apple-icon`.
 - No hecho: no se pudo ver el logo en la barra lateral del admin ni en mobile (necesitan sesión y el backend no estaba arriba); el cambio ahí es el mismo componente ya probado en la navbar, así que el riesgo es bajo.
 
+**Fase 5 · Navbar (hecha, en `feature/floating-navbar`):**
+- `Navbar.tsx` reescrito: cápsula flotante (`vidrio-denso`, antes vidrio verde de ancho completo), separada 12px del borde, máximo 1120px, logo animado a la izquierda, links centrados con un indicador de 2px que se desliza (medido con `ResizeObserver`, sin librerías), toggle de tema + avatar solo (sin "Hola, X") o "Ingresar"/"Crear cuenta" a la derecha.
+- Se agregó `.btn-sm` a `app/globals.css` (no existía una variante chica de botón) para "Ingresar"/"Crear cuenta" en la navbar.
+- El achique al scroll (56→48px a los 80px) usa `animation-timeline`/`animation-range` de CSS puro, sin JS ni IntersectionObserver; confirmado con `scrollY` y el `height` computado antes y después del umbral.
+- Mobile no cambió de lugar la navegación: la cabecera solo tiene logo + toggle de tema, igual que antes; la barra inferior sigue con todo el resto (esto ya era así, no hacía falta agregar un avatar redundante como sugería la primera lectura del plan, porque la barra inferior ya tiene una pestaña de perfil completa).
+- `npx tsc --noEmit`, `npm run lint` (0 errores, 9 avisos de siempre) y `npm run build` pasan. Verificado en el navegador: la cápsula, el indicador deslizante (offsets correctos para los 3 links), el achique al hacer scroll, mobile (375px) y modo oscuro.
+- No hecho: no se pudo ver el indicador deslizándose entre navegaciones reales porque `/comparar` y `/mapa` necesitan el backend, que no estaba arriba en esta sesión; se verificaron los offsets de cada link por separado, que es lo que alimenta la animación.
+
 ### Riesgos
 - **Animaciones ligadas al scroll.** Hay soporte en Chrome, Edge y Safari reciente; no en Firefox estable. Mitigación: la alternativa apilada es una versión completa, no un parche.
 - **Lienzo claro nuevo.** Cambiarlo toca todas las pantallas. Se mide el contraste del texto suave y del vidrio antes de cerrar la Fase 1.

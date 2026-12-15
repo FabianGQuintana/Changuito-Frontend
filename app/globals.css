@@ -336,6 +336,7 @@ body {
   .btn:disabled, .btn[aria-disabled="true"] { cursor: wait; opacity: .7; }
   .btn:active:not(:disabled) { transform: scale(.98); }
   .btn-lg { height: 52px; padding: 0 1.5rem; border-radius: 12px; }
+  .btn-sm { height: 36px; padding: 0 .875rem; border-radius: 8px; font-size: .8125rem; }
 
   .btn-primario { background: var(--marca-relleno); color: var(--sobre-marca); }
   .btn-primario:hover:not(:disabled) { background: var(--marca-hover); }
@@ -452,6 +453,17 @@ body {
   .cart-happy-eyes, .cart-closed-in, .cart-blink.cart-eyes-open { animation: none; }
   .cart-eyes-close, .cart-eyes-fade, .cart-eyes-shut, .cart-eyes-fade-fast { display: none; }
 }
+
+/* Navbar flotante (rediseño v2, fase 5): se achica de 56px a 48px apenas pasás los primeros
+   80px de scroll, ligada al scroll con CSS (sin JS). Donde no hay soporte queda fija a 56px. */
+html { scroll-timeline: --pagina block; }
+.nav-pill {
+  height: 56px;
+  animation: nav-pill-achicar linear both;
+  animation-timeline: --pagina;
+  animation-range: 0px 80px;
+}
+@keyframes nav-pill-achicar { to { height: 48px; box-shadow: 0 2px 10px rgb(0 0 0 / .08); } }
 
 /* ---------- Animaciones de las vistas (mismo estilo que Changuito) ---------- */
 /* Entrada suave: sube un poco y aparece */

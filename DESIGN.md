@@ -412,7 +412,7 @@ Las áreas táctiles miden 44px como mínimo (64px en la barra inferior).
 ## Componentes
 
 ### Navegación
-**`nav-bar`**: navbar *sticky* de 64px en `vidrio-marca`. Conserva el verde de siempre, pero ahora deja ver el contenido al pasar por debajo. Logo con el carrito mostaza, links en crema y el link activo en un tinte crema al 16% (en lugar del bloque crema sólido de hoy). Tiene `view-transition-name: site-header` para quedarse quieta al navegar.
+**`nav-bar`** (rediseño v2, fase 5): cápsula **flotante**, separada 12px del borde superior (`sticky top-3`), ancho máximo 1120px, radio completo, en `vidrio-denso` **claro** (antes era vidrio verde de ancho completo). Logo chico animado + "Changuito" a la izquierda; al centro, 3–4 links con un indicador de 2px que se desliza bajo el activo (se mide con `ResizeObserver`, nada de librerías); a la derecha, el toggle de tema y el avatar solo (sin "Hola, X": el nombre va en el menú) o "Ingresar"/"Crear cuenta" si no hay sesión. Al pasar los primeros 80px de scroll se achica de 56 a 48px y gana una sombra leve, con una animación ligada al scroll (`animation-timeline`, sin JS); donde el navegador no lo soporta, queda fija a 56px. Sigue teniendo `view-transition-name: site-header`. En mobile la cabecera queda solo con el logo y el toggle de tema: la navegación sigue en la barra inferior, sin cambiar de lugar.
 
 **`tab-bar`**: la barra inferior de mobile, en `vidrio-denso` aplicado en `::before`. Pestaña activa en `marca`, con una línea de 2px arriba que se desliza entre pestañas.
 
