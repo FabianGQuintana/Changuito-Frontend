@@ -31,15 +31,119 @@
   --font-titulo: var(--font-jakarta), sans-serif;
 }
 
-body {
-  background: var(--color-crema);
-  color: var(--color-texto);
+/*
+ * Tokens semánticos: un nombre por rol y un valor por tema.
+ * Los componentes usan bg-papel, text-tinta, border-linea-fuerte… y el tema se resuelve solo.
+ * Los valores de esta fase son los mismos que tenían las clases `x dark:y` que reemplazan.
+ */
+:root {
+  --lienzo: #F0E6DA;
+  --lienzo-suave: #F7F3EE;
+  --papel: #FFFFFF;
+  --hundido: #F0E6DA;
+  --resalte: #FFFFFF;
+  --cabecera: #F7F1EA;
+  --cabecera-suave: #F7F1EA;
+  --fila-hover: #FBF8F3;
+  --linea: #DED2C4;
+  --linea-fuerte: #DED2C4;
+  --linea-vacio: #C9B79F;
+  --divisor: #EEE5DA;
+  --tinta: #243129;
+  --tinta-suave: #56625A;
+  --fondo-tinta: #243129;
+  --marca: #085A2E;
+  --marca-fuerte: #06401F;
+  --foco: #085A2E;
+  --alerta: #A9461A;
+  --tinte-alerta: #F3DCD1;
+  --tinte-alerta-texto: #7A3212;
+  --elevar: 0 10px 24px rgba(8, 90, 46, .12);
+
+  --dur-micro: 120ms;
+  --dur-corto: 200ms;
+  --dur-salida: 160ms;
+  --dur-medio: 280ms;
+  --dur-largo: 400ms;
+  --ease-salir: cubic-bezier(.2, .8, .2, 1);
+  --ease-entrar: cubic-bezier(.4, 0, 1, 1);
+  --ease-mover: cubic-bezier(.65, 0, .35, 1);
+  --ease-resorte: cubic-bezier(.34, 1.4, .64, 1);
 }
 
-.dark { color-scheme: dark; }
-.dark body {
-  background: var(--color-noche);
-  color: var(--color-noche-texto);
+.dark {
+  color-scheme: dark;
+  --lienzo: #141B16;
+  --lienzo-suave: #141B16;
+  --papel: #1D2620;
+  --hundido: #29342C;
+  --resalte: #29342C;
+  --cabecera: #1D2620;
+  --cabecera-suave: rgba(41, 52, 44, .4);
+  --fila-hover: rgba(41, 52, 44, .5);
+  --linea: #3A473D;
+  --linea-fuerte: #3A473D;
+  --linea-vacio: #3A473D;
+  --divisor: rgba(58, 71, 61, .6);
+  --tinta: #ECE6DC;
+  --tinta-suave: #A9B4AB;
+  --fondo-tinta: #0D120F;
+  --marca: #74D29C;
+  --marca-fuerte: #74D29C;
+  --foco: #74D29C;
+  --alerta: #F29B66;
+  --tinte-alerta: #4A2616;
+  --tinte-alerta-texto: #F29B66;
+  --elevar: 0 10px 24px rgba(0, 0, 0, .35);
+}
+
+@theme inline {
+  --color-lienzo: var(--lienzo);
+  --color-lienzo-suave: var(--lienzo-suave);
+  --color-papel: var(--papel);
+  --color-hundido: var(--hundido);
+  --color-resalte: var(--resalte);
+  --color-cabecera: var(--cabecera);
+  --color-cabecera-suave: var(--cabecera-suave);
+  --color-fila-hover: var(--fila-hover);
+  --color-linea: var(--linea);
+  --color-linea-fuerte: var(--linea-fuerte);
+  --color-linea-vacio: var(--linea-vacio);
+  --color-divisor: var(--divisor);
+  --color-tinta: var(--tinta);
+  --color-tinta-suave: var(--tinta-suave);
+  --color-fondo-tinta: var(--fondo-tinta);
+  --color-marca: var(--marca);
+  --color-marca-fuerte: var(--marca-fuerte);
+  --color-foco: var(--foco);
+  --color-alerta: var(--alerta);
+  --color-tinte-alerta: var(--tinte-alerta);
+  --color-tinte-alerta-texto: var(--tinte-alerta-texto);
+
+  /* Colores iguales en los dos temas (texto sobre fondos de color) */
+  --color-sobre-acento: #3A2A08;
+  --color-sobre-aviso: #1F1208;
+  --color-sobre-tinta: #E9E2D8;
+
+  /* Radios */
+  --radius-chip: 6px;
+  --radius-control: 10px;
+  --radius-tarjeta: 16px;
+  --radius-hoja: 20px;
+  --radius-hero: 24px;
+
+  /* Tamaños de texto chicos que hoy se escriben como text-[13px], text-[11px]… */
+  --text-meta: 13px;
+  --text-etiqueta: 12px;
+  --text-kicker: 11px;
+  --text-pestana: 11px;
+
+  --shadow-elevar: var(--elevar);
+}
+
+body {
+  background: var(--lienzo);
+  color: var(--tinta);
 }
 
 /* Animación de Changuito (login) */
@@ -93,10 +197,9 @@ body {
 .list-card > article { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
 .list-card > article:hover {
   transform: translateY(-3px);
-  border-color: #085A2E;
-  box-shadow: 0 10px 24px rgba(8, 90, 46, .12);
+  border-color: var(--marca);
+  box-shadow: var(--elevar);
 }
-.dark .list-card > article:hover { border-color: var(--color-menta); box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
 .list-card-icon { transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); }
 .list-card > article:hover .list-card-icon { transform: rotate(-8deg) scale(1.08); }
 .list-card-out { animation: card-out .26s ease-in forwards; }
