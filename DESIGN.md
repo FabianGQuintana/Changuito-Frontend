@@ -412,9 +412,14 @@ Las áreas táctiles miden 44px como mínimo (64px en la barra inferior).
 ## Componentes
 
 ### Landing ("El viaje del changuito")
-**Rediseño v2, fase 6.** El hero pasó de un bloque verde con patrón de puntos a fondo crema con un halo verde suave; un solo CTA (`btn-cta`, contextual) + un link de texto, y el changuito entra con un salto (`.hero-cart-enter`) en vez de aparecer quieto. Después del hero va `ScrollyChapters` (`components/landing/ScrollyChapters.tsx`): 4 capítulos (Armá tu lista / Compará / Ubicá / Ahorrá), cada uno `position: sticky` dentro de su propio bloque alto, con el fondo pasando por `papel-suave → verde-50 → mostaza-50 → verde-700`. Un `IntersectionObserver` marca el capítulo activo y hace aparecer sus adornos (íconos de producto, etiquetas de precio, un pin que recorre una línea, una billetera), todos `aria-hidden`; el changuito cambia a `happy` en el último capítulo. Con `prefers-reduced-motion` los capítulos se apilan como secciones normales (`position: static`), sin un árbol de JSX separado.
+**Rediseño v2, fase 6 (segunda pasada).** Orden: hero → historia → banda → números → bento → cierre.
 
-Sigue una banda en movimiento (`components/landing/Marquee.tsx`, isotipo + palabras clave, `aria-hidden`, se detiene con movimiento reducido), las estadísticas de siempre con un contador que sube al entrar en pantalla (`components/ui/CountUp.tsx`), las 3 tarjetas de funciones, "Cómo funciona" y, al final, una tarjeta verde de cierre donde el changuito "aterriza" con una animación atada al scroll (`animation-timeline: view()`).
+**Hero.** Lienzo crema con un halo verde por token (`--halo-hero`, muy tenue en oscuro para no encandilar). Título grande con "Ahorrá." en `marca`, un CTA `btn-primario btn-cta` (contextual: "Comparar mi compra" o "Ir a mis listas") + "Ver el mapa" como `btn-fantasma`, y una fila de confianza (Gratis · Sin registrarte · Precios SEPA). Alrededor del changuito flotan 3 etiquetas (`.hero-chip`) que dicen qué hace la app, sin cifras inventadas.
+
+**"El viaje del changuito" (`components/landing/StoryScroll.tsx`).** Una sola escena fija (`sticky`, `h-svh`) dentro de un bloque de 460vh. Arriba, el texto del capítulo (número, título, bajada y 2–3 datos en pastillas) y su maqueta; abajo, una ruta punteada con 4 paradas (Tu lista · Precios · Mapa · Ahorro) por la que **rueda el changuito** (`RollingCart.tsx`, mismo dibujo que `Changuito.tsx` + marcas en las llantas). Viaja en el primer 30% de cada capítulo y frena en su parada mientras se arma la maqueta: la rueda gira lo que recorre (ángulo = distancia / radio), se inclina según la velocidad, los ojos miran hacia donde va, en el capítulo 1 caen productos al canasto y en el 4 pone ojos de alegría. Maquetas (`StoryCards.tsx`): lista que se tilda con barra de presupuesto, ranking de 4 comercios con barras que crecen, "Más barato" y "Faltan 2", mapa con la ruta que se dibuja, y un ticket que se imprime con el ahorro que cuenta hasta $ 4.380 y un sello "Listo". Llevan la leyenda "Comercios y precios de ejemplo".
+Un solo bucle de `requestAnimationFrame` escribe variables CSS (`--cp0…3`, `--llenado`, `--avance`, `data-capitulo`, `data-feliz`); las clases `story-*` las traducen con `clamp()` en opacidad, escala o recorte, sin re-renders ni librerías. Con `prefers-reduced-motion` se renderiza otra versión: los 4 capítulos apilados, con sus maquetas completas y quietas.
+
+**Banda** (`Marquee.tsx`), **números** (estadísticas del backend en una franja editorial con `CountUp`; si el backend no responde, la sección no aparece en vez de mostrar ceros), **bento** (`FeatureBento.tsx`: comparación en grande, mapa, listas, "Probalo sin registrarte" en verde y "¿De dónde salen los precios?" en `tinte-acento`, cada bloque con una mini ilustración) y **cierre** (tarjeta verde donde el changuito aterriza con `animation-timeline: view()`).
 
 ### Navegación
 **`nav-bar`** (rediseño v2, fase 5): cápsula **flotante**, separada 12px del borde superior (`sticky top-3`), ancho máximo 1120px, radio completo, en `vidrio-denso` **claro** (antes era vidrio verde de ancho completo). Logo chico animado + "Changuito" a la izquierda; al centro, 3–4 links con un indicador de 2px que se desliza bajo el activo (se mide con `ResizeObserver`, nada de librerías); a la derecha, el toggle de tema y el avatar solo (sin "Hola, X": el nombre va en el menú) o "Ingresar"/"Crear cuenta" si no hay sesión. Al pasar los primeros 80px de scroll se achica de 56 a 48px y gana una sombra leve, con una animación ligada al scroll (`animation-timeline`, sin JS); donde el navegador no lo soporta, queda fija a 56px. Sigue teniendo `view-transition-name: site-header`. En mobile la cabecera queda solo con el logo y el toggle de tema: la navegación sigue en la barra inferior, sin cambiar de lugar.
@@ -426,17 +431,19 @@ Sigue una banda en movimiento (`components/landing/Marquee.tsx`, isotipo + palab
 **`footer`**: sin fondo propio, solo una `linea` arriba y texto `meta` en `tinta-suave`.
 
 ### Botones
-**`boton-primario`**: la acción principal de la vista ("Crear nueva lista", "Comparar", "Guardar"). Verde, texto blanco, 10px, 44px de alto. Uno solo por vista. Al hover, `marca-hover`; sin sombra ni labio.
+**Rediseño v2, segunda pasada de la fase 6 (referencia: Superlist).** Todos los botones son **píldoras** (sin radios sueltos en las pantallas), peso 600, 44px (`btn-lg` 52px, `btn-sm` 36px). Los rellenos llevan un degradé vertical apenas perceptible (más claro arriba) y `--btn-relieve`: un canto de luz de 1px arriba + dos sombras mínimas. Hover: el degradé sube un escalón. Presionar: `scale(.98)` y el relieve se hunde (sombra interna). Los valores de cada tema viven en `--btn-primario`, `--btn-acento`, `--btn-peligro` (y sus `-hover`).
 
-**`boton-acento`**: el CTA mostaza sobre el hero verde ("Armar lista y comparar"). 52px. Al hover, un escalón más oscuro de la escala (`mostaza-400`); sin sombra ni labio.
+**`boton-primario`**: la acción principal de la vista. Verde con texto blanco en los dos temas (en oscuro, un verde un poco más vivo). Uno solo por vista.
 
-**`boton-cta`**: variante de `boton-primario` o `boton-acento` para la landing. Forma de píldora, con un círculo translúcido (16% de `currentColor`) alrededor del ícono de flecha. Uno por sección como máximo.
+**`boton-acento`**: mostaza, para el CTA sobre fondos verdes (la tarjeta de cierre).
 
-**`boton-secundario`**: "Cancelar", "Explorar mapa". Vidrio con `linea`, texto `tinta`.
+**`boton-cta`** — la firma de Changuito: el botón termina en **una rueda del changuito** (círculo tinta con un buje mostaza punteado) con la flecha adentro; al hover la rueda da media vuelta, como si el botón rodara. Se combina con primario o acento; uno por sección como máximo.
 
-**`boton-fantasma`**: acciones de texto con flecha ("Ir a mis listas →"). Sin fondo, `marca`; al hover, `tinte-marca` al 60%.
+**`boton-secundario`**: `papel` con un filo de 1px en `linea-fuerte` (como sombra interna, no como borde); hover a `hundido`.
 
-**`boton-peligro`**: "Eliminar lista". `alerta-relleno` con texto blanco. Solo dentro de un modal de confirmación.
+**`boton-fantasma`**: texto `marca` sin fondo; hover a `tinte-marca`.
+
+**`boton-peligro`**: degradé de `alerta` con texto blanco. Solo dentro de un modal de confirmación.
 
 ### Formularios
 **`input`**: `papel` con `linea-fuerte`, 10px, 44px de alto. Foco con anillo de 2px en `foco` y separación de 2px. El error cambia el borde a `alerta` y muestra el mensaje en `meta` + `alerta`.

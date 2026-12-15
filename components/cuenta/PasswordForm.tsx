@@ -59,7 +59,7 @@ export default function PasswordForm() {
 
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" disabled={isPending}
-          className="btn btn-primario h-12 rounded-xl px-6">
+          className="btn btn-primario h-12 px-6">
           {isPending ? "Cambiando…" : "Cambiar contraseña"}
         </button>
         {state.message && (

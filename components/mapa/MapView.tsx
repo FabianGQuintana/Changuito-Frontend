@@ -194,7 +194,7 @@ export function MapView({ retails }: { retails: Retail[] }) {
             </div>
             <div className="mt-3 flex gap-2">
               <Link href={`/comercios/${selected.id}`}
-                className="btn btn-primario h-10 flex-1 justify-center gap-1.5 rounded-lg px-3 text-meta">
+                className="btn btn-primario h-10 flex-1 justify-center gap-1.5 px-3 text-meta">
                 <StoreIcon size={15} /> Ver comercio <ArrowRightIcon size={15} />
               </Link>
               <a href={directionsUrl(selected)} target="_blank" rel="noreferrer"

@@ -10,7 +10,7 @@ export default function NotFound() {
       </p>
       <Link
         href="/listas"
-        className="btn btn-primario h-12 rounded-xl px-6"
+        className="btn btn-primario h-12 px-6"
       >
         Volver a mis listas
       </Link>

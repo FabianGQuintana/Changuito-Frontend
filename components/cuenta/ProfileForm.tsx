@@ -50,7 +50,7 @@ export default function ProfileForm({ initial }: { initial: ProfileState["values
 
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" disabled={isPending}
-          className="btn btn-primario h-12 rounded-xl px-6">
+          className="btn btn-primario h-12 px-6">
           {isPending ? "Guardando…" : "Guardar cambios"}
         </button>
         {state.message && (
