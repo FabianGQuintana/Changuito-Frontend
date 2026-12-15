@@ -1,22 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, type ReactNode } from "react";
+import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { AccountMenuItems } from "@/components/layout/AccountMenu";
 import { BottomBar, BottomBarSpacer, SheetTab, TabLink } from "@/components/layout/MobileTabBar";
 import { useUser } from "@/components/providers/UserProvider";
-import { StoreIcon } from "@/components/ui/Icons";
+import {
+  ArrowLeftIcon,
+  BoxIcon,
+  DashboardIcon,
+  FlagIcon,
+  FolderIcon,
+  MoreIcon,
+  StoreIcon,
+  TagIcon,
+  UsersIcon,
+} from "@/components/ui/Icons";
 
 const isActive = (pathname: string, href: string) =>
   href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
 
 // Lo más usado va en la barra; el resto, en "Más"
 const MAIN_TABS = [
-  { href: "/admin", label: "Panel", icon: <DashboardIcon /> },
-  { href: "/admin/productos", label: "Productos", icon: <BoxIcon /> },
-  { href: "/admin/precios", label: "Precios", icon: <TagIcon /> },
-  { href: "/admin/reportes", label: "Reportes", icon: <FlagIcon />, badge: true },
+  { href: "/admin", label: "Panel", icon: <DashboardIcon size={22} /> },
+  { href: "/admin/productos", label: "Productos", icon: <BoxIcon size={22} /> },
+  { href: "/admin/precios", label: "Precios", icon: <TagIcon size={22} /> },
+  { href: "/admin/reportes", label: "Reportes", icon: <FlagIcon size={22} />, badge: true },
 ];
 
 const MORE_LINKS = [
@@ -52,8 +62,8 @@ function Bar({ pathname, pendingReports }: { pathname: string; pendingReports: n
       ))}
       <SheetTab pathname={pathname} label="Más" menuLabel="Más opciones del panel"
         active={MORE_LINKS.some((l) => isActive(pathname, l.href))}
-        icon={() => <DotsIcon />}>
-        <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-tinta-suave">Secciones</p>
+        icon={() => <MoreIcon size={22} />}>
+        <p className="px-3 pb-1 pt-2 text-kicker font-semibold uppercase tracking-wide text-tinta-suave">Secciones</p>
         {MORE_LINKS.map((l) => {
           const active = isActive(pathname, l.href);
           return (
@@ -64,7 +74,7 @@ function Bar({ pathname, pendingReports }: { pathname: string; pendingReports: n
           );
         })}
         <Link href="/listas" role="menuitem" className={`${itemClass(false)} text-alerta`}>
-          <BackIcon />
+          <ArrowLeftIcon size={18} />
           Volver a la app
         </Link>
         {user && (
@@ -77,43 +87,3 @@ function Bar({ pathname, pendingReports }: { pathname: string; pendingReports: n
   );
 }
 
-function Svg({ size = 22, children }: { size?: number; children: ReactNode }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {children}
-    </svg>
-  );
-}
-
-function DashboardIcon() {
-  return <Svg><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></Svg>;
-}
-
-function BoxIcon() {
-  return <Svg><path d="M21 8 12 3 3 8v8l9 5 9-5z" /><path d="m3 8 9 5 9-5M12 13v8" /></Svg>;
-}
-
-function TagIcon() {
-  return <Svg><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" /><circle cx="7.5" cy="7.5" r="1.5" /></Svg>;
-}
-
-function FlagIcon() {
-  return <Svg><path d="M4 21V4" /><path d="M4 4h13l-2.5 4L17 12H4" /></Svg>;
-}
-
-function DotsIcon() {
-  return <Svg><circle cx="5" cy="12" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="19" cy="12" r="1.2" /></Svg>;
-}
-
-function FolderIcon() {
-  return <Svg size={18}><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></Svg>;
-}
-
-function UsersIcon() {
-  return <Svg size={18}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6" /></Svg>;
-}
-
-function BackIcon() {
-  return <Svg size={18}><path d="M19 12H5M11 18l-6-6 6-6" /></Svg>;
-}

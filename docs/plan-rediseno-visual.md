@@ -72,6 +72,79 @@ Sin cambio visual. Es la base de todo lo demás.
 - Cambios visibles intencionales, todos en oscuro: el ícono del ojo en login y registro, la lupa y los íconos de la tarjeta de lista pasan a seguir el tema (antes verde oscuro o gris sobre fondo oscuro, 1.5:1 a 2.4:1), y el spinner de carga ahora muestra su segmento (antes el override `dark:border-noche-borde` lo ocultaba).
 - Diferencia de 1/255 sin efecto visible: `#FBF7F2` (hover de fila en `PriceMatrix`) pasó a `#FBF8F3` (`fila-hover`).
 
+**Fase 1 (hecha en `feature/glass-foundation`):**
+- Capa `.ambiente` fija detrás de todo (tres manchas radiales, sin animación) y utilidades `vidrio`, `vidrio-denso`, `vidrio-marca` y `vidrio-tinta`. El desenfoque va en `::before` y el canto de luz en `::after`.
+- Alternativas opacas para `prefers-reduced-transparency`, `prefers-contrast: more` y navegadores sin `backdrop-filter`.
+- Tokens nuevos: `papel-suave` (tarjetas) y las variables `--vidrio-*`. `papel` sigue opaco para menús, modales e inputs.
+- Opacidades del ambiente en claro bajadas (verde 6%, mostaza 14%, naranja 5%) porque con el borrador original el contraste de `tinta-suave` caía a 4.3:1; ahora el peor caso es 4.7:1. `DESIGN.md` actualizado.
+- Todavía ninguna pantalla usa las utilidades; se aplican en la fase 2. Verificado con una muestra inyectada en claro y oscuro.
+
+**Fase 2 (hecha en `feature/glass-navigation`):**
+- Navbar `sticky` en `vidrio-marca`, 64px, con link activo en tinte crema 15%. Barra inferior y hoja del menú de Perfil en `vidrio-denso`. Menú de cuenta de desktop en `vidrio-denso`. Footer sin fondo, solo con `linea`. El panel admin hereda la barra inferior de vidrio.
+- Hallazgo: una animación de opacidad con `both` (la clase `appear`) convierte al elemento en raíz del desenfoque y el vidrio deja de desenfocar. Para las superficies de vidrio se usa `entrada-vidrio` (fill `backwards`). Aplica también a la Fase 3 (modales y toasts).
+- Pendiente de esta fase, movido a donde corresponde: `AdminSidebar` en `vidrio-tinta` (el fondo del admin es opaco y no hay nada que desenfocar; va en la fase 6) y `view-transition-name: site-header` (va en la fase 5 junto con las transiciones).
+- Verificado en claro y oscuro, en desktop y mobile, con un usuario de prueba local: la navbar desenfoca al scrollear, la hoja de Perfil abre y cierra, y Escape cierra el menú de cuenta.
+
+**Fase 3 (hecha en `feature/glass-overlays`):**
+- `Modal` (y con él `FormDialog`, `ConfirmButton` y los demás) en `vidrio-denso` con radio 20px; el scroll interno quedó en un contenedor para que el vidrio no se desplace. `::backdrop` con `--velo-modal` y desenfoque de 6px (sin desenfoque con `prefers-reduced-transparency`).
+- `Toast` en `vidrio-tinta`. `ListsView` dejó su copia del toast y usa `ui/Toast` (hallazgo A9 resuelto).
+- Las animaciones de entrada del modal y del toast pasaron de `both` a `backwards`, por el hallazgo de la fase 2.
+- Verificado en el navegador: modal de crear lista (claro), de eliminar (oscuro) y toast, con un usuario de prueba local. No probados en pantalla: `FormDialog` del admin y `ReportPriceModal`, que usan el mismo `Modal`.
+
+**Fase 4a (hecha en `feature/ui-primitives`):**
+- Primitivas como clases en `@layer components` de `globals.css` (las utilidades de Tailwind las pueden ajustar): `btn` con `btn-primario` (labio de 3px que baja al presionar), `btn-acento`, `btn-secundario`, `btn-fantasma`, `btn-peligro` y `btn-lg`; `input`; `chip-marca`, `chip-acento`, `chip-alerta`; `tarjeta`; `icono-tarjeta`; `esqueleto` con brillo (reemplaza `animate-pulse`, se apaga con `prefers-reduced-motion`).
+- Tokens nuevos: `marca-relleno`, `marca-hover`, `marca-labio`, `acento-labio`, `alerta-relleno`, `tinte-marca`, `tinte-acento`. Contrastes medidos: todos los textos de chips y botones quedan entre 5.9:1 y 8.4:1.
+- Adoptadas en `admin/ui.tsx` (`btnPrimary`, `btnSecondary`, `inputClass`), `ui/Form.tsx` (`ModalButtons`) y `admin/Skeletons.tsx`. El resto de pantallas las adopta en 4b a 6. `btn-secundario` usa `papel-suave` y no vidrio: así no se suma otro `backdrop-filter` por pantalla.
+- Pendiente a propósito: `Badge` y `Pill` del admin siguen igual (fase 6), y `chip-alerta` usa el `tinte-alerta` actual hasta que 4b a 6 adopten el valor nuevo.
+- Verificado con una muestra de todas las primitivas en claro y oscuro. No probé el panel admin en pantalla (necesita un usuario administrador).
+
+**Fase 4b (hecha en `feature/redesign-home`):**
+- Home: hero con brillo mostaza detrás de Changuito (`hero-brillo`) y radio `hero`; CTAs con `btn-acento btn-lg` (sin el salto de `btn-pop`, que chocaba con el labio); estadísticas y tarjetas de funciones con `tarjeta` e `icono-tarjeta` (sin ícono en las estadísticas en mobile); pasos con `chip-acento`; esqueleto de estadísticas con `esqueleto`.
+- Auth: campos con `input`, botón de envío con `btn-primario btn-lg`, slider con radio de 24px y degradé tomado de `marca-relleno` y `marca-labio`.
+- `--linea` pasa a su valor translúcido definitivo (tinta suave 18% en claro, crema 9% en oscuro) y lo usa `tarjeta`; con `prefers-reduced-transparency` o `prefers-contrast: more` vuelve a ser opaca. El hover de las tarjetas sube 2px y el borde pasa a `marca` al 40%.
+- Verificado en claro y oscuro (home en desktop y mobile, login en desktop). No revisé el registro ni el estado de error de los campos en pantalla.
+
+**Fase 4c (hecha en `feature/redesign-lists`):**
+- `ListsView`, `ListDetailView` y `ProductPicker` usan `btn-*`, `input`, `tarjeta`, `icono-tarjeta`, `chip-acento` (precio de referencia) y `esqueleto`; los esqueletos de `/listas` y `/listas/[id]` también.
+- Una sola acción verde por vista: en la lista, "Crear nueva lista" (pasa a secundario cuando no hay listas y el botón verde es el del estado vacío); en las tarjetas, "Abrir lista" es `btn-fantasma` con `tinte-marca`; en el detalle, "Comparar precios". Los chips de categoría activos y el "+" al pasar el mouse usan `tinte-marca` en lugar de verde sólido. La nota "Tip de Changuito" usa `tinte-acento`.
+- Verificado con un usuario de prueba local: lista vacía, tarjeta, detalle en claro y oscuro. No se ve el estado con productos (el catálogo local está vacío), por lo que las filas de productos, el stepper y los botones de quitar no se vieron en pantalla.
+
+**Fase 4d (hecha en `feature/redesign-compare`):**
+- Comparar (invitado y con lista) usa `btn-*`, `tarjeta`, `chip-*`, `esqueleto` y `tinte-acento` para los avisos. La barra de radio es `sticky` en `vidrio` (con `entrada-vidrio`). El mejor precio de la matriz y de las filas va en `tinte-marca`; la matriz es opaca (`papel`). Los selectores de modo y el radio activo usan `tinte-marca` en vez de verde sólido; "Más económico" es `chip-marca`.
+- Verificado solo el estado vacío de `/comparar` (el catálogo local no tiene productos); la matriz, las tarjetas de comercio y los modales de comparar no se vieron con datos.
+
+**Fase 4e (hecha en `feature/redesign-map`):**
+- Mapa: el panel de "Supermercados cercanos" pasa a `vidrio` y la tarjeta del comercio seleccionado, que flota sobre el mapa, a `vidrio-denso`; buscador con `input`, distancias con `chip-acento`, esqueletos con `esqueleto`.
+- Comercio: `RetailHeader` con `btn-acento`, y `tarjeta` / `btn-primario` en la ficha y en `ReviewsSection`.
+- Verificado el mapa en claro (sin comercios cargados, así que la tarjeta flotante y la ficha de comercio no se vieron en pantalla).
+
+**Fase 4f (hecha en `feature/redesign-account`):**
+- `mi-cuenta`, `mis-reportes`, `not-found` y los formularios de cuenta usan `tarjeta`, `input`, `btn-primario` y `esqueleto`. Los estados de reporte pasan a `chip-acento` / `chip-marca` / `chip-alerta` (con esto desaparece una de las dos últimas clases `dark:`).
+- Token nuevo `sobre-marca`: texto sobre un fondo `marca` (blanco en claro, verde oscuro en oscuro). Elimina la última clase `dark:` de `MobileTabBar`: ya no queda ninguna en el código.
+- Verificado `mi-cuenta` y el estado vacío de `mis-reportes` en claro; no se vio la lista de reportes con datos.
+
+**Fase 5 (hecha en `feature/motion-system`):**
+- Duraciones de `appear`, `list-card`, `row-in`, `bar-grow` y `toast` pasadas a los tokens (todas hasta 400ms); el retraso escalonado de las tarjetas es de 40ms con tope en 6 elementos.
+- Navegación entre páginas con `<ViewTransition>`: `PageTransition` envuelve el `<main>` de home, listas, detalle, comparar de lista, comparar público, mapa y comercio. Los links `Abrir lista` y `Comparar precios` llevan `transitionTypes={["nav-forward"]}` y los de volver (`← Mis listas`, `Volver a la lista`) `["nav-back"]`. La navbar tiene `view-transition-name: site-header` y no se mueve.
+- Revelado de Suspense con `RevealSuspense` (esqueleto sale hacia abajo, contenido entra hacia arriba con `blur(3px)`) en las mismas páginas.
+- Morph: el título de la tarjeta de lista se convierte en el título del detalle (`name="lista-<id>"`, `share="morph"`).
+- Cambio de tema con revelado circular desde el botón (`document.startViewTransition`). Si el navegador no llega a pintar, el cambio se aplica igual a los 1,2 s; sin soporte o con movimiento reducido, es instantáneo. `apply` lee el tema del DOM, no del estado, para no desincronizarse con clics rápidos.
+- `::view-transition { pointer-events: none }` y reglas de movimiento reducido: solo fundidos.
+- No hecho: morph de tarjeta de comercio a cabecera (no hay comercios en la base local para probarlo) y fundido cruzado al cambiar el radio o los filtros de comparar y del admin. Quedan como mejora futura.
+- Verificado: el cambio de tema (con clics espaciados), la navegación lista a detalle y la vuelta. La animación en sí no se pudo ver: este navegador integrado no pinta cuadros durante las transiciones, así que la fluidez y el morph hay que mirarlos en Chrome.
+
+**Fase 6 (hecha en `feature/redesign-admin`):**
+- Sidebar y cabecera mobile en `vidrio-tinta` (la cabecera mobile es `sticky`); el fondo del panel ya no es opaco, así que se ve el ambiente. Paneles, tablas y KPI siguen en `papel` opaco.
+- Primitivas en `admin/ui.tsx` (`btnRowEdit`, `btnRowOk`, `btnRowDanger`, `Badge` con `chip-*`, `Panel`), `Toolbar` (`input`, filtro activo con `tinte-marca`), `Pagination`, `ConfirmButton`, `error.tsx` y `Skeletons`.
+- No hecho: fundido cruzado al filtrar y paginar (mejora futura).
+- Verificado con el usuario de prueba promovido temporalmente a Admin en la base local (ya vuelto a su rol): dashboard en oscuro, categorías en claro y el modal de nueva categoría. No se vieron tablas con datos, `ResolveButtons` ni `ScheduleFields`.
+
+**Fase 7 · Control de calidad (hecha, parcial):**
+- Métricas finales: clases `dark:` 750 → 0 (meta < 150); hex sueltos en `.tsx` 21 → 1 (la estrella de `Icons.tsx`; `Changuito.tsx` queda aparte); tamaños de texto arbitrarios: `13px`, `12px` y `11px` pasaron a los tokens `text-meta`, `text-etiqueta` y `text-kicker`; los de títulos (15 a 46px) siguen arbitrarios, así que la meta de 0 no se alcanzó; `animate-pulse` solo queda en el esqueleto de los botones del hero (sobre verde). Máximo de superficies con `backdrop-filter` en una pantalla: 5 (navbar, barra inferior, filtro de comparar, panel del mapa y tarjeta flotante del mapa), dentro del tope de 6.
+- Contraste: pasada automática sobre texto del contenido en el mapa, claro y oscuro, sin hallazgos propios (la atribución de Leaflet queda en 3.6:1: es de la librería). Corregido el texto de los avatares mostaza (verde sobre mostaza daba 4.4:1; ahora verde oscuro, 6.3:1). La navbar se midió antes (4.8:1 o más).
+- `npm run lint` (0 errores, 9 avisos que ya existían) y `npm run build` pasan.
+- No hecho: Lighthouse y CPU ×4, Firefox, Safari e iOS, y forzar en el sistema las preferencias de menos transparencia, más contraste y menos movimiento (las reglas existen y se comprobaron en el CSS, no activadas). Tampoco se vieron con datos reales las pantallas que dependen de un catálogo cargado.
+
 ### Fase 1 · Vidrio y fondo ambiental (S) · `feature/glass-foundation`
 1. Capa ambiental en `layout.tsx` (un `div` `fixed`, `-z-10`, `pointer-events-none`) con los tres degradados de `DESIGN.md`, uno por tema; a mitad de intensidad en `/admin`.
 2. Utilidades en `globals.css`: `.vidrio`, `.vidrio-denso`, `.vidrio-marca`, `.vidrio-tinta`. Cada una con su `::before` para el desenfoque, el borde de luz y la sombra.

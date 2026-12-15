@@ -23,7 +23,7 @@ export function RadiusFilterBar({
   hiddenCount: number;
 }) {
   return (
-    <div className="appear flex flex-col gap-2.5 rounded-2xl border border-linea-fuerte bg-papel p-4">
+    <div className="vidrio entrada-vidrio sticky top-[76px] z-30 flex flex-col gap-2.5 rounded-2xl p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="flex items-center gap-1.5 text-xs font-semibold text-tinta-suave">
@@ -41,7 +41,7 @@ export function RadiusFilterBar({
                   onClick={() => onRadiusChange(option)}
                   className={`h-9 rounded-full border px-3 text-xs font-semibold transition-colors ${
                     active
-                      ? "border-marca bg-verde text-white"
+                      ? "border-marca/30 bg-tinte-marca text-marca"
                       : "border-linea-fuerte bg-papel text-tinta-suave hover:border-marca hover:text-marca"
                   }`}
                 >
@@ -83,7 +83,7 @@ export function RadiusFilterBar({
       </p>
 
       {locationMessage && (
-        <p role="status" className="rounded-lg bg-mostaza/15 px-3 py-1.5 text-xs text-tinta">
+        <p role="status" className="rounded-lg bg-tinte-acento px-3 py-1.5 text-xs text-tinta">
           {locationMessage}
         </p>
       )}

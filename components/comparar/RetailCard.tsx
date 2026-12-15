@@ -40,25 +40,25 @@ export function RetailCard({ comparison: c, rank, items, prices, products, expan
       <button type="button" onClick={onToggle} aria-expanded={expanded} aria-controls={panelId} className="w-full text-left">
         <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
           <span className={`grid size-10 shrink-0 place-items-center rounded-xl font-titulo text-sm font-extrabold ${
-            c.cheapest ? "bg-mostaza text-verde" : "bg-hundido text-tinta-suave"}`}>
+            c.cheapest ? "bg-mostaza text-verde-oscuro" : "bg-hundido text-tinta-suave"}`}>
             {c.cheapest ? <TrophyIcon size={18} /> : rank}
           </span>
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="truncate font-titulo text-[17px] font-extrabold">{retail.name}</h3>
-              {c.cheapest && <span className="rounded-md bg-verde px-2 py-0.5 text-[11px] font-bold text-white">Más económico</span>}
+              {c.cheapest && <span className="chip chip-marca">Más económico</span>}
               {c.distanceKm != null && (
-                <span className="rounded-full bg-mostaza/40 px-2 py-0.5 text-[11px] font-bold tabular-nums text-marca-fuerte">
+                <span className="chip chip-acento rounded-full tabular-nums">
                   {formatDistance(c.distanceKm)}
                 </span>
               )}
             </div>
-            <p className="mt-0.5 flex items-center gap-1 text-[13px] text-tinta-suave">
+            <p className="mt-0.5 flex items-center gap-1 text-meta text-tinta-suave">
               <MapPinIcon size={14} /> {retailAddress(retail)} · {retail.zone}
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11.5px]">
-              <span className={`rounded-md px-2 py-0.5 font-semibold ${complete ? "bg-marca/10 text-marca" : "bg-naranja/15 text-alerta"}`}>
+              <span className={`rounded-md px-2 py-0.5 font-semibold ${complete ? "bg-tinte-marca text-marca" : "bg-naranja/15 text-alerta"}`}>
                 {c.availableCount}/{c.totalCount} con precio
               </span>
               {retail.dataSource && <span className="rounded-md bg-hundido px-2 py-0.5 font-semibold text-tinta-suave">{retail.dataSource}</span>}
@@ -74,7 +74,7 @@ export function RetailCard({ comparison: c, rank, items, prices, products, expan
               <p className="font-titulo text-[26px] font-extrabold leading-none tabular-nums text-marca">
                 {c.availableCount > 0 ? formatPrice(c.total) : "—"}
               </p>
-              <p className="mt-1 text-[11px] text-tinta-suave">total estimado</p>
+              <p className="mt-1 text-kicker text-tinta-suave">total estimado</p>
             </div>
             <span className={`grid size-8 place-items-center rounded-full transition-transform duration-300 ${expanded ? "rotate-180 bg-marca/10 text-marca" : "bg-hundido text-tinta-suave"}`}>
               <ChevronDownIcon size={16} />
@@ -94,7 +94,7 @@ export function RetailCard({ comparison: c, rank, items, prices, products, expan
         <div id={panelId} className="appear border-t border-linea-fuerte p-4 sm:p-5">
           <div className="overflow-x-auto rounded-xl border border-linea-fuerte">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-hundido/60 text-left text-[11px] uppercase tracking-wide text-tinta-suave">
+              <thead className="esqueleto text-left text-kicker uppercase tracking-wide text-tinta-suave">
                 <tr>
                   <th scope="col" className="px-3 py-2.5 font-semibold">Producto</th>
                   <th scope="col" className="px-3 py-2.5 text-center font-semibold">Cant.</th>
@@ -112,7 +112,7 @@ export function RetailCard({ comparison: c, rank, items, prices, products, expan
                         <ProductThumb product={line.product} size="sm" />
                         <div className="min-w-0">
                           <p className="truncate font-semibold">{line.product.name}</p>
-                          <p className="truncate text-[11px] text-tinta-suave">{line.product.brand} · {line.product.unitOfMeasurement}</p>
+                          <p className="truncate text-kicker text-tinta-suave">{line.product.brand} · {line.product.unitOfMeasurement}</p>
                         </div>
                       </div>
                     </td>
@@ -139,11 +139,11 @@ export function RetailCard({ comparison: c, rank, items, prices, products, expan
           <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap gap-2">
               <Link href={`/comercios/${retail.id}`}
-                className="flex h-10 items-center gap-1.5 rounded-lg border border-linea-fuerte bg-papel px-3 text-[13px] font-semibold hover:bg-hundido">
+                className="flex h-10 items-center gap-1.5 rounded-lg border border-linea-fuerte bg-papel px-3 text-meta font-semibold hover:bg-hundido">
                 <StoreIcon size={15} /> Ver comercio y reseñas
               </Link>
               <a href={directionsUrl(retail)} target="_blank" rel="noreferrer"
-                className="flex h-10 items-center gap-1.5 rounded-lg border border-linea-fuerte bg-papel px-3 text-[13px] font-semibold hover:bg-hundido">
+                className="flex h-10 items-center gap-1.5 rounded-lg border border-linea-fuerte bg-papel px-3 text-meta font-semibold hover:bg-hundido">
                 <NavigationIcon size={15} /> Cómo llegar
               </a>
             </div>

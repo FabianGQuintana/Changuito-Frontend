@@ -51,7 +51,7 @@ export function CompareView({ list, comparison, products, retails }: {
   const [expanded, setExpanded] = useState<string | null>(cheapest?.retail.id ?? null);
 
   const backLink = (
-    <Link href={`/listas/${list.id}`} className="flex w-fit items-center gap-1.5 text-sm font-medium text-tinta-suave hover:text-marca">
+    <Link href={`/listas/${list.id}`} transitionTypes={["nav-back"]} className="flex w-fit items-center gap-1.5 text-sm font-medium text-tinta-suave hover:text-marca">
       <ArrowLeftIcon size={16} /> Volver a la lista
     </Link>
   );
@@ -65,7 +65,7 @@ export function CompareView({ list, comparison, products, retails }: {
           <p className="text-[17px] font-bold">Todavía no hay productos para comparar</p>
           <p className="text-sm text-tinta-suave">Agregá productos a la lista y volvé para ver cuánto gastarías en cada comercio.</p>
           <Link href={`/listas/${list.id}`}
-            className="mt-2 flex h-11 items-center gap-1.5 rounded-[10px] bg-verde px-5 text-sm font-bold text-white hover:bg-verde-oscuro">
+            className="btn btn-primario mt-2 gap-1.5">
             <PlusIcon size={16} /> Agregar productos
           </Link>
         </div>
@@ -91,7 +91,7 @@ export function CompareView({ list, comparison, products, retails }: {
           <div role="tablist" aria-label="Tipo de comparación" className="flex rounded-xl border border-linea-fuerte bg-papel p-1">
             {([["comercio", "Por comercio"], ["producto", "Producto por producto"]] as const).map(([value, label]) => (
               <button key={value} type="button" role="tab" aria-selected={mode === value} onClick={() => setMode(value)}
-                className={`h-10 rounded-lg px-3.5 text-sm font-semibold transition-colors ${mode === value ? "bg-verde text-white" : "text-tinta-suave hover:text-marca"}`}>
+                className={`h-10 rounded-lg px-3.5 text-sm font-semibold transition-colors ${mode === value ? "bg-tinte-marca text-marca" : "text-tinta-suave hover:text-marca"}`}>
                 {label}
               </button>
             ))}
@@ -115,7 +115,7 @@ export function CompareView({ list, comparison, products, retails }: {
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.12] [background-image:radial-gradient(circle_at_1px_1px,#fff_1px,transparent_0)] [background-size:18px_18px]" />
           <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-mostaza text-verde"><TrendDownIcon size={22} /></span>
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-mostaza text-verde-oscuro"><TrendDownIcon size={22} /></span>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mostaza">
                   {partial ? "Mejor opción con los precios disponibles" : "Mejor opción"}
@@ -135,33 +135,33 @@ export function CompareView({ list, comparison, products, retails }: {
                 <p className="text-xs text-white/70">total estimado</p>
               </div>
               <Link href={`/comercios/${cheapest.retail.id}`}
-                className="flex h-10 items-center gap-1.5 rounded-lg border border-white/30 px-3 text-xs font-semibold hover:bg-white/10">
+                className="flex h-10 items-center gap-1.5 rounded-lg border border-white/30 px-3 text-xs font-semibold hover-sobre-marca">
                 Ver comercio <ArrowRightIcon size={14} />
               </Link>
             </div>
           </div>
         </section>
       ) : allComparisons.length > 0 && radiusKm !== null ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-mostaza/60 bg-mostaza/15 px-4 py-3 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-linea bg-tinte-acento px-4 py-3 text-sm">
           <span>
             No encontramos comercios con precios para esta lista dentro de los {radiusKm} km ({hiddenCount} afuera de este radio).
           </span>
           <button
             type="button"
             onClick={() => setRadiusKm(null)}
-            className="h-9 rounded-lg bg-verde px-3.5 text-xs font-bold text-white hover:bg-verde-oscuro"
+            className="btn btn-primario btn-sm"
           >
             Ver toda la provincia
           </button>
         </div>
       ) : (
-        <p className="rounded-2xl border border-mostaza/60 bg-mostaza/15 px-4 py-3 text-sm">
+        <p className="rounded-2xl border border-linea bg-tinte-acento px-4 py-3 text-sm">
           No encontramos precios publicados para los productos de esta lista.
         </p>
       )}
 
       {warnings.length > 0 && (
-        <ul aria-label="Avisos de la comparación" className="appear flex flex-col gap-2 rounded-2xl border border-mostaza/60 bg-mostaza/15 px-4 py-3 text-sm">
+        <ul aria-label="Avisos de la comparación" className="appear flex flex-col gap-2 rounded-2xl border border-linea bg-tinte-acento px-4 py-3 text-sm">
           {warnings.map((warning, i) => (
             <li key={i} className="flex items-start gap-2">
               <AlertIcon size={16} className="mt-0.5 shrink-0 text-alerta" />

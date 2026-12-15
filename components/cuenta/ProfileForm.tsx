@@ -5,7 +5,7 @@ import { updateProfileAction } from "@/app/mi-cuenta/actions";
 import type { ProfileField, ProfileState } from "@/lib/definitions";
 
 export const inputClass =
-  "h-12 w-full rounded-xl border border-linea-fuerte bg-papel px-3.5 outline-foco focus:outline-2 aria-invalid:border-naranja";
+  "input h-12 rounded-xl px-3.5";
 
 /** Datos personales: nombre, apellido y correo. */
 export default function ProfileForm({ initial }: { initial: ProfileState["values"] }) {
@@ -50,7 +50,7 @@ export default function ProfileForm({ initial }: { initial: ProfileState["values
 
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" disabled={isPending}
-          className="h-12 rounded-xl bg-verde px-6 font-bold text-white transition-colors hover:bg-verde-oscuro disabled:cursor-wait disabled:opacity-70">
+          className="btn btn-primario btn-lg">
           {isPending ? "Guardando…" : "Guardar cambios"}
         </button>
         {state.message && (

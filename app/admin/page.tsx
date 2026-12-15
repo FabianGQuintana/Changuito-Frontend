@@ -37,14 +37,14 @@ async function Dashboard() {
       <dl className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3.5">
         {kpis.map((kpi) => (
           <div key={kpi.label} className="flex flex-col gap-1 rounded-[14px] border border-linea-fuerte bg-papel p-4">
-            <dt className="text-[13px] text-tinta-suave">{kpi.label}</dt>
+            <dt className="text-meta text-tinta-suave">{kpi.label}</dt>
             <dd className={`font-titulo text-3xl font-extrabold ${kpi.color}`}>{kpi.value}</dd>
             <dd className="text-xs text-tinta-suave">{kpi.hint}</dd>
           </div>
         ))}
       </dl>
 
-      <section aria-labelledby="actividad" className="rounded-2xl border border-linea-fuerte bg-papel p-4 sm:p-5">
+      <section aria-labelledby="actividad" className="tarjeta bg-papel p-4 sm:p-5">
         <h2 id="actividad" className="mb-2 font-titulo text-[17px] font-extrabold">Actividad reciente</h2>
         {data.activity.length === 0 ? (
           <p className="py-6 text-center text-sm text-tinta-suave">Todavía no hay actividad para mostrar.</p>

@@ -10,7 +10,7 @@ export default function NotFound() {
       </p>
       <Link
         href="/listas"
-        className="flex h-12 items-center rounded-xl bg-verde px-6 font-bold text-white transition-colors hover:bg-verde-oscuro"
+        className="btn btn-primario btn-lg"
       >
         Volver a mis listas
       </Link>

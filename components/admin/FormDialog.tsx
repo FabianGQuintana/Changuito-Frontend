@@ -91,7 +91,7 @@ function FieldShell({ id, label, hint, span, error, children }: {
 }) {
   return (
     <div className={`flex flex-col gap-1.5 ${span ? "sm:col-span-2" : ""}`}>
-      <label htmlFor={id} className="text-[13px] font-semibold">{label}</label>
+      <label htmlFor={id} className="text-meta font-semibold">{label}</label>
       {children}
       {error
         ? <span id={`${id}-error`} className="text-xs font-medium text-alerta">{error}</span>
@@ -157,7 +157,7 @@ export function SelectField({ name, label, hint, span, defaultValue, options, pl
 export function ReadOnlyField({ label, value, span }: { label: string; value: string; span?: boolean }) {
   return (
     <div className={`flex flex-col gap-1.5 ${span ? "sm:col-span-2" : ""}`}>
-      <span className="text-[13px] font-semibold">{label}</span>
+      <span className="text-meta font-semibold">{label}</span>
       <p className="flex min-h-11 items-center rounded-[10px] bg-hundido/60 px-3 text-sm">{value}</p>
     </div>
   );

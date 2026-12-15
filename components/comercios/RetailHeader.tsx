@@ -16,13 +16,13 @@ export function RetailHeader({ retail }: { retail: Retail }) {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             {retail.chain && (
-              <span className="rounded-full bg-mostaza px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-verde-oscuro">{retail.chain}</span>
+              <span className="rounded-full bg-mostaza px-2.5 py-1 text-kicker font-bold uppercase tracking-wide text-verde-oscuro">{retail.chain}</span>
             )}
             {retail.zone && (
-              <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-mostaza">{retail.zone}</span>
+              <span className="rounded-full bg-white/10 px-2.5 py-1 text-kicker font-semibold uppercase tracking-wide text-mostaza">{retail.zone}</span>
             )}
             {status && (
-              <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${status.open ? "bg-papel text-marca" : "bg-naranja text-tinta"}`}>
+              <span className={`rounded-full px-2.5 py-1 text-kicker font-bold ${status.open ? "bg-papel text-marca" : "bg-naranja text-tinta"}`}>
                 {status.label}
               </span>
             )}
@@ -46,12 +46,12 @@ export function RetailHeader({ retail }: { retail: Retail }) {
 
         <div className="flex flex-wrap gap-2">
           <a href={directionsUrl(retail)} target="_blank" rel="noreferrer"
-            className="btn-pop flex h-11 items-center gap-1.5 rounded-xl bg-mostaza px-4 text-sm font-bold text-verde-oscuro hover:bg-resalte">
+            className="btn btn-acento gap-1.5">
             <NavigationIcon size={16} /> Cómo llegar
           </a>
           {retail.url && /^https?:\/\//.test(retail.url) ? (
             <a href={retail.url} target="_blank" rel="noreferrer"
-              className="flex h-11 items-center gap-1.5 rounded-xl border border-white/30 px-4 text-sm font-semibold hover:bg-white/10">
+              className="flex h-11 items-center gap-1.5 rounded-xl border border-white/30 px-4 text-sm font-semibold hover-sobre-marca">
               <GlobeIcon size={16} /> Sitio web
             </a>
           ) : (

@@ -50,7 +50,7 @@ export function ConfirmButton({ label = "Eliminar", title, description, confirmL
         <div className="flex flex-wrap justify-end gap-2.5">
           <button type="button" onClick={() => setOpen(false)} disabled={pending} className={btnSecondary}>Cancelar</button>
           <button type="button" onClick={confirm} disabled={pending}
-            className="inline-flex h-11 items-center rounded-[10px] bg-naranja-texto px-4 text-sm font-bold text-white hover:opacity-90 disabled:cursor-wait disabled:opacity-70">
+            className="btn btn-peligro">
             {pending ? pendingLabel : confirmLabel}
           </button>
         </div>

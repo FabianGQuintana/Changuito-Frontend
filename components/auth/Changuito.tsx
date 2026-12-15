@@ -3,7 +3,9 @@
 import { useId, useState } from 'react'
 
 export type ChanguitoState = 'idle' | 'private' | 'happy'
-const gold = '#F6AB32', orange = '#EA6226', ink = '#151313', ivory = '#FAF3EB', mostaza = '#E7B466'
+// gold/orange viven como tokens (--color-logo-dorado/--color-logo-naranja, fase 1 del rediseño v2)
+// porque el logo (fase 4) comparte estos mismos colores con el personaje.
+const gold = 'var(--color-logo-dorado)', orange = 'var(--color-logo-naranja)', ink = '#151313', ivory = '#FAF3EB', mostaza = 'var(--color-mostaza)'
 const eye = 'M0 0 C0 -67 55 -123 123 -123 C190 -123 239 -67 239 -2 Z'
 
 export function Changuito({ state = 'idle', className }: { state?: ChanguitoState; className?: string }) {

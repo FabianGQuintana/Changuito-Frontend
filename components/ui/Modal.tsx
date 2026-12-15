@@ -56,9 +56,9 @@ export function Modal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose(); // clic en el fondo
       }}
-      className={`modal m-auto w-[calc(100%-2rem)] ${size === "lg" ? "max-w-xl" : "max-w-md"} rounded-[18px] bg-papel p-0 text-tinta shadow-2xl`}
+      className={`modal m-auto w-[calc(100%-2rem)] ${size === "lg" ? "max-w-xl" : "max-w-md"} vidrio-denso fixed overflow-hidden rounded-hoja p-0 text-tinta`}
     >
-      <div className="flex flex-col gap-4 p-7">{children}</div>
+      <div className="flex max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-y-auto p-7">{children}</div>
     </dialog>
   );
 }

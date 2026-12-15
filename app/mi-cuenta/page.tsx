@@ -28,7 +28,7 @@ async function AccountDetails() {
     unstable_rethrow(error); // deja pasar el redirect a /salir
     const message = error instanceof ApiError ? error.message : "Ocurrió un error inesperado.";
     return (
-      <section className="mt-8 rounded-2xl border border-linea-fuerte bg-papel p-6">
+      <section className="tarjeta mt-8 p-6">
         <p role="alert" className="font-semibold text-alerta">No pudimos cargar tus datos.</p>
         <p className="mt-1 text-sm text-tinta-suave">{message}</p>
       </section>
@@ -52,7 +52,7 @@ async function AccountDetails() {
       <section aria-label="Datos de la cuenta" className={cardClass}>
         <div className="flex items-center gap-4">
           <span aria-hidden="true"
-            className="grid size-16 shrink-0 place-items-center rounded-full bg-mostaza font-titulo text-2xl font-extrabold text-verde">
+            className="grid size-16 shrink-0 place-items-center rounded-full bg-mostaza font-titulo text-2xl font-extrabold text-verde-oscuro">
             {initials}
           </span>
           <div className="min-w-0">
@@ -86,16 +86,16 @@ async function AccountDetails() {
 function AccountSkeleton() {
   return (
     <section aria-busy="true" aria-label="Cargando tus datos"
-      className="mt-8 animate-pulse rounded-2xl border border-linea-fuerte bg-papel p-6 sm:p-8">
+      className="tarjeta mt-8 p-6 sm:p-8">
       <div className="flex items-center gap-4">
-        <span className="size-16 rounded-full bg-hundido" />
+        <span className="esqueleto size-16 rounded-full" />
         <div className="flex flex-col gap-2">
-          <span className="h-5 w-48 rounded bg-hundido" />
-          <span className="h-4 w-36 rounded bg-hundido" />
+          <span className="esqueleto h-5 w-48 rounded" />
+          <span className="esqueleto h-4 w-36 rounded" />
         </div>
       </div>
       <div className="mt-6 grid gap-4 border-t border-linea-fuerte pt-6 sm:grid-cols-2">
-        {Array.from({ length: 2 }, (_, i) => <span key={i} className="h-10 rounded bg-hundido" />)}
+        {Array.from({ length: 2 }, (_, i) => <span key={i} className="esqueleto h-10 rounded" />)}
       </div>
     </section>
   );

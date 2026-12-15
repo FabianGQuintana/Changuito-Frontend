@@ -106,10 +106,10 @@ export function ProductPicker({
   const remaining = Math.max(0, total - products.length);
   const chip = (active: boolean) =>
     `flex min-h-9 items-center gap-1 rounded-full border px-3 text-xs font-semibold transition-colors ${
-      active ? "border-marca bg-verde text-white" : "border-linea-fuerte bg-papel text-tinta-suave hover:border-marca hover:text-marca"}`;
+      active ? "border-marca/30 bg-tinte-marca text-marca" : "border-linea-fuerte bg-papel text-tinta-suave hover:border-marca hover:text-marca"}`;
 
   return (
-    <section aria-labelledby="agregar-titulo" className="appear flex flex-col rounded-2xl border border-linea-fuerte bg-papel [animation-delay:180ms]">
+    <section aria-labelledby="agregar-titulo" className="appear tarjeta flex flex-col p-0 [animation-delay:180ms]">
       <div className="border-b border-linea-fuerte p-4">
         <div className="flex items-center justify-between">
           <h2 id="agregar-titulo" className="font-titulo text-base font-extrabold">Agregar productos</h2>
@@ -120,14 +120,14 @@ export function ProductPicker({
           <SearchIcon size={18} className="absolute left-3.5 top-[15px] text-tinta-suave" />
           <input id="buscar-producto" type="search" value={search} onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar producto o marca (ej.: yerba, leche, arroz)…"
-            className="h-12 w-full rounded-xl border border-linea-fuerte bg-papel pl-10.5 pr-3.5 outline-foco focus:outline-2" />
+            className="input h-12 rounded-xl pl-10.5 pr-3.5" />
         </div>
       </div>
 
       <div className="border-b border-linea-fuerte px-4 py-3">
         {categories.length > 1 && (
           <>
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-tinta-suave">Categorías</p>
+            <p className="mb-2 text-kicker font-semibold uppercase tracking-wide text-tinta-suave">Categorías</p>
             <div className="mb-3 flex flex-wrap gap-1.5">
               <button type="button" aria-pressed={!categoryId} onClick={() => setCategoryId(null)} className={chip(!categoryId)}>Todas</button>
               {categories.map((c) => (
@@ -140,7 +140,7 @@ export function ProductPicker({
         )}
 
         <div className="flex items-center justify-between">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-tinta-suave">Mis categorías</p>
+          <p className="text-kicker font-semibold uppercase tracking-wide text-tinta-suave">Mis categorías</p>
           {allowCustomCategories && (
             <button type="button" onClick={() => setCreating(true)}
               className="flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-marca hover:bg-hundido">
@@ -181,11 +181,11 @@ export function ProductPicker({
       </div>
 
       <div className="flex items-center justify-between gap-2 border-b border-linea-fuerte px-4 py-2">
-        <p id="orden-precio" className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-wide text-tinta-suave">Precio</p>
+        <p id="orden-precio" className="whitespace-nowrap text-kicker font-semibold uppercase tracking-wide text-tinta-suave">Precio</p>
         <div role="group" aria-labelledby="orden-precio" className="flex gap-0.5 rounded-full bg-hundido/70 p-0.5">
           {([["asc", "Más bajo", "Ordenar del precio más bajo al más alto"], ["desc", "Más alto", "Ordenar del precio más alto al más bajo"]] as const).map(([value, label, title]) => (
             <button key={value} type="button" aria-pressed={sort === value} onClick={() => setSort(value)} title={title}
-              className={`flex h-7 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[11px] font-semibold transition-colors ${
+              className={`flex h-7 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-kicker font-semibold transition-colors ${
                 sort === value
                   ? "bg-papel text-marca shadow-sm"
                   : "text-tinta-suave hover:text-tinta"}`}>
@@ -199,7 +199,7 @@ export function ProductPicker({
         {isLoading ? (
           <div className="flex flex-col gap-2 p-2" aria-busy="true">
             {Array.from({ length: 5 }, (_, i) => (
-              <span key={i} className="h-12 animate-pulse rounded-xl bg-hundido/70" />
+              <span key={i} className="esqueleto h-12 rounded-xl" />
             ))}
           </div>
         ) : products.length === 0 ? (
@@ -219,9 +219,9 @@ export function ProductPicker({
                   <li key={p.id} className="flex items-center gap-3 rounded-xl p-2 hover:bg-hundido/50">
                     <ProductThumb product={p} size="sm" />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] font-semibold">{p.name}</p>
-                      <p className="truncate text-[11px] text-tinta-suave">{p.brand} · {p.unitOfMeasurement}</p>
-                      <p className="text-[12px] tabular-nums">
+                      <p className="truncate text-meta font-semibold">{p.name}</p>
+                      <p className="truncate text-kicker text-tinta-suave">{p.brand} · {p.unitOfMeasurement}</p>
+                      <p className="text-etiqueta tabular-nums">
                         {price !== undefined
                           ? <span className="font-bold text-marca">desde {formatPrice(price)}</span>
                           : <span className="text-tinta-suave">Sin precio cercano</span>}
@@ -236,8 +236,8 @@ export function ProductPicker({
                     )}
                     <button type="button" onClick={() => onAdd(p)} aria-label={amount ? `Sumar otro ${p.name} (hay ${amount})` : `Agregar ${p.name}`}
                       className={`grid size-10 shrink-0 place-items-center rounded-full border transition-colors ${
-                        amount ? "border-marca/30 bg-marca/10 text-marca" : "border-linea-fuerte bg-papel text-tinta-suave hover:border-marca hover:bg-verde hover:text-white"}`}>
-                      {amount ? <span className="flex items-center gap-0.5 text-[11px] font-bold"><CheckIcon size={12} />{amount}</span> : <PlusIcon size={16} />}
+                        amount ? "border-marca/30 bg-marca/10 text-marca" : "border-linea-fuerte bg-papel text-tinta-suave hover:border-marca hover:bg-tinte-marca hover:text-marca"}`}>
+                      {amount ? <span className="flex items-center gap-0.5 text-kicker font-bold"><CheckIcon size={12} />{amount}</span> : <PlusIcon size={16} />}
                     </button>
                   </li>
                 );
@@ -249,7 +249,7 @@ export function ProductPicker({
                   Mostrando {products.length} de {total.toLocaleString("es-AR")} productos. Usá el buscador para encontrar más rápido.
                 </p>
                 <button type="button" onClick={loadMore} disabled={loadingMore}
-                  className="h-9 rounded-lg border border-linea-fuerte bg-papel px-3 text-xs font-semibold text-marca hover:bg-hundido disabled:opacity-60">
+                  className="btn btn-secundario btn-sm text-marca">
                   {loadingMore ? "Cargando…" : `Mostrar ${Math.min(PAGE_SIZE, remaining)} más`}
                 </button>
               </div>
@@ -320,7 +320,7 @@ function NewCustomCategoryModal({ open, existing, onClose, onCreate }: {
           <input id={`${ids}-nombre`} value={name} maxLength={50} autoFocus placeholder="Ej.: Desayuno de los chicos"
             onChange={(e) => { setName(e.target.value); setError(null); }}
             aria-invalid={!!error || undefined} aria-describedby={error ? `${ids}-nombre-error` : undefined}
-            className="h-12 w-full rounded-xl border border-linea-fuerte px-3.5 outline-foco focus:outline-2 aria-invalid:border-naranja" />
+            className="input h-12 rounded-xl px-3.5" />
         </Field>
         <ModalButtons onCancel={onClose} submitLabel={pending ? "Creando…" : "Crear categoría"} pending={pending} />
       </form>

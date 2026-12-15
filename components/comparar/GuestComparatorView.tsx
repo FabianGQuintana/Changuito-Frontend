@@ -240,13 +240,13 @@ export function GuestComparatorView({
                 <button
                   type="button"
                   onClick={openCompare}
-                  className="btn-pop flex h-12 items-center gap-2 rounded-xl bg-verde px-5.5 font-bold text-white transition-colors hover:bg-verde-oscuro"
+                  className="btn btn-primario btn-lg gap-2"
                 >
                   Comparar precios <ArrowRightIcon size={18} />
                 </button>
               ) : (
                 <span
-                  className="flex h-12 cursor-not-allowed items-center gap-2 rounded-xl bg-verde/50 px-5.5 font-bold text-white"
+                  className="btn btn-primario btn-lg cursor-not-allowed opacity-50 gap-2"
                   title="Agregá productos para comparar"
                 >
                   Comparar precios <ArrowRightIcon size={18} />
@@ -256,7 +256,7 @@ export function GuestComparatorView({
               <button
                 type="button"
                 onClick={() => setStep("lista")}
-                className="flex h-12 items-center gap-2 rounded-xl bg-verde px-5 font-bold text-white transition-colors hover:bg-verde-oscuro"
+                className="btn btn-primario btn-lg gap-2"
               >
                 <ArrowLeftIcon size={17} /> Editar lista
               </button>
@@ -323,7 +323,7 @@ export function GuestComparatorView({
             {/* Productos en la lista */}
             <section
               aria-labelledby="productos-lista-rapida"
-              className="appear overflow-hidden rounded-2xl border border-linea-fuerte bg-papel [animation-delay:120ms]"
+              className="tarjeta p-0 appear overflow-hidden [animation-delay:120ms]"
             >
               <div className="flex items-center justify-between gap-3 border-b border-linea-fuerte px-4 py-3.5">
                 <h2 id="productos-lista-rapida" className="flex items-center gap-2 font-titulo text-base font-extrabold">
@@ -372,7 +372,7 @@ export function GuestComparatorView({
                         </div>
                         <div className="hidden w-24 text-right sm:block">
                           <p className="text-sm font-medium tabular-nums">{price ? formatPrice(price) : "—"}</p>
-                          <p className="text-[11px] text-tinta-suave">mejor precio</p>
+                          <p className="text-kicker text-tinta-suave">mejor precio</p>
                         </div>
                         <div className="ml-15 sm:ml-0">
                           <QuantityStepper
@@ -385,7 +385,7 @@ export function GuestComparatorView({
                           <p className="text-sm font-bold tabular-nums">
                             {price ? formatPrice(price * amount) : "—"}
                           </p>
-                          <p className="text-[11px] text-tinta-suave">subtotal</p>
+                          <p className="text-kicker text-tinta-suave">subtotal</p>
                         </div>
                         <button
                           type="button"
@@ -414,7 +414,7 @@ export function GuestComparatorView({
               onAdd={addProduct}
               onToast={showToast}
             />
-            <p className="rounded-2xl border border-mostaza/50 bg-mostaza/15 p-4 text-xs leading-relaxed text-tinta-suave">
+            <p className="rounded-2xl border border-linea bg-tinte-acento p-4 text-xs leading-relaxed text-tinta-suave">
               <strong className="block text-sm text-marca">¿Querés guardar esta lista?</strong>
               {allowCustomCategories
                 ? "Podés armar y comparar sin cuenta. Registrate para guardar listas, crear categorías personales, dejar reseñas o reportar precios."
@@ -429,7 +429,7 @@ export function GuestComparatorView({
           <button
             type="button"
             onClick={() => setStep("lista")}
-            className="mt-2 flex h-11 items-center gap-1.5 rounded-[10px] bg-verde px-5 text-sm font-bold text-white hover:bg-verde-oscuro"
+            className="btn btn-primario mt-2 gap-1.5"
           >
             <PlusIcon size={16} /> Agregar productos
           </button>
@@ -449,7 +449,7 @@ export function GuestComparatorView({
                   aria-selected={mode === value}
                   onClick={() => setMode(value)}
                   className={`h-10 rounded-lg px-3.5 text-sm font-semibold transition-colors ${
-                    mode === value ? "bg-verde text-white" : "text-tinta-suave hover:text-marca"
+                    mode === value ? "bg-tinte-marca text-marca" : "text-tinta-suave hover:text-marca"
                   }`}
                 >
                   {label}
@@ -480,7 +480,7 @@ export function GuestComparatorView({
               />
               <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-3">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-mostaza text-verde">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-mostaza text-verde-oscuro">
                     <TrendDownIcon size={22} />
                   </span>
                   <div>
@@ -510,7 +510,7 @@ export function GuestComparatorView({
                   </div>
                   <Link
                     href={`/comercios/${cheapest.retail.id}`}
-                    className="flex h-10 items-center gap-1.5 rounded-lg border border-white/30 px-3 text-xs font-semibold hover:bg-white/10"
+                    className="flex h-10 items-center gap-1.5 rounded-lg border border-white/30 px-3 text-xs font-semibold hover-sobre-marca"
                   >
                     Ver comercio <ArrowRightIcon size={14} />
                   </Link>
@@ -518,20 +518,20 @@ export function GuestComparatorView({
               </div>
             </section>
           ) : derived.comparisons.length > 0 && radiusKm !== null ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-mostaza/60 bg-mostaza/15 px-4 py-3 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-linea bg-tinte-acento px-4 py-3 text-sm">
               <span>
                 No encontramos comercios con precios para esta lista dentro de los {radiusKm} km ({hiddenCount} afuera de este radio).
               </span>
               <button
                 type="button"
                 onClick={() => setRadiusKm(null)}
-                className="h-9 rounded-lg bg-verde px-3.5 text-xs font-bold text-white hover:bg-verde-oscuro"
+                className="btn btn-primario btn-sm"
               >
                 Ver toda la provincia
               </button>
             </div>
           ) : (
-            <p className="rounded-2xl border border-mostaza/60 bg-mostaza/15 px-4 py-3 text-sm">
+            <p className="rounded-2xl border border-linea bg-tinte-acento px-4 py-3 text-sm">
               No encontramos precios publicados para los productos de esta lista.
             </p>
           )}
@@ -539,7 +539,7 @@ export function GuestComparatorView({
           {derived.warnings.length > 0 && (
             <ul
               aria-label="Avisos de la comparación"
-              className="appear flex flex-col gap-2 rounded-2xl border border-mostaza/60 bg-mostaza/15 px-4 py-3 text-sm"
+              className="appear flex flex-col gap-2 rounded-2xl border border-linea bg-tinte-acento px-4 py-3 text-sm"
             >
               {derived.warnings.map((warning, i) => (
                 <li key={i} className="flex items-start gap-2">
@@ -608,7 +608,7 @@ export function GuestComparatorView({
               setStep("lista");
               showToast("Lista vaciada");
             }}
-            className="h-11.5 rounded-[10px] bg-naranja-texto px-4.5 text-sm font-bold text-white hover:brightness-90"
+            className="btn btn-peligro"
           >
             Vaciar lista
           </button>
@@ -629,7 +629,7 @@ export function GuestComparatorView({
           </button>
           <Link
             href="/login"
-            className="flex h-11 items-center rounded-[10px] bg-verde px-4.5 text-sm font-bold text-white hover:bg-verde-oscuro"
+            className="btn btn-primario"
           >
             Iniciar sesión
           </Link>
@@ -708,7 +708,7 @@ function SaveDraftModal({
           </Link>
           <Link
             href="/register"
-            className="flex h-11 items-center rounded-[10px] bg-verde px-4.5 text-sm font-bold text-white hover:bg-verde-oscuro"
+            className="btn btn-primario"
           >
             Crear cuenta gratis
           </Link>

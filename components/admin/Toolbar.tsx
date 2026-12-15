@@ -71,18 +71,18 @@ export function Toolbar({ placeholder, filters, filterLabel = "Filtrar" }: {
           value={text}
           onChange={(e) => onSearch(e.target.value)}
           placeholder={placeholder}
-          className="h-11 w-full rounded-[10px] border border-linea-fuerte bg-papel px-3 text-sm placeholder:text-tinta-suave/70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foco"
+          className="input"
         />
       </div>
 
       {filters && filters.length > 0 && (options.length > 8 ? (
         <div className="flex items-center gap-2">
-          <label htmlFor={`${searchId}-f`} className="text-[13px] font-semibold">{filterLabel}</label>
+          <label htmlFor={`${searchId}-f`} className="text-meta font-semibold">{filterLabel}</label>
           <select
             id={`${searchId}-f`}
             value={currentFilter}
             onChange={(e) => update({ f: e.target.value })}
-            className="h-11 max-w-56 rounded-[10px] border border-linea-fuerte bg-papel px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foco"
+            className="input w-auto max-w-56"
           >
             {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
@@ -97,8 +97,8 @@ export function Toolbar({ placeholder, filters, filterLabel = "Filtrar" }: {
                 type="button"
                 aria-pressed={on}
                 onClick={() => update({ f: o.value })}
-                className={`h-9 rounded-full px-3 text-[13px] transition-colors ${
-                  on ? "bg-verde font-semibold text-white" : "border border-linea-fuerte bg-papel font-medium hover:bg-hundido"
+                className={`h-9 rounded-full px-3 text-meta transition-colors ${
+                  on ? "bg-tinte-marca font-semibold text-marca" : "border border-linea-fuerte bg-papel font-medium hover:bg-hundido"
                 }`}
               >
                 {o.label}

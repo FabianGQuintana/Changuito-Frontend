@@ -1,4 +1,5 @@
-import { Suspense } from "react";
+import { PageTransition, RevealSuspense } from "@/components/ui/PageTransition";
+
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ListDetailView } from "@/components/listas/ListDetailView";
@@ -11,11 +12,13 @@ export const metadata: Metadata = { title: "Editar lista · Changuito" };
 
 export default function ListaPage({ params }: PageProps<"/listas/[id]">) {
   return (
+    <PageTransition>
     <main className="mx-auto flex w-full max-w-[1160px] flex-col gap-6 px-6 pb-12 pt-8">
-      <Suspense fallback={<DetailSkeleton />}>
+      <RevealSuspense fallback={<DetailSkeleton />}>
         <Detail params={params} />
-      </Suspense>
+      </RevealSuspense>
     </main>
+    </PageTransition>
   );
 }
 
@@ -51,17 +54,17 @@ async function Detail({ params }: { params: PageProps<"/listas/[id]">["params"] 
 
 function DetailSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Cargando la lista" className="flex animate-pulse flex-col gap-6">
+    <div aria-busy="true" aria-label="Cargando la lista" className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <span className="h-4 w-24 rounded bg-papel/70" />
-        <span className="h-9 w-72 rounded bg-papel/70" />
+        <span className="esqueleto h-4 w-24 rounded" />
+        <span className="esqueleto h-9 w-72 rounded" />
       </div>
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-5">
-          <span className="h-56 rounded-2xl bg-papel/70" />
-          <span className="h-80 rounded-2xl bg-papel/70" />
+          <span className="esqueleto h-56 rounded-2xl" />
+          <span className="esqueleto h-80 rounded-2xl" />
         </div>
-        <span className="h-[540px] rounded-2xl bg-papel/70" />
+        <span className="esqueleto h-[540px] rounded-2xl" />
       </div>
     </div>
   );

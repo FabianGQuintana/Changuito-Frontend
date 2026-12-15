@@ -4,6 +4,8 @@ name: Changuito
 description: "Lenguaje visual de Changuito: un comparador de precios cálido y tranquilo sobre lienzo crema (claro) o noche verdosa (oscuro), con vidrio esmerilado para la navegación y las capas flotantes, papel translúcido para el contenido, una sola acción verde por vista, mostaza como chispa y movimiento breve que explica qué cambió."
 inspiration: "Estructura inspirada en el análisis de Todoist de getdesign.md (https://getdesign.md/design-md/todoist). La paleta, los componentes y las reglas son propios de Changuito."
 
+> **Nota (rediseño v2).** Este bloque es el spec original de la primera pasada del rediseño y quedó congelado como estaba entonces. Varios valores ya no son los actuales — `crema` y `hundido` cambiaron en la fase 1, y `marca-labio`/`acento-labio`/`shadows.labio` se eliminaron en la fase 2 (ver "Colores" y "Elevación y profundidad" más abajo, que sí se mantienen al día). Se deja así en vez de reescribirlo entero para no inflar cada fase con una migración mecánica de un documento de referencia.
+
 # Tokens base (ya existen en app/globals.css, no cambian de valor)
 palette:
   verde: "#085A2E"
@@ -28,7 +30,8 @@ palette:
 # Tokens semánticos: un solo nombre, dos valores. Reemplazan los pares "x dark:y".
 colors:
   lienzo:          { light: "{palette.crema}",            dark: "{palette.noche}" }
-  papel:           { light: "rgba(255,255,255,0.80)",     dark: "rgba(29,38,32,0.82)",   fallback-light: "#FFFFFF", fallback-dark: "{palette.superficie}" }
+  papel:           { light: "#FFFFFF",                    dark: "{palette.superficie}" }
+  papel-suave:     { light: "rgba(255,255,255,0.80)",     dark: "rgba(29,38,32,0.82)",   fallback: "{colors.papel}" }
   hundido:         { light: "{palette.crema}",            dark: "{palette.elevado}" }
   linea:           { light: "rgba(86,98,90,0.18)",        dark: "rgba(236,230,220,0.09)", fallback-light: "{palette.borde}", fallback-dark: "{palette.noche-borde}" }
   linea-fuerte:    { light: "{palette.borde}",            dark: "{palette.noche-borde}" }
@@ -60,9 +63,9 @@ glass:
 
 ambient:
   light:
-    - { color: "{palette.verde}",   opacity: 0.12, size: 46vmax, at: "8% 4%" }
-    - { color: "{palette.mostaza}", opacity: 0.22, size: 38vmax, at: "92% 18%" }
-    - { color: "{palette.naranja}", opacity: 0.08, size: 34vmax, at: "70% 96%" }
+    - { color: "{palette.verde}",   opacity: 0.06, size: 46vmax, at: "8% 4%" }
+    - { color: "{palette.mostaza}", opacity: 0.14, size: 38vmax, at: "92% 18%" }
+    - { color: "{palette.naranja}", opacity: 0.05, size: 34vmax, at: "70% 96%" }
   dark:
     - { color: "{palette.menta}",         opacity: 0.10, size: 46vmax, at: "8% 4%" }
     - { color: "{palette.verde}",         opacity: 0.35, size: 40vmax, at: "92% 18%" }
@@ -166,16 +169,16 @@ Changuito tiene que sentirse como ir al súper con alguien que ya sabe dónde co
 La interfaz se divide en dos materiales:
 
 - **Vidrio** para lo que *acompaña* al contenido: navegación, barras, menús, modales, hojas, avisos y paneles sobre el mapa. Es translúcido, desenfoca lo que pasa por debajo y tiene un filo de luz arriba.
-- **Papel** para lo que *es* contenido: tarjetas de listas, comparaciones, estadísticas, tablas. Es casi opaco, apenas toma el color del ambiente y no lleva desenfoque (por rendimiento y por lectura).
+- **Papel** para lo que *es* contenido: tarjetas de listas, comparaciones, estadísticas, tablas. Las tarjetas usan `papel-suave` (casi opaco, apenas toma el color del ambiente); todo lo que se superpone o se pega al borde (menús, modales, celdas y cabeceras sticky, inputs, tablas) usa `papel` opaco. Ninguno lleva desenfoque (por rendimiento y por lectura).
 
-Contra esa calma hay una sola cosa fuerte por vista: la **acción verde** (`#085A2E`), dibujada como una tecla con un labio verde oscuro debajo. La **mostaza** (`#E7B466`) es la chispa: el carrito del logo, el avatar, el CTA sobre el hero verde, el número de un paso. El **naranja** avisa (reportes pendientes, eliminar, precio a revisar) y nunca decora.
+Contra esa calma hay una sola cosa fuerte por vista: la **acción verde** (`#085A2E`). La **mostaza** (`#E7B466`) es la chispa: el carrito del logo, el avatar, el CTA sobre el hero verde, el número de un paso. El **naranja** avisa (reportes pendientes, eliminar, precio a revisar) y nunca decora.
 
 El movimiento es corto y explica qué cambió: el contenido nuevo sube 12px y aparece, lo que se va baja y se desvanece más rápido, al navegar hacia adentro la página se desliza a la izquierda y al volver, a la derecha. Changuito, el carrito animado, es el único que se permite jugar.
 
 **Rasgos clave**
 - Lienzo cálido con manchas ambientales difusas, iguales en los dos temas pero con otra intensidad.
 - Vidrio para la navegación y las capas flotantes, papel para el contenido.
-- Una sola acción verde por vista, con labio táctil; la mostaza como chispa, el naranja solo para avisar.
+- Una sola acción verde por vista; la mostaza como chispa, el naranja solo para avisar.
 - Selección con tintes suaves (verde, mostaza, naranja), no con bordes gruesos.
 - Títulos en Plus Jakarta Sans 800 con tracking negativo; textos en Inter, en tinta suave.
 - Radios: 6 (chips), 10 (controles), 16 (tarjetas), 20 (modales y hojas), 24 (hero).
@@ -183,7 +186,34 @@ El movimiento es corto y explica qué cambió: el contenido nuevo sube 12px y ap
 
 ## Colores
 
-La paleta no cambia: son los mismos valores que hoy están en `app/globals.css`. Lo nuevo es una **capa semántica**: cada rol tiene un solo nombre y dos valores, uno por tema, así un componente escribe `bg-papel text-tinta` en lugar de `bg-white dark:bg-superficie text-texto dark:text-noche-texto`.
+La paleta no cambia de línea: sigue siendo verde, mostaza, naranja y crema. Hay una **capa semántica**: cada rol tiene un solo nombre y dos valores, uno por tema, así un componente escribe `bg-papel text-tinta` en lugar de `bg-white dark:bg-superficie text-texto dark:text-noche-texto`. Y hay dos **escalas** (rediseño v2, fase 1), pensadas para fondos de capítulo, tintes y estados sin inventar valores sueltos.
+
+### Escalas (absolutas, no cambian con el tema)
+Generadas en OKLCH a partir de los tonos de marca, que quedan fijos en un escalón: `verde-700` es el `#085A2E` de siempre y `mostaza-300` es el `#E7B466` de siempre. `50` es casi blanco con apenas un tinte; `900` es casi negro.
+
+| Escalón | `verde` | `mostaza` |
+|---|---|---|
+| 50 | `#ECF9EF` | `#FCF4E9` |
+| 100 | `#DCEDE0` | `#F1E6D8` |
+| 200 | `#C0D8C6` | `#DECFB9` |
+| 300 | `#83CB98` | `#E7B466` ← tono de marca |
+| 400 | `#64AB7A` | `#BF8E3F` |
+| 500 | `#458C5C` | `#A0701A` |
+| 600 | `#287143` | `#845600` |
+| 700 | `#085A2E` ← tono de marca | `#693C00` |
+| 800 | `#004019` | `#4F2800` |
+| 900 | `#002A09` | `#361500` |
+
+Uso previsto: `verde-50` y `mostaza-50` como fondo de capítulo en la landing (fase 6); el resto, para estados y gráficos que necesiten más de un tono de la misma familia. No reemplazan a los tokens semánticos (`marca`, `acento`…), que siguen siendo la referencia para componentes.
+
+### Tokens del logo
+`logo-dorado` (`#F6AB32`) y `logo-naranja` (`#EA6226`) son los colores del personaje Changuito (el cuerpo del carrito y su respaldo). Antes vivían sueltos como constantes en `Changuito.tsx`; ahora son tokens que comparte con `components/brand/Logo.tsx` (fase 4).
+
+### Logo
+**Rediseño v2, fase 4.** `components/brand/Logo.tsx` exporta `LogoMark` (solo el isotipo) y `Logo` (isotipo + wordmark "Changuito" en Plus Jakarta Sans 800). No es un dibujo nuevo: son **los mismos paths exactos** del Changuito del hero (`components/auth/Changuito.tsx`), sin patas ni la máquina de estados (acá siempre está quieto, mirando), pensado para verse chico (20–32px) en la navbar y la barra del admin. `variant="color"` (la de siempre, dorado/naranja/marfil) es la que se usa en la app; `variant="mono"` pinta todo con `currentColor` para contextos de un solo color. `animated` prende el mismo parpadeo (`cart-blink`/`cart-look`) que ya usa el personaje grande.
+- `app/icon.svg` (favicon) son los mismos paths, en estático, con los hex sueltos porque un favicon no puede leer variables CSS del tema.
+- `app/apple-icon.tsx` genera el ícono de iOS con `next/og`. Como Satori no soporta `clip-path` de SVG, el "pupil" del ojo no está recortado como en el resto: es un círculo más chico puesto a mano para que quede dentro del almendra sin pasarse. Es la única de las tres versiones que no es un calco exacto, por esa limitación técnica.
+- Se reemplazaron los dos carritos de línea (outline, genéricos) que había en `Navbar.tsx` y `AdminSidebar.tsx` por este mismo `LogoMark`.
 
 ### Marca y acento
 | Rol | Claro | Oscuro | Uso |
@@ -191,7 +221,6 @@ La paleta no cambia: son los mismos valores que hoy están en `app/globals.css`.
 | `marca` | `#085A2E` verde | `#74D29C` menta | Links, íconos activos, cifras, foco, pestaña activa |
 | `marca-relleno` | `#085A2E` | `#085A2E` | Fondo del botón primario (texto blanco 8.4:1) |
 | `marca-hover` | `#06401F` | `#0A6B37` | Hover del botón primario |
-| `marca-labio` | `#06401F` | `#04301A` | Labio inferior del botón primario |
 | `acento` | `#E7B466` mostaza | `#E7B466` | CTA sobre el hero, avatar, logo, número de paso |
 | `sobre-acento` | `#06401F` | `#06401F` | Texto sobre mostaza (6.3:1) |
 | `alerta` | `#A9461A` | `#F29B66` | Texto de error, eliminar, precio a revisar |
@@ -200,14 +229,15 @@ La paleta no cambia: son los mismos valores que hoy están en `app/globals.css`.
 ### Superficies
 | Rol | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `lienzo` | `#F0E6DA` | `#141B16` | Fondo de toda la app |
-| `papel` | blanco 80% | `#1D2620` 82% | Tarjetas, paneles, inputs, tablas |
-| `hundido` | `#F0E6DA` | `#29342C` | Fondos internos: chips de ícono, esqueletos, hover de filas |
+| `lienzo` | `#F6F1EA` | `#101612` | Fondo de toda la app |
+| `papel` | `#FFFFFF` | `#1D2620` | Inputs, tablas, menús, celdas sticky |
+| `papel-suave` | blanco 80% | `#1D2620` 82% | Tarjetas y paneles de contenido |
+| `hundido` | `#EFE7DC` | `#29342C` | Fondos internos: chips de ícono, esqueletos, hover de filas |
 | `tinte-marca` | `#E6EFEA` | `#293E31` | Selección, ícono de tarjeta, hover de fantasma |
 | `tinte-acento` | `#FAF0E0` | `#393A2A` | Precio de referencia, "sugerido" |
 | `tinte-alerta` | `#FAEBE4` | `#433B2D` | Reportes, errores suaves |
 | `linea` | tinta suave 18% | crema 9% | Bordes de tarjeta y divisores (se adapta sobre vidrio) |
-| `linea-fuerte` | `#DED2C4` | `#3A473D` | Bordes de inputs y controles |
+| `linea-fuerte` | `#E2D7C9` | `#3A473D` | Bordes de inputs y controles |
 
 ### Texto
 | Rol | Claro | Oscuro | Contraste sobre lienzo |
@@ -218,8 +248,9 @@ La paleta no cambia: son los mismos valores que hoy están en `app/globals.css`.
 ### Reglas de contraste (medidas)
 - El naranja `#DD6E3D` con texto blanco da **3.3:1**: no sirve para texto chico. Para botones de peligro se usa `alerta-relleno` (`#A9461A`, 5.9:1).
 - La mostaza sobre verde da **4.4:1**: solo para texto de 18px o más, o en negrita de 14px o más.
-- Con vidrio, `tinta-suave` sigue arriba de 5:1 en los dos temas, incluso sobre una mancha ambiental.
+- Sobre el lienzo con las manchas ambientales, `tinta-suave` se mantiene en 4.7:1 o más en claro (peor caso medido, bajo la mancha verde) y en 6.6:1 o más en oscuro. Por eso las manchas claras son tan suaves; con las opacidades del primer borrador (verde 12%) bajaba a 4.3:1.
 - La navbar de vidrio verde necesita **88%** de opacidad en claro para que los links crema queden en 4.8:1 o más sobre una tarjeta blanca; en oscuro alcanza con 72%.
+- **Rediseño v2, fase 1 (lienzo nuevo).** `tinta` sobre el lienzo claro nuevo (`#F6F1EA`) da 12.1:1 y `tinta-suave` 5.7:1 (antes 11.0:1 y 5.2:1); sobre el lienzo oscuro nuevo (`#101612`) dan 14.8:1 y 8.6:1 (antes 14.1:1 y 7.3:1). El verde de marca sobre el lienzo claro nuevo queda en 7.4:1. Todos mejoran o se mantienen: el cambio de tono no perjudicó ningún texto.
 
 ## Vidrio (glassmorphism)
 
@@ -248,7 +279,7 @@ Cada vidrio lleva tres capas: el relleno translúcido, un borde de 1px más clar
 
 Una capa `fixed` detrás de todo (`z-index: -1`, `pointer-events: none`) con tres degradados radiales muy difusos:
 
-- **Claro:** verde 12% arriba a la izquierda, mostaza 22% arriba a la derecha, naranja 8% abajo.
+- **Claro:** verde 6% arriba a la izquierda, mostaza 14% arriba a la derecha, naranja 5% abajo.
 - **Oscuro:** menta 10% arriba a la izquierda, verde 35% arriba a la derecha, naranja claro 5% abajo.
 
 Es estática: no se anima (sería movimiento constante en toda la app) y no sigue al scroll. En `/admin` baja a la mitad de intensidad.
@@ -306,11 +337,11 @@ Las áreas táctiles miden 44px como mínimo (64px en la barra inferior).
 | Nivel | Tratamiento | Uso |
 |---|---|---|
 | Plano | Tinte, sin sombra | Chips, selección, esqueletos |
-| Papel | `papel` + `linea` + `sombra.papel` | Tarjetas, paneles, inputs |
-| Elevado | `sombra.elevar` + `translateY(-2px)` | Hover de tarjetas que se pueden tocar |
+| Papel | `papel-suave` o `papel` + `linea` + `sombra.papel` | Tarjetas, paneles, inputs |
 | Vidrio | `vidrio*` + `sombra.vidrio` | Navbar, barra inferior, paneles del mapa |
 | Flotante | `vidrio-denso` + `sombra.flotante` | Modales, menús, hojas, toast |
-| Labio | `sombra.labio` | Botón primario y CTA mostaza (al presionar baja 2px y el labio se achica) |
+
+**Rediseño v2, fase 2:** se quitaron los niveles "Elevado" y "Labio". Una tarjeta ya no sube ni gana sombra al pasar el mouse (solo cambia el color del borde) y un botón ya no tiene una sombra sólida debajo que se achica al presionar. Ver la regla de interacción, más abajo.
 
 ## Formas
 
@@ -323,6 +354,16 @@ Las áreas táctiles miden 44px como mínimo (64px en la barra inferior).
 | `hoja` | 20px | Modales y hojas de mobile |
 | `hero` | 24px | Hero y bloques destacados |
 | `full` | 9999px | Avatares, contadores, pills, toggle de tema |
+
+## Íconos
+
+**Rediseño v2, fase 3.** `components/ui/Icons.tsx` reexporta `lucide-react` bajo los mismos nombres de siempre (`PlusIcon`, `TrashIcon`…), así ningún import cambió. Trazo uniforme de **1.75px** (antes variaba entre 2 y 2.4 según el componente), tamaños 15 a 28px según el lugar. Siguen heredando el color con `currentColor` y llevan `aria-hidden="true"` salvo que el llamador lo pise.
+
+- **Excepción:** la estrella llena de las reseñas (`StarIcon`) sigue siendo un trazo propio, porque es una ilustración (la silueta rellena), no un ícono de interfaz.
+- **Cero emojis.** El botón de tema usaba ☀️/🌙; ahora son `Sun`/`Moon` de lucide.
+- **Cero flechas de texto.** "← Anterior", "Siguiente →" y "← Volver a la app" del admin eran glifos sueltos; ahora son `ArrowLeftIcon`/`ArrowRightIcon` reales, con el mismo texto accesible al lado.
+- **Centralizados.** Los ~20 SVG que vivían sueltos en 10 componentes (barra de mobile, menú de cuenta, toggle de contraseña del login/registro, toast, tarjetas de lista, barra del admin) pasaron a `Icons.tsx`.
+- **Excepciones que quedan fuera de `Icons.tsx` a propósito:** el ícono del carrito de la navbar y del admin (es el logotipo, no un ícono genérico — se resuelve en la fase 4) y el SVG del marcador del mapa en `RetailMap.tsx` (Leaflet pide un string de HTML para `divIcon`, no admite un componente de React).
 
 ## Movimiento
 
@@ -351,8 +392,8 @@ Las áreas táctiles miden 44px como mínimo (64px en la barra inferior).
 | Navegación adelante/atrás | "Entré / volví" | Slide de 48px con fundido, 400ms; la navbar queda fija (`view-transition-name`) |
 | Morph | "Es lo mismo, más grande" | Tarjeta de lista → título del detalle; tarjeta de comercio → cabecera del comercio |
 | Fundido cruzado | "Mismo lugar, otro contenido" | Filtros de comparar, radio de búsqueda, pestañas del admin |
-| Hover de tarjeta | "Se puede tocar" | `translateY(-2px)` + `sombra.elevar`, 200ms |
-| Presionar | "Lo toqué" | `translateY(2px)` y el labio baja a 1px, 120ms |
+| Hover de tarjeta | "Se puede tocar" | Solo el borde pasa a `marca` al 40%, 200ms (rediseño v2: sin elevación ni sombra) |
+| Presionar | "Lo toqué" | `scale(.98)`, 80ms (rediseño v2: ya no hay labio que se achique) |
 | Modal | "Una capa arriba" | Velo con `blur 0→6px`; hoja con `scale(.97)→1` + aparecer, 280ms; salida en 160ms |
 | Hoja de mobile | "Viene de abajo" | `translateY(100%)→0`, 280ms `salir` |
 | Toast | "Pasó algo" | Sube 16px y aparece; se va bajando 8px |
@@ -366,11 +407,22 @@ Las áreas táctiles miden 44px como mínimo (64px en la barra inferior).
 4. No hay animaciones infinitas salvo Changuito y el brillo del esqueleto.
 5. Con `prefers-reduced-motion: reduce` se quita el desplazamiento y quedan solo los fundidos.
 6. `::view-transition { pointer-events: none }` para que los clics no se pierdan durante la animación.
+7. **Regla de interacción (rediseño v2, fase 2).** Un hover cambia **un solo atributo**: el color de fondo, el del texto o el del borde. Nunca la posición ni el tamaño: nada de `translateY`, `scale` ni sombra que crece al pasar el mouse. Al presionar, el único movimiento es `scale(.98)` en 80ms. Las 4 utilidades `hover-tinte`, `hover-texto`, `hover-borde` y `hover-sobre-marca` (`app/globals.css`) cubren los casos repetidos; el resto de los hovers de un componente (por ejemplo `hover:text-alerta`) ya cumplían la regla y se dejaron como estaban, para no arriesgar una reescritura mecánica de 97 clases por un cambio que no aportaba nada visualmente.
 
 ## Componentes
 
+### Landing ("El viaje del changuito")
+**Rediseño v2, fase 6 (segunda pasada).** Orden: hero → historia → banda → números → bento → cierre.
+
+**Hero.** Lienzo crema con un halo verde por token (`--halo-hero`, muy tenue en oscuro para no encandilar). Título grande con "Ahorrá." en `marca`, un CTA `btn-primario btn-cta` (contextual: "Comparar mi compra" o "Ir a mis listas") + "Ver el mapa" como `btn-fantasma`, y una fila de confianza (Gratis · Sin registrarte · Precios SEPA). Alrededor del changuito flotan 3 etiquetas (`.hero-chip`) que dicen qué hace la app, sin cifras inventadas.
+
+**"El viaje del changuito" (`components/landing/StoryScroll.tsx`).** Una sola escena fija (`sticky`, `h-svh`) dentro de un bloque de 460vh. Arriba, el texto del capítulo (número, título, bajada y 2–3 datos en pastillas) y su maqueta; abajo, una ruta punteada con 4 paradas (Tu lista · Precios · Mapa · Ahorro) por la que **rueda el changuito** (`RollingCart.tsx`, mismo dibujo que `Changuito.tsx` + marcas en las llantas). Viaja en el primer 30% de cada capítulo y frena en su parada mientras se arma la maqueta: la rueda gira lo que recorre (ángulo = distancia / radio), se inclina según la velocidad, los ojos miran hacia donde va, en el capítulo 1 caen productos al canasto y en el 4 pone ojos de alegría. Maquetas (`StoryCards.tsx`): lista que se tilda con barra de presupuesto, ranking de 4 comercios con barras que crecen, "Más barato" y "Faltan 2", mapa con la ruta que se dibuja, y un ticket que se imprime con el ahorro que cuenta hasta $ 4.380 y un sello "Listo". Llevan la leyenda "Comercios y precios de ejemplo".
+Un solo bucle de `requestAnimationFrame` escribe variables CSS (`--cp0…3`, `--llenado`, `--avance`, `data-capitulo`, `data-feliz`); las clases `story-*` las traducen con `clamp()` en opacidad, escala o recorte, sin re-renders ni librerías. Con `prefers-reduced-motion` se renderiza otra versión: los 4 capítulos apilados, con sus maquetas completas y quietas.
+
+**Banda** (`Marquee.tsx`), **números** (estadísticas del backend en una franja editorial con `CountUp`; si el backend no responde, la sección no aparece en vez de mostrar ceros), **bento** (`FeatureBento.tsx`: comparación en grande, mapa, listas, "Probalo sin registrarte" en verde y "¿De dónde salen los precios?" en `tinte-acento`, cada bloque con una mini ilustración) y **cierre** (tarjeta verde donde el changuito aterriza con `animation-timeline: view()`).
+
 ### Navegación
-**`nav-bar`**: navbar *sticky* de 64px en `vidrio-marca`. Conserva el verde de siempre, pero ahora deja ver el contenido al pasar por debajo. Logo con el carrito mostaza, links en crema y el link activo en un tinte crema al 16% (en lugar del bloque crema sólido de hoy). Tiene `view-transition-name: site-header` para quedarse quieta al navegar.
+**`nav-bar`** (rediseño v2, fase 5): cápsula **flotante**, separada 12px del borde superior (`sticky top-3`), ancho máximo 1120px, radio completo, en `vidrio-denso` **claro** (antes era vidrio verde de ancho completo). Logo chico animado + "Changuito" a la izquierda; al centro, 3–4 links con un indicador de 2px que se desliza bajo el activo (se mide con `ResizeObserver`, nada de librerías); a la derecha, el toggle de tema y el avatar solo (sin "Hola, X": el nombre va en el menú) o "Ingresar"/"Crear cuenta" si no hay sesión. Al pasar los primeros 80px de scroll se achica de 56 a 48px y gana una sombra leve, con una animación ligada al scroll (`animation-timeline`, sin JS); donde el navegador no lo soporta, queda fija a 56px. Sigue teniendo `view-transition-name: site-header`. En mobile la cabecera queda solo con el logo y el toggle de tema: la navegación sigue en la barra inferior, sin cambiar de lugar.
 
 **`tab-bar`**: la barra inferior de mobile, en `vidrio-denso` aplicado en `::before`. Pestaña activa en `marca`, con una línea de 2px arriba que se desliza entre pestañas.
 
@@ -379,15 +431,19 @@ Las áreas táctiles miden 44px como mínimo (64px en la barra inferior).
 **`footer`**: sin fondo propio, solo una `linea` arriba y texto `meta` en `tinta-suave`.
 
 ### Botones
-**`boton-primario`**: la acción principal de la vista ("Crear nueva lista", "Comparar", "Guardar"). Verde, texto blanco, 10px, 44px de alto, con labio verde oscuro de 3px. Uno solo por vista.
+**Rediseño v2, segunda pasada de la fase 6 (referencia: Superlist).** Todos los botones son **píldoras** (sin radios sueltos en las pantallas), peso 600, 44px (`btn-lg` 52px, `btn-sm` 36px). Los rellenos llevan un degradé vertical apenas perceptible (más claro arriba) y `--btn-relieve`: un canto de luz de 1px arriba + dos sombras mínimas. Hover: el degradé sube un escalón. Presionar: `scale(.98)` y el relieve se hunde (sombra interna). Los valores de cada tema viven en `--btn-primario`, `--btn-acento`, `--btn-peligro` (y sus `-hover`).
 
-**`boton-acento`**: el CTA mostaza sobre el hero verde ("Armar lista y comparar"). 52px, labio mostaza oscuro.
+**`boton-primario`**: la acción principal de la vista. Verde con texto blanco en los dos temas (en oscuro, un verde un poco más vivo). Uno solo por vista.
 
-**`boton-secundario`**: "Cancelar", "Explorar mapa". Vidrio con `linea`, texto `tinta`.
+**`boton-acento`**: mostaza, para el CTA sobre fondos verdes (la tarjeta de cierre).
 
-**`boton-fantasma`**: acciones de texto con flecha ("Ir a mis listas →"). Sin fondo, `marca`; al hover, `tinte-marca`.
+**`boton-cta`** — la firma de Changuito: el botón termina en **una rueda del changuito** (círculo tinta con un buje mostaza punteado) con la flecha adentro; al hover la rueda da media vuelta, como si el botón rodara. Se combina con primario o acento; uno por sección como máximo.
 
-**`boton-peligro`**: "Eliminar lista". `alerta-relleno` con texto blanco. Solo dentro de un modal de confirmación.
+**`boton-secundario`**: `papel` con un filo de 1px en `linea-fuerte` (como sombra interna, no como borde); hover a `hundido`.
+
+**`boton-fantasma`**: texto `marca` sin fondo; hover a `tinte-marca`.
+
+**`boton-peligro`**: degradé de `alerta` con texto blanco. Solo dentro de un modal de confirmación.
 
 ### Formularios
 **`input`**: `papel` con `linea-fuerte`, 10px, 44px de alto. Foco con anillo de 2px en `foco` y separación de 2px. El error cambia el borde a `alerta` y muestra el mensaje en `meta` + `alerta`.
@@ -430,7 +486,7 @@ Las áreas táctiles miden 44px como mínimo (64px en la barra inferior).
 
 ### Hacer
 - Usar siempre tokens semánticos (`bg-papel`, `text-tinta`, `border-linea`) en lugar de pares `x dark:y`.
-- Una sola acción verde por vista, con labio.
+- Una sola acción verde por vista. En el hover, un solo atributo cambia (fondo, texto o borde); al presionar, solo `scale(.98)`.
 - Vidrio para navegación y capas flotantes; papel para el contenido.
 - Mostrar la selección con tintes (`tinte-marca`, `tinte-acento`, `tinte-alerta`).
 - Íconos SVG con `currentColor` para que respeten el tema.
@@ -444,3 +500,4 @@ Las áreas táctiles miden 44px como mínimo (64px en la barra inferior).
 - No escribir colores hex sueltos en los componentes.
 - No animar propiedades de layout ni hacer animaciones infinitas fuera de Changuito.
 - No sumar un segundo color saturado para acciones: la mostaza y el naranja no son botones primarios.
+- No mover ni escalar nada en un hover (rediseño v2); eso se guarda para el estado de presión, y ahí solo es `scale(.98)`.
