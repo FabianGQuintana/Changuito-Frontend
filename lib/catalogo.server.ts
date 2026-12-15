@@ -71,45 +71,50 @@ async function loadProductsCache(): Promise<ProductsCache> {
   if (productsCache && Date.now() < productsCache.expiresAt) {
     return productsCache;
   }
-  if (productsInFlight) return productsInFlight;
-
-  productsInFlight = (async () => {
-    const dtos = await apiFetch<ProductDto[]>("/api/products", { auth: false });
-    const indexed: IndexedProduct[] = new Array(dtos.length);
-    const byId = new Map<string, Product>();
-
-    for (let i = 0; i < dtos.length; i++) {
-      const p = dtos[i];
-      const product: Product = {
-        id: p.id,
-        name: p.name,
-        brand: p.brand,
-        description: p.description ?? undefined,
-        unitOfMeasurement: p.unitOfMeasurement,
-        image: p.image ?? "",
-        categoryId: p.categoryId,
-        categoryName: p.categoryName ?? undefined,
-      };
-      indexed[i] = {
-        product,
-        searchText: normalizeText(`${product.name} ${product.brand} ${product.unitOfMeasurement}`),
-      };
-      byId.set(product.id, product);
-    }
-
-    productsCache = {
-      expiresAt: Date.now() + PRODUCTS_CACHE_TTL_MS,
-      indexed,
-      byId,
-    };
+  if (!productsInFlight) productsInFlight = fetchProductsCache();
+  // Vencido pero con datos: se responde ya con lo que hay y se refresca por detrás, así nadie espera la descarga
+  if (productsCache) {
+    productsInFlight.catch(() => {}).finally(() => { productsInFlight = null; });
     return productsCache;
-  })();
-
+  }
   try {
     return await productsInFlight;
   } finally {
     productsInFlight = null;
   }
+}
+
+async function fetchProductsCache(): Promise<ProductsCache> {
+  // GET /api/products devuelve todo el catálogo (decenas de miles de filas): se le da más tiempo
+  const dtos = await apiFetch<ProductDto[]>("/api/products", { auth: false, timeoutMs: 45_000, retries: 1 });
+  const indexed: IndexedProduct[] = new Array(dtos.length);
+  const byId = new Map<string, Product>();
+
+  for (let i = 0; i < dtos.length; i++) {
+    const p = dtos[i];
+    const product: Product = {
+      id: p.id,
+      name: p.name,
+      brand: p.brand,
+      description: p.description ?? undefined,
+      unitOfMeasurement: p.unitOfMeasurement,
+      image: p.image ?? "",
+      categoryId: p.categoryId,
+      categoryName: p.categoryName ?? undefined,
+    };
+    indexed[i] = {
+      product,
+      searchText: normalizeText(`${product.name} ${product.brand} ${product.unitOfMeasurement}`),
+    };
+    byId.set(product.id, product);
+  }
+
+  productsCache = {
+    expiresAt: Date.now() + PRODUCTS_CACHE_TTL_MS,
+    indexed,
+    byId,
+  };
+  return productsCache;
 }
 
 /** Categorías activas (GET /api/categories, público). */
@@ -161,50 +166,61 @@ let bestPricesInFlight: Promise<BestPricesCache> | null = null;
 async function loadBestPrices(): Promise<Map<string, number>> {
   await connection();
   if (bestPricesCache && Date.now() < bestPricesCache.expiresAt) return bestPricesCache.byProduct;
-  if (bestPricesInFlight) return (await bestPricesInFlight).byProduct;
-
-  bestPricesInFlight = (async () => {
-    const [dtos, retails] = await Promise.all([
-      apiFetch<PriceDto[]>("/api/prices", { auth: false }),
-      getRetails(),
-    ]);
-
-    // Mismo criterio que el comparador: comercios con coordenadas dentro del radio por defecto
-    const nearby = new Set(
-      retails
-        .filter((r) => hasValidCoords(r) && distanceKm(CORRIENTES_CENTER, retailCoords(r)) <= DEFAULT_RADIUS_KM)
-        .map((r) => r.id),
-    );
-    const useAll = nearby.size === 0;
-
-    // Precio vigente por (producto, comercio) = el más reciente
-    const latest = new Map<string, { productId: string; value: number; updatedAt: string }>();
-    for (const dto of dtos) {
-      if (!useAll && !nearby.has(dto.retailId)) continue;
-      const updatedAt = dto.lastModifiedAt ?? dto.createdAt;
-      const key = `${dto.productId}|${dto.retailId}`;
-      const prev = latest.get(key);
-      if (!prev || updatedAt > prev.updatedAt) {
-        latest.set(key, { productId: dto.productId, value: Number(dto.value), updatedAt });
-      }
-    }
-
-    const byProduct = new Map<string, number>();
-    for (const { productId, value } of latest.values()) {
-      if (!Number.isFinite(value)) continue;
-      const current = byProduct.get(productId);
-      if (current === undefined || value < current) byProduct.set(productId, value);
-    }
-
-    bestPricesCache = { expiresAt: Date.now() + BEST_PRICES_TTL_MS, byProduct };
-    return bestPricesCache;
-  })();
-
+  if (!bestPricesInFlight) bestPricesInFlight = fetchBestPrices();
+  // Vencido pero con datos: se usa lo anterior y se refresca por detrás
+  if (bestPricesCache) {
+    bestPricesInFlight.catch(() => {}).finally(() => { bestPricesInFlight = null; });
+    return bestPricesCache.byProduct;
+  }
   try {
     return (await bestPricesInFlight).byProduct;
   } finally {
     bestPricesInFlight = null;
   }
+}
+
+async function fetchBestPrices(): Promise<BestPricesCache> {
+  // GET /api/prices pesa ~70 MB (unos 14 MB comprimido) con SEPA: tarda ~15 s desde Render, así que
+  // no alcanza el tiempo por defecto y no tiene sentido repetirlo muchas veces.
+  const [dtos, retails] = await Promise.all([
+    apiFetch<PriceDto[]>("/api/prices", { auth: false, timeoutMs: 90_000, retries: 1 }),
+    getRetails(),
+  ]);
+
+  // Mismo criterio que el comparador: comercios con coordenadas dentro del radio por defecto
+  const nearby = new Set(
+    retails
+      .filter((r) => hasValidCoords(r) && distanceKm(CORRIENTES_CENTER, retailCoords(r)) <= DEFAULT_RADIUS_KM)
+      .map((r) => r.id),
+  );
+  const useAll = nearby.size === 0;
+
+  // Precio vigente por (producto, comercio) = el más reciente
+  const latest = new Map<string, { productId: string; value: number; updatedAt: string }>();
+  for (const dto of dtos) {
+    if (!useAll && !nearby.has(dto.retailId)) continue;
+    const updatedAt = dto.lastModifiedAt ?? dto.createdAt;
+    const key = `${dto.productId}|${dto.retailId}`;
+    const prev = latest.get(key);
+    if (!prev || updatedAt > prev.updatedAt) {
+      latest.set(key, { productId: dto.productId, value: Number(dto.value), updatedAt });
+    }
+  }
+
+  const byProduct = new Map<string, number>();
+  for (const { productId, value } of latest.values()) {
+    if (!Number.isFinite(value)) continue;
+    const current = byProduct.get(productId);
+    if (current === undefined || value < current) byProduct.set(productId, value);
+  }
+
+  bestPricesCache = { expiresAt: Date.now() + BEST_PRICES_TTL_MS, byProduct };
+  return bestPricesCache;
+}
+
+/** Precalienta los cachés del catálogo y los precios (lo usa /api/wakeup mientras el usuario lee la landing). */
+export async function warmCatalog(): Promise<void> {
+  await Promise.allSettled([loadProductsCache(), loadBestPrices()]);
 }
 
 /** Descarta el caché de precios más bajos (se llama cuando el panel admin cambia precios). */

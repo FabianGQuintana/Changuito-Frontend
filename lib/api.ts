@@ -26,6 +26,10 @@ type ApiFetchOptions = Omit<RequestInit, "body"> & {
   body?: BodyInit;
   /** Agrega el header Authorization con el token de la cookie. Por defecto: true. */
   auth?: boolean;
+  /** Tiempo máximo por intento. Para descargas grandes (catálogo, precios) conviene subirlo. */
+  timeoutMs?: number;
+  /** Reintentos de las lecturas cuando el backend no responde. Por defecto: 2. */
+  retries?: number;
 };
 
 /** Error de la API con el código HTTP y los mensajes que mandó el backend. */
@@ -44,7 +48,7 @@ export class ApiError extends Error {
 
 /** Hace la consulta al backend y devuelve la respuesta parseada. Reintenta las lecturas si el backend está despertando. */
 export async function apiFetch<T = unknown>(path: string, options: ApiFetchOptions = {}): Promise<T> {
-  const { json, auth = true, headers: extraHeaders, ...init } = options;
+  const { json, auth = true, headers: extraHeaders, timeoutMs, retries, ...init } = options;
 
   const baseUrl = process.env.API_URL;
   if (!baseUrl) {
@@ -66,7 +70,7 @@ export async function apiFetch<T = unknown>(path: string, options: ApiFetchOptio
 
   const url = `${baseUrl.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;
 
-  const response = await fetchWithRetry(url, { ...init, headers });
+  const response = await fetchWithRetry(url, { ...init, headers }, { timeoutMs, retries });
 
   if (!response.ok) {
     throw await toApiError(response);
@@ -93,10 +97,14 @@ const RETRYABLE_STATUS = new Set([502, 503, 504]);
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-async function fetchWithRetry(url: string, init: RequestInit): Promise<Response> {
+async function fetchWithRetry(
+  url: string,
+  init: RequestInit,
+  { timeoutMs, retries }: { timeoutMs?: number; retries?: number } = {},
+): Promise<Response> {
   const method = (init.method ?? "GET").toUpperCase();
   const idempotent = method === "GET" || method === "HEAD";
-  const attempts = idempotent ? RETRY_DELAYS_MS.length + 1 : 1;
+  const attempts = idempotent ? Math.min(retries ?? RETRY_DELAYS_MS.length, RETRY_DELAYS_MS.length) + 1 : 1;
   let lastStatus = 0;
 
   for (let attempt = 0; attempt < attempts; attempt++) {
@@ -104,7 +112,7 @@ async function fetchWithRetry(url: string, init: RequestInit): Promise<Response>
     try {
       const response = await fetch(url, {
         ...init,
-        signal: AbortSignal.timeout(idempotent ? ATTEMPT_TIMEOUT_MS : WRITE_TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeoutMs ?? (idempotent ? ATTEMPT_TIMEOUT_MS : WRITE_TIMEOUT_MS)),
       });
       if (!RETRYABLE_STATUS.has(response.status) || attempt === attempts - 1) return response;
       lastStatus = response.status;
