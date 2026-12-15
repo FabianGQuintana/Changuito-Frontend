@@ -10,9 +10,9 @@ import { getCurrentUser } from "@/lib/user";
 export const metadata: Metadata = { title: "Mis reportes · Changuito" };
 
 const badgeClass: Record<ReportStatus, string> = {
-  Pending: "bg-mostaza/40 text-sobre-acento dark:text-mostaza",
-  Aprove: "bg-marca/10 text-marca ",
-  Rejected: "bg-naranja/15 text-alerta",
+  Pending: "chip-acento",
+  Aprove: "chip-marca",
+  Rejected: "chip-alerta",
 };
 
 export default function MisReportesPage() {
@@ -39,7 +39,7 @@ async function ReportsDetails() {
     unstable_rethrow(error); // deja pasar el redirect a /login o /salir
     const message = error instanceof ApiError ? error.message : "Ocurrió un error inesperado.";
     return (
-      <section className="mt-8 rounded-2xl border border-linea-fuerte bg-papel p-6">
+      <section className="tarjeta mt-8 p-6">
         <p role="alert" className="font-semibold text-alerta">No pudimos cargar tus reportes.</p>
         <p className="mt-1 text-sm text-tinta-suave">{message}</p>
       </section>
@@ -61,13 +61,13 @@ async function ReportsDetails() {
     <ul className="mt-8 flex flex-col gap-4">
       {reports.map((report) => (
         <li key={report.id}>
-          <article className="rounded-2xl border border-linea-fuerte bg-papel p-5">
+          <article className="tarjeta p-5">
             <header className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
                 <h2 className="truncate font-titulo text-[17px] font-extrabold">{report.productName}</h2>
                 <p className="truncate text-[13px] text-tinta-suave">{report.retailName}</p>
               </div>
-              <span className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${badgeClass[report.status]}`}>
+              <span className={`chip ${badgeClass[report.status]}`}>
                 {REPORT_STATUS_LABEL[report.status]}
               </span>
             </header>
@@ -90,7 +90,7 @@ async function ReportsDetails() {
             </dl>
 
             {report.description && (
-              <p className="mt-3 rounded-xl bg-hundido/60 px-3 py-2 text-[13px] text-tinta-suave">
+              <p className="esqueleto mt-3 rounded-xl px-3 py-2 text-[13px] text-tinta-suave">
                 <span className="font-semibold">Tu comentario:</span> {report.description}
               </p>
             )}
@@ -115,12 +115,12 @@ async function ReportsDetails() {
 
 function ReportsSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Cargando tus reportes" className="mt-8 flex animate-pulse flex-col gap-4">
+    <div aria-busy="true" aria-label="Cargando tus reportes" className="mt-8 flex flex-col gap-4">
       {Array.from({ length: 3 }, (_, i) => (
-        <div key={i} className="rounded-2xl border border-linea-fuerte bg-papel p-5">
-          <span className="block h-5 w-56 rounded bg-hundido" />
-          <span className="mt-2 block h-4 w-36 rounded bg-hundido" />
-          <span className="mt-4 block h-12 rounded-xl bg-hundido" />
+        <div key={i} className="tarjeta p-5">
+          <span className="esqueleto block h-5 w-56 rounded" />
+          <span className="esqueleto mt-2 block h-4 w-36 rounded" />
+          <span className="esqueleto mt-4 block h-12 rounded-xl" />
         </div>
       ))}
     </div>

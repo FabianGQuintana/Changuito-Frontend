@@ -118,6 +118,11 @@ Sin cambio visual. Es la base de todo lo demás.
 - Comercio: `RetailHeader` con `btn-acento`, y `tarjeta` / `btn-primario` en la ficha y en `ReviewsSection`.
 - Verificado el mapa en claro (sin comercios cargados, así que la tarjeta flotante y la ficha de comercio no se vieron en pantalla).
 
+**Fase 4f (hecha en `feature/redesign-account`):**
+- `mi-cuenta`, `mis-reportes`, `not-found` y los formularios de cuenta usan `tarjeta`, `input`, `btn-primario` y `esqueleto`. Los estados de reporte pasan a `chip-acento` / `chip-marca` / `chip-alerta` (con esto desaparece una de las dos últimas clases `dark:`).
+- Token nuevo `sobre-marca`: texto sobre un fondo `marca` (blanco en claro, verde oscuro en oscuro). Elimina la última clase `dark:` de `MobileTabBar`: ya no queda ninguna en el código.
+- Verificado `mi-cuenta` y el estado vacío de `mis-reportes` en claro; no se vio la lista de reportes con datos.
+
 ### Fase 1 · Vidrio y fondo ambiental (S) · `feature/glass-foundation`
 1. Capa ambiental en `layout.tsx` (un `div` `fixed`, `-z-10`, `pointer-events-none`) con los tres degradados de `DESIGN.md`, uno por tema; a mitad de intensidad en `/admin`.
 2. Utilidades en `globals.css`: `.vidrio`, `.vidrio-denso`, `.vidrio-marca`, `.vidrio-tinta`. Cada una con su `::before` para el desenfoque, el borde de luz y la sombra.

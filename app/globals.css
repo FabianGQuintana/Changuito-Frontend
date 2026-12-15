@@ -65,6 +65,7 @@
   --velo-modal: rgb(36 49 41 / .40);
 
   /* Acciones y tintes (primitivas de la fase 4a) */
+  --sobre-marca: #FFFFFF;
   --marca-relleno: #085A2E;
   --marca-hover: #06401F;
   --marca-labio: #06401F;
@@ -133,6 +134,7 @@
   --papel-suave: rgb(29 38 32 / .82);
   --velo-modal: rgb(0 0 0 / .55);
 
+  --sobre-marca: #06401F;
   --marca-hover: #0A6B37;
   --marca-labio: #04301A;
   --tinte-marca: #293E31;
@@ -188,6 +190,7 @@
   --color-tinte-alerta-texto: var(--tinte-alerta-texto);
 
   /* Colores iguales en los dos temas (texto sobre fondos de color) */
+  --color-sobre-marca: var(--sobre-marca);
   --color-sobre-acento: #3A2A08;
   --color-sobre-aviso: #1F1208;
   --color-sobre-tinta: #E9E2D8;

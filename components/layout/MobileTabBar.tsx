@@ -150,7 +150,7 @@ export function AvatarIcon({ initials, active }: { initials: string; active: boo
   return (
     <span aria-hidden="true"
       className={`grid size-[22px] place-items-center rounded-full text-[9px] font-extrabold ${
-        active ? "bg-marca text-white dark:text-verde-oscuro" : "bg-mostaza text-verde"}`}>
+        active ? "bg-marca text-sobre-marca" : "bg-mostaza text-verde"}`}>
       {initials}
     </span>
   );
