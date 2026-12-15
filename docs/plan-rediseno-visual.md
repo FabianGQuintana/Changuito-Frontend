@@ -1,0 +1,154 @@
+# Rediseño visual: análisis y plan de trabajo
+
+Objetivo: llevar Changuito al lenguaje de [`DESIGN.md`](../DESIGN.md) (vidrio esmerilado, interfaz más minimalista y movimiento breve) sin perder su identidad (verde, crema, mostaza y Changuito) y con los dos temas, claro y oscuro, al mismo nivel.
+
+Relevamiento hecho sobre `development` (commit `8850e6f`): 73 archivos `.tsx` en `app/` y `components/`.
+
+---
+
+## 1. Análisis del estado actual
+
+### Lo que ya está bien y se conserva
+- **Paleta con identidad.** Verde, crema, mostaza y naranja funcionan juntos y los contrastes principales pasan AA en los dos temas (tinta sobre lienzo 11:1 en claro y 14:1 en oscuro).
+- **Modo oscuro completo.** Script anti-destello en `lib/theme.ts`, variante `dark` de Tailwind por clase y ajustes del mapa en oscuro.
+- **Base de animación con criterio.** `appear`, tarjetas escalonadas, modal con entrada y salida, toast, barras que crecen, y `prefers-reduced-motion` respetado en todo `globals.css`.
+- **Accesibilidad.** `<dialog>` nativo para modales, `aria-current`, `sr-only`, áreas táctiles de 44px y 64px.
+- **Changuito.** El carrito animado es la firma de la app y se mantiene intacto.
+
+### Problemas encontrados
+
+| # | Hallazgo | Medición | Por qué importa para el rediseño |
+|---|---|---|---|
+| A1 | **El modo oscuro está escrito clase por clase.** Cada superficie repite el par claro/oscuro. | 750 clases `dark:`; `bg-white` aparece 142 veces y `dark:bg-superficie` 119 | Pasar a vidrio obligaría a tocar cientos de pares. Primero hay que tener tokens semánticos que cambien solos con el tema. |
+| A2 | **Solo hay tokens de color y fuente.** No hay escala de radios, sombras, tipografía ni movimiento. | 12 variantes de radio, 17 tamaños de texto arbitrarios (`text-[13px]` ×43, `text-[11px]` ×39), 7 sombras distintas, 21 colores hex sueltos en `.tsx` | Sin escala, cada pantalla decide su estilo y el resultado no se ve minimalista. |
+| A3 | **Íconos con color fijo que fallan en oscuro.** | 10 SVG con `stroke="#..."`; el ícono de la tarjeta de lista (`#085A2E`) da **1.55:1** en oscuro y la lupa del buscador (`#56625A`) **2.4:1** | Son errores de accesibilidad que se ven hoy, independientemente del rediseño. |
+| A4 | **La navbar no es fija y es opaca.** | `Navbar.tsx` usa `bg-verde` sin `sticky` | El vidrio necesita contenido pasando por debajo; la navbar tiene que ser `sticky`. |
+| A5 | **Riesgo técnico en la barra inferior.** `SheetTab` dibuja su velo y su hoja con `position: fixed` *adentro* del `<nav>`. | `MobileTabBar.tsx:138-140`, `AdminMobileBar.tsx` | Si se pone `backdrop-filter` directo en el `<nav>`, los hijos `fixed` pasan a ubicarse respecto del nav y el menú se rompe. El vidrio va en un `::before`. |
+| A6 | **Fondo liso.** `body` es crema o noche plano. | `globals.css:34-43` | El vidrio sobre un color liso no se distingue de un blanco translúcido. Hace falta el fondo ambiental. |
+| A7 | **Contraste del naranja.** | Blanco sobre `#DD6E3D`: **3.3:1**; mostaza sobre verde: **4.4:1** | Limita dónde se puede usar cada uno (ya documentado en `DESIGN.md`). |
+| A8 | **Movimiento sin sistema.** Tres curvas distintas, rebote fuerte (`1.6`) en botones y nada entre páginas. | `btn-pop`, `list-card-icon`, `modal-in`; 15 `animate-pulse` | Las transiciones entre páginas son lo que más va a sumar elegancia, y React 19.3 ya trae `<ViewTransition>` sin configuración. |
+| A9 | **Toast duplicado.** | `ListsView.tsx:122-128` copia el marcado de `ui/Toast.tsx` | Detalle chico, pero conviene unificar antes de cambiarle el material. |
+| A10 | **Colores ad hoc en el admin.** | `#F3DCD1`, `#4A2616`, `#7A3212`, `#EEE5DA`, `#FBF8F3` en `admin/ui.tsx` | Se reemplazan por `tinte-alerta`, `linea` y `tinte-marca`. |
+
+### Riesgos del glassmorphism y cómo se cubren
+| Riesgo | Mitigación |
+|---|---|
+| Rendimiento en celulares de gama baja (`backdrop-filter` es caro) | Vidrio solo en navegación y capas flotantes (5 o 6 elementos por pantalla como máximo); tarjetas y tablas opacas o casi opacas, sin desenfoque. Medir con Lighthouse y CPU ×4. |
+| Legibilidad sobre fondos que cambian | Opacidades calculadas: `tinta-suave` queda arriba de 5:1 en los dos temas; la navbar verde va al 88% en claro (4.8:1). |
+| Navegadores sin soporte | `@supports not (backdrop-filter: blur(1px))` → superficies opacas. |
+| Preferencias del sistema | `prefers-reduced-transparency` y `prefers-contrast: more` → opaco; `prefers-reduced-motion` → solo fundidos. |
+| Hijos `fixed` dentro de un contenedor con desenfoque | Vidrio en `::before` (A5). |
+| Leaflet | Los paneles van *encima* del contenedor del mapa, nunca adentro de los panes de Leaflet; el filtro del modo oscuro (`invert`) se mantiene solo en las baldosas. |
+
+---
+
+## 2. Plan de trabajo
+
+Cada fase es una rama `feature/*` desde `development` y un PR propio, con Conventional Commits en inglés. Las fases 0 y 1 no cambian cómo se ve la app (o lo cambian muy poco) y destraban todo lo demás; de la 2 en adelante cada PR se puede revisar mirando pantallas.
+
+Tamaño: **S** = medio día, **M** = 1 a 2 días, **L** = 3 o más días.
+
+### Fase 0 · Tokens y capa semántica (M) · `feature/design-tokens`
+Sin cambio visual. Es la base de todo lo demás.
+
+1. En `app/globals.css`, definir las variables semánticas en `:root` y en `.dark` y exponerlas en `@theme inline`: `lienzo`, `papel`, `hundido`, `linea`, `linea-fuerte`, `tinta`, `tinta-suave`, `marca`, `marca-relleno`, `marca-hover`, `acento`, `sobre-acento`, `alerta`, `alerta-relleno`, `aviso`, `sobre-aviso`, `tinte-marca`, `tinte-acento`, `tinte-alerta`, `foco`.
+2. Agregar la escala de radios (`--radius-chip`, `--radius-control`, `--radius-tarjeta`, `--radius-hoja`, `--radius-hero`), de texto (`--text-meta`, `--text-etiqueta`, `--text-kicker`, `--text-pestana`...), de sombras (`--shadow-papel`, `--shadow-elevar`, `--shadow-vidrio`, `--shadow-flotante`, `--shadow-labio`) y de movimiento (`--dur-*`, `--ease-*`).
+3. Migrar los pares más repetidos con reemplazos mecánicos y revisión a mano:
+   - `bg-white dark:bg-superficie` → `bg-papel`
+   - `border-borde dark:border-noche-borde` → `border-linea-fuerte` (o `border-linea` en tarjetas)
+   - `text-texto-suave dark:text-noche-suave` → `text-tinta-suave`
+   - `text-verde dark:text-menta` → `text-marca`
+   - `bg-crema dark:bg-elevado` → `bg-hundido`
+4. Cambiar los 10 SVG con color fijo a `currentColor` (corrige A3).
+5. Reemplazar los hex sueltos de `admin/ui.tsx` y de los badges por tokens (A10).
+
+**Listo cuando:** las clases `dark:` bajan de 750 a menos de 150, no quedan hex sueltos en `.tsx` (salvo Changuito y los marcadores del mapa) y las capturas antes/después de las pantallas principales son iguales en los dos temas.
+
+### Fase 1 · Vidrio y fondo ambiental (S) · `feature/glass-foundation`
+1. Capa ambiental en `layout.tsx` (un `div` `fixed`, `-z-10`, `pointer-events-none`) con los tres degradados de `DESIGN.md`, uno por tema; a mitad de intensidad en `/admin`.
+2. Utilidades en `globals.css`: `.vidrio`, `.vidrio-denso`, `.vidrio-marca`, `.vidrio-tinta`. Cada una con su `::before` para el desenfoque, el borde de luz y la sombra.
+3. Alternativas: `@supports not (backdrop-filter...)`, `prefers-reduced-transparency`, `prefers-contrast: more`.
+4. `papel` pasa a ser translúcido (80–82%) con su alternativa opaca.
+
+**Listo cuando:** las utilidades se ven bien en una página de prueba en Chrome, Firefox y Safari, y la alternativa opaca funciona forzando `@supports`.
+
+### Fase 2 · Navegación (M) · `feature/glass-navigation`
+Archivos: `Navbar.tsx`, `MobileTabBar.tsx`, `AdminSidebar.tsx`, `AdminMobileBar.tsx`, `AdminHeader.tsx`, `Footer.tsx`, `AccountMenu.tsx`, `ThemeToggle.tsx`.
+
+1. Navbar `sticky top-0` en `vidrio-marca`, 64px, link activo con tinte crema al 16%. Agregar `view-transition-name: site-header`. Actualizar el fallback de `Suspense` en `layout.tsx` (`h-[68px] bg-verde`).
+2. Barra inferior en `vidrio-denso` vía `::before` (A5); marca de pestaña activa que se desliza.
+3. Sidebar del admin en `vidrio-tinta`.
+4. Footer sin fondo, solo con `linea`.
+5. Menú de cuenta y hoja de mobile en `vidrio-denso`.
+
+**Listo cuando:** el contenido se ve desenfocado al pasar por debajo de la navbar y de la barra inferior, el menú de la barra inferior abre y cierra bien en mobile y la navegación con teclado no cambia.
+
+### Fase 3 · Capas flotantes (S) · `feature/glass-overlays`
+Archivos: `ui/Modal.tsx`, `admin/FormDialog.tsx`, `ui/Toast.tsx`, `admin/AdminToast.tsx`, `listas/ListsView.tsx`, `comparar/ReportPriceModal.tsx`.
+
+1. Modal y `FormDialog` en `vidrio-denso`, radio 20px, `::backdrop` con `velo-modal` y desenfoque animado.
+2. Toast en `vidrio-tinta`; `ListsView` pasa a usar `ui/Toast` (A9).
+3. Tiempos de entrada y salida con los tokens (`medio` y `salida`).
+
+### Fase 4 · Contenido minimalista (L) · una rama por grupo de pantallas
+Componentes base primero, después las pantallas:
+
+- **4a. Primitivas (M) · `feature/ui-primitives`:** botones (`primario` con labio, `acento`, `secundario`, `fantasma`, `peligro`), `input`, `buscador`, `chip-*`, `tarjeta`, `icono-tarjeta`, `esqueleto` con brillo. Hoy son cadenas de clases repetidas; quedan como componentes o como constantes en `components/ui/`, siguiendo el patrón que ya usa `admin/ui.tsx`.
+- **4b. Home y auth (S) · `feature/redesign-home`:** hero con brillo mostaza y radio de 24px, estadísticas con `cifra`, tarjetas de funciones con menos bordes, pasos con `chip-acento`. En auth, el slider de `AuthSlider.module.css` pasa a tokens.
+- **4c. Listas (M) · `feature/redesign-lists`:** `ListsView`, `ListDetailView`, `ProductPicker`. Una sola acción verde por vista; precio de referencia en `chip-acento`; selección con tintes.
+- **4d. Comparar (M) · `feature/redesign-compare`:** `CompareView`, `GuestComparatorView`, `PriceMatrix`, `RadiusFilterBar`, `RetailCard`, `ComparisonResults`. Barra de filtros `sticky` en `vidrio`; matriz de precios opaca con el mejor precio en `tinte-marca`.
+- **4e. Mapa y comercio (S) · `feature/redesign-map`:** paneles del mapa en `vidrio` (la mejor vitrina del efecto), `RetailHeader`, `ReviewsSection`.
+- **4f. Cuenta y reportes (S) · `feature/redesign-account`:** `mi-cuenta`, `mis-reportes`, formularios.
+
+**Listo cuando:** cada pantalla tiene una sola acción primaria, usa solo tokens y se revisó en claro y en oscuro a 375px y a 1280px.
+
+### Fase 5 · Movimiento (M) · `feature/motion-system`
+1. Pasar las animaciones de `globals.css` a los tokens; el rebote fuerte (`1.6`) queda solo para íconos y Changuito.
+2. **Navegación entre páginas** con `<ViewTransition>` en cada `page.tsx` (no en el layout) y `transitionTypes={['nav-forward']}` / `['nav-back']` en los `Link`: listas → detalle → comparar hacia adelante; "volver" hacia atrás. Navbar anclada.
+3. **Revelados de Suspense:** los esqueletos de home, listas, comparar y admin salen hacia abajo y el contenido entra hacia arriba.
+4. **Morph:** tarjeta de lista → título del detalle; tarjeta de comercio → cabecera del comercio (`share="morph"` + `default="none"`).
+5. **Fundido cruzado:** cambios de radio y de filtros en comparar, filtros y páginas del admin.
+6. **Cambio de tema** con revelado circular (`document.startViewTransition`) en `ThemeToggle`.
+7. `::view-transition { pointer-events: none }` y la regla de movimiento reducido para las transiciones.
+
+Nota: los botones Atrás y Adelante del navegador no disparan estas animaciones (React las saltea en `popstate`); es lo esperado.
+
+**Listo cuando:** ninguna animación dura más de 400ms, con movimiento reducido solo quedan fundidos y no se pierden clics durante las transiciones.
+
+### Fase 6 · Panel de administración (M) · `feature/redesign-admin`
+Sobrio: vidrio solo en la sidebar y la cabecera; paneles en `papel` y tablas opacas. `Toolbar`, `Pagination`, `ResolveButtons`, `ConfirmButton`, `ScheduleFields`, `ProductSearchField` pasan a las primitivas de la fase 4a. Fundido cruzado al filtrar y al paginar.
+
+### Fase 7 · Control de calidad (S) · durante cada PR y al final
+- Capturas de cada pantalla en claro y oscuro, a 375px y a 1280px.
+- Contraste: revisar con axe o Lighthouse; ningún texto por debajo de 4.5:1 (3:1 si es grande).
+- Rendimiento: Lighthouse en mobile con CPU ×4; el *scroll* de `/listas` y `/comparar` tiene que mantenerse sin tirones con la navbar y la barra inferior desenfocando.
+- Navegadores: Chrome, Firefox y Safari (iOS incluido). Forzar el caso sin `backdrop-filter`.
+- Preferencias: movimiento reducido, transparencia reducida y más contraste activados en el sistema.
+- `npm run lint` y `npm run build` sin errores.
+
+---
+
+## 3. Orden y dependencias
+
+```
+Fase 0 (tokens) ─► Fase 1 (vidrio) ─┬─► Fase 2 (navegación) ─► Fase 3 (capas)
+                                    └─► Fase 4a (primitivas) ─► 4b … 4f (pantallas) ─► Fase 6 (admin)
+                                                                          Fase 5 (movimiento) ◄─┘
+Fase 7 (QA) acompaña cada PR
+```
+
+- La fase 0 va sola y primero: toca casi todos los archivos y cualquier trabajo en paralelo generaría conflictos.
+- Con la fase 1 lista, la 2 y la 4a pueden avanzar en paralelo (tocan archivos distintos).
+- La 5 conviene después de la 4, para animar el diseño final y no uno intermedio.
+
+## 4. Resultado esperado
+
+| Métrica | Hoy | Meta |
+|---|---|---|
+| Clases `dark:` | 750 | < 150 |
+| Colores hex en `.tsx` | 21 distintos | 0 (salvo Changuito y marcadores del mapa) |
+| Variantes de radio | 12 | 6 |
+| Tamaños de texto arbitrarios | 17 | 0 |
+| Íconos que fallan contraste en oscuro | al menos 2 | 0 |
+| Transiciones entre páginas | ninguna | adelante, atrás, morph y revelados |
+| Elementos con `backdrop-filter` por pantalla | 0 | 6 como máximo |
