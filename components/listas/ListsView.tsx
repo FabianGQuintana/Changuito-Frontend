@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useId, useState, type CSSProperties, type FormEvent } from "react";
+import { Suspense, useId, useState, type CSSProperties, type FormEvent } from "react";
 import { createListAction, deleteListAction } from "@/app/listas/actions";
 import { Changuito } from "@/components/auth/Changuito";
 import { useUser } from "@/components/providers/UserProvider";
 import { Modal } from "@/components/ui/Modal";
+import { Toast, useToast } from "@/components/ui/Toast";
 import { formatPrice, formatRelativeDate, validatePrice } from "@/lib/format";
 import type { ShoppingListSummary } from "@/lib/listas";
 
@@ -18,17 +19,11 @@ export function ListsView({ initialLists }: { initialLists: ShoppingListSummary[
   const [creating, setCreating] = useState(false);
   const [toDelete, setToDelete] = useState<ShoppingListSummary | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useToast();
 
   const q = query.trim().toLowerCase();
   const visible = lists.filter((l) => !q || l.nameList.toLowerCase().includes(q));
   const countText = visible.length === 1 ? "1 lista" : `${visible.length} listas`;
-
-  useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 3200);
-    return () => clearTimeout(timer);
-  }, [toast]);
 
   function handleCreated(list: ShoppingListSummary) {
     setCreating(false);
@@ -119,13 +114,7 @@ export function ListsView({ initialLists }: { initialLists: ShoppingListSummary[
         </div>
       </Modal>
 
-      {toast && (
-        <div role="status" className="toast fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-1/2 w-max max-w-[calc(100vw-2rem)] md:bottom-6 md:max-w-md z-50 flex items-center gap-2.5 rounded-xl bg-fondo-tinta px-4.5 py-3.5 text-sm text-white shadow-lg">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"
-            strokeLinecap="round" aria-hidden="true" className="shrink-0 text-mostaza"><path d="m5 12 5 5 9-10" /></svg>
-          {toast}
-        </div>
-      )}
+      <Toast message={toast} />
     </>
   );
 }

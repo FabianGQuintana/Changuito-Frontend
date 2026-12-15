@@ -62,6 +62,7 @@
 
   /* Papel translúcido para tarjetas (se adopta en la fase 4). No usar en menús, modales ni celdas sticky. */
   --papel-suave: rgb(255 255 255 / .80);
+  --velo-modal: rgb(36 49 41 / .40);
 
   /* Vidrio: relleno translúcido, su versión opaca (si no hay desenfoque o el usuario pide menos transparencia), borde y brillo */
   --vidrio-bg: rgb(255 255 255 / .62);
@@ -119,6 +120,7 @@
   --elevar: 0 10px 24px rgba(0, 0, 0, .35);
 
   --papel-suave: rgb(29 38 32 / .82);
+  --velo-modal: rgb(0 0 0 / .55);
 
   --vidrio-bg: rgb(29 38 32 / .62);
   --vidrio-denso-bg: rgb(29 38 32 / .80);
@@ -266,6 +268,7 @@ body {
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :root, .dark { --papel-suave: var(--papel); }
+  .modal::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* Animación de Changuito (login) */
@@ -334,13 +337,14 @@ body {
 .btn-pop:active { transform: translateY(0) scale(.98); }
 
 /* Modal: el fondo se oscurece y la tarjeta aparece con un pequeño salto */
-.modal::backdrop { background: rgba(36, 49, 41, .45); animation: fade-in .2s ease both; }
-.modal[open] { animation: modal-in .28s cubic-bezier(.2, .9, .3, 1.2) both; }
+.modal::backdrop { background: var(--velo-modal); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: fade-in var(--dur-corto) ease both; }
+/* backwards (no both): con la animación de opacidad activa el vidrio del modal no desenfoca */
+.modal[open] { animation: modal-in var(--dur-medio) cubic-bezier(.2, .9, .3, 1.2) backwards; }
 .modal[data-closing] { animation: modal-out .18s ease-in both; }
 .modal[data-closing]::backdrop { animation: fade-out .18s ease-in both; }
 
 /* Aviso inferior */
-.toast { animation: toast-in .35s cubic-bezier(.2, .9, .3, 1.2) both; }
+.toast { animation: toast-in .35s cubic-bezier(.2, .9, .3, 1.2) backwards; }
 
 @keyframes appear { from { opacity: 0; transform: translateY(14px) scale(.98); } }
 @keyframes card-out { to { opacity: 0; transform: scale(.92); } }

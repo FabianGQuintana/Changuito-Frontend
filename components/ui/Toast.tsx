@@ -18,7 +18,7 @@ export function useToast(duration = 3200) {
 export function Toast({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <div role="status" className="toast fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-1/2 w-max max-w-[calc(100vw-2rem)] md:bottom-6 md:max-w-md z-[1000] flex items-center gap-2.5 rounded-xl bg-fondo-tinta px-4.5 py-3.5 text-sm text-white shadow-lg">
+    <div role="status" className="toast vidrio-tinta fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-1/2 z-[1000] flex w-max max-w-[calc(100vw-2rem)] items-center gap-2.5 rounded-xl px-4.5 py-3.5 text-sm text-white md:bottom-6 md:max-w-md">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"
         strokeLinecap="round" aria-hidden="true" className="shrink-0 text-mostaza"><path d="m5 12 5 5 9-10" /></svg>
       {message}

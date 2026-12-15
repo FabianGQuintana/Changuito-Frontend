@@ -85,6 +85,12 @@ Sin cambio visual. Es la base de todo lo demás.
 - Pendiente de esta fase, movido a donde corresponde: `AdminSidebar` en `vidrio-tinta` (el fondo del admin es opaco y no hay nada que desenfocar; va en la fase 6) y `view-transition-name: site-header` (va en la fase 5 junto con las transiciones).
 - Verificado en claro y oscuro, en desktop y mobile, con un usuario de prueba local: la navbar desenfoca al scrollear, la hoja de Perfil abre y cierra, y Escape cierra el menú de cuenta.
 
+**Fase 3 (hecha en `feature/glass-overlays`):**
+- `Modal` (y con él `FormDialog`, `ConfirmButton` y los demás) en `vidrio-denso` con radio 20px; el scroll interno quedó en un contenedor para que el vidrio no se desplace. `::backdrop` con `--velo-modal` y desenfoque de 6px (sin desenfoque con `prefers-reduced-transparency`).
+- `Toast` en `vidrio-tinta`. `ListsView` dejó su copia del toast y usa `ui/Toast` (hallazgo A9 resuelto).
+- Las animaciones de entrada del modal y del toast pasaron de `both` a `backwards`, por el hallazgo de la fase 2.
+- Verificado en el navegador: modal de crear lista (claro), de eliminar (oscuro) y toast, con un usuario de prueba local. No probados en pantalla: `FormDialog` del admin y `ReportPriceModal`, que usan el mismo `Modal`.
+
 ### Fase 1 · Vidrio y fondo ambiental (S) · `feature/glass-foundation`
 1. Capa ambiental en `layout.tsx` (un `div` `fixed`, `-z-10`, `pointer-events-none`) con los tres degradados de `DESIGN.md`, uno por tema; a mitad de intensidad en `/admin`.
 2. Utilidades en `globals.css`: `.vidrio`, `.vidrio-denso`, `.vidrio-marca`, `.vidrio-tinta`. Cada una con su `::before` para el desenfoque, el borde de luz y la sombra.
