@@ -1,0 +1,224 @@
+# Plan de rediseño v2: marca, landing y refinamiento
+
+Segunda vuelta sobre el rediseño de `plan-rediseno-visual.md` (fases 0 a 7, ya hechas). Objetivo: una app más minimalista y elegante, con identidad propia (logo), una landing que cuente la historia de Changuito con el scroll, íconos profesionales, una paleta afinada y una navbar más liviana.
+
+Referencias: `DESIGN.md`, https://swell-soda.framer.website/ y https://cova.framer.ai/.
+
+---
+
+## 1. Análisis del estado actual
+
+### Botones e interacciones
+Son pesados para el tono que buscamos:
+
+- **Botones de acción.** `.btn-primario` y `.btn-acento` tienen un "labio" (sombra sólida de 3px) y bajan 2px al presionar. Parecen teclas de juego, no la acción sobria de una app minimalista.
+- **Tarjetas.** `.list-card` sube 2px, se le marca el borde y gana sombra. Además el ícono rota -8° y escala 1.08 con rebote (`cubic-bezier(.3, 1.6, …)`).
+- **Restos sin uso.** `.btn-pop` (rebote al pasar el mouse) ya no se usa y queda como deuda.
+- **Hovers sueltos.** Hay 97 hovers escritos a mano en los componentes, con valores distintos: `hover:bg-hundido` (23), `hover:bg-white/10` (12), `hover:underline` (10), `hover:border-marca` (8), `hover:scale-110` y otros. No hay una regla única.
+
+### Íconos
+- **Base.** `components/ui/Icons.tsx` tiene 25 íconos propios con trazo de 2px.
+- **SVG sueltos.** Hay otros 20 `<svg>` repartidos en 10 componentes (Navbar, MobileTabBar, AccountMenu, LoginForm, RegisterForm, Toast, ListsView, RetailMap, AdminSidebar y AdminMobileBar).
+- **Emojis y glifos.** El botón de tema usa ☀️/🌙. El admin usa los glifos `←` y `→` como íconos ("← Volver a la app", "← Anterior", "Siguiente →").
+- **Logo.** El de la navbar es un carrito genérico de trazo (`CartIcon`) y no tiene relación con el personaje.
+
+### Logo
+No existe. La identidad real es el **personaje animado** de `components/auth/Changuito.tsx`:
+- Cuerpo de carrito mostaza/dorado (`#F6AB32`) con el respaldo naranja (`#EA6226`).
+- Dos ojos que miran, parpadean y se cierran.
+- Patas con ruedas negras de centro mostaza.
+
+Ese personaje es la base del logo.
+
+### Navbar
+- Barra completa de vidrio verde (`vidrio-marca`) de 64px.
+- Links con fondo al hover.
+- "Hola, Prueba" con avatar y flecha.
+- Emoji de tema.
+- Visualmente pesa: ocupa todo el ancho con el color más fuerte de la paleta.
+
+Las dos referencias usan una **cápsula flotante clara**, con poco contenido y un único botón destacado.
+
+### Landing (home)
+- Hero en bloque verde con patrón de puntos, titular, dos CTA y el changuito chico (`w-44`) a la derecha.
+- Después: estadísticas, tres tarjetas de funciones y "Cómo funciona en 3 pasos".
+- Es correcta pero plana. El personaje, que es lo más memorable, está en segundo plano.
+
+### Paleta
+La base es buena y se mantiene: verde `#085A2E`, mostaza `#E7B466`, naranja, crema y lienzo. Lo que falta:
+- **Escalas.** Solo hay tonos sueltos, sin escalas (50 a 900) que permitan fondos de capítulo, tintes y estados sin inventar valores.
+- **Lienzo.** El lienzo claro `#F0E6DA` es algo turbio. Un crema más limpio daría más aire.
+- **Colores sueltos.** El dorado y el naranja del personaje (`#F6AB32` y `#EA6226`) no son tokens: viven sueltos en `Changuito.tsx`.
+
+### Usabilidad (a confirmar con un recorrido en la Fase 7)
+- **Botones en el hero.** Compiten dos o tres botones del mismo peso.
+- **Admin.** La paginación y el "volver" usan glifos sin ícono ni etiqueta accesible consistente.
+- **Navbar.** El saludo "Hola, X" ocupa espacio en desktop sin aportar.
+- **Estados vacíos y carga.** Hay que revisar que cada uno tenga una próxima acción clara y feedback en el botón.
+
+---
+
+## 2. Qué tomamos de cada referencia
+
+| Referencia | Idea | Cómo la adaptamos |
+|---|---|---|
+| Swell | **Sección fijada** (sticky) con un producto en el centro que rota mientras cambian los capítulos; el **fondo cambia de color** por capítulo; contador `01 / 04` | El changuito fijo en el centro; cada capítulo es un paso del uso (armar, comparar, ubicar, ahorrar) con su tinte de fondo y contador |
+| Swell | Titular grande con mucho peso tipográfico y mucho aire | Hero con titular de 56–80px, una sola línea de apoyo, un CTA |
+| Cova | **El objeto viaja** entre secciones y "aterriza" en una tarjeta | El changuito baja desde el hero y termina dentro de la tarjeta del CTA final |
+| Cova | **Banda en movimiento** (marquee) que separa secciones | Banda "Armá · Compará · Ahorrá · Corrientes" con el ícono del logo |
+| Ambas | **Navbar en cápsula flotante**, clara, con un solo botón destacado redondo | Nueva navbar (Fase 5) |
+| Ambas | Botones redondeados tipo píldora, a veces con flecha en un círculo | Variante `btn-cta` para el hero y la landing |
+
+Lo que **no** tomamos: el tono ruidoso de Swell (stickers, colores saturados que cambian toda la página) ni las fotos de stock de Cova. Changuito sigue siendo calmo; el color fuerte aparece solo en la landing.
+
+---
+
+## 3. Decisiones de diseño
+
+### Botones sobrios (reemplaza el "labio")
+- **Hover.** Solo cambia el color de fondo, 4–6% más oscuro (en oscuro, más claro), en 120ms. Sin desplazamiento, sin escala y sin sombra nueva.
+- **Al presionar.** `scale(.98)` en 80ms. Esa es toda la respuesta física.
+- **Foco.** El anillo `foco` actual, sin cambios.
+- **Variantes.**
+  - `btn-primario` y `btn-acento` pierden el labio.
+  - Nueva `btn-cta`: píldora con flecha en un círculo, solo para la landing.
+  - `btn-secundario` y `btn-fantasma`: hover a un tinte apenas visible (`tinte-marca` al 60%).
+- **Tarjetas.** Al hover solo cambia el borde (`linea` → `linea-fuerte`). Desaparecen la elevación, la rotación y el rebote del ícono.
+- **Regla en `DESIGN.md`.** "Un hover cambia un solo atributo (color de fondo, color de texto o borde), nunca la posición ni el tamaño."
+- **Limpieza.** Los 97 hovers sueltos se unifican en 4 utilidades: `hover-tinte`, `hover-texto`, `hover-borde` y `hover-sobre-marca`. Se borra `.btn-pop`.
+
+### Íconos
+- **Librería.** Recomendación: **`lucide-react`** (licencia ISC, trazo uniforme, cada ícono se importa por separado y no suma peso extra). Todos en trazo **1.75px**, tamaños 16/18/20/24.
+- **Envoltorio.** `components/ui/Icons.tsx` pasa a reexportar Lucide con los nombres actuales (`PlusIcon`, `TrashIcon`…), así los componentes no cambian sus imports.
+- **Excepción.** La estrella llena de las reseñas sigue siendo propia.
+- **Emojis.** Sol y luna pasan a íconos; flechas de texto a `ArrowLeft` y `ArrowRight`; los 20 `<svg>` sueltos se mudan a `Icons.tsx`.
+- **Regla en `DESIGN.md`.** "Cero emojis en la interfaz; los íconos son decorativos (`aria-hidden`) salvo en botones solo-ícono, que llevan `aria-label`."
+- **Alternativa sin dependencia nueva.** Redibujar los íconos propios a 1.75px siguiendo Lucide. Es más trabajo y el resultado es igual, así que no la recomiendo.
+
+### Logo
+Se deriva del personaje, simplificado a formas planas:
+
+- **Isotipo** (de 16px a 512px).
+  - El carrito de frente: el cuerpo trapezoidal en dorado y el respaldo naranja como una sola franja.
+  - Los dos ojos como medias lunas, sin pupila en tamaños chicos.
+  - Las ruedas como dos círculos.
+  - Sin patas ni contornos.
+  - Retícula de 24 unidades para que se lea nítido a 16px.
+- **Versiones del isotipo.**
+  - A color (sobre claro).
+  - Sobre verde (los ojos van crema).
+  - Monocromo `currentColor` (para usarlo en la navbar y el admin).
+- **Logotipo.** "Changuito" en Bricolage Grotesque (la tipografía de títulos), peso 800 y tracking -2%. Va al lado del isotipo con una separación de media altura de x.
+- **Animación del logo.**
+  - Parpadeo cada ~6s y los ojos que siguen el puntero en hover, solo en la navbar de escritorio.
+  - Con movimiento reducido, estático.
+  - Reutiliza las clases `cart-blink` y `cart-look` existentes.
+- **Archivos.**
+  - `components/brand/Logo.tsx` (`<Logo variant="color|sobre-marca|mono" withWordmark animated />`).
+  - `app/icon.svg` (favicon).
+  - `app/apple-icon.png` (180px).
+  - `public/brand/` con el SVG del isotipo y del lockup.
+  - Opcional: `opengraph-image` con el logo.
+- **Tokens nuevos.** `--logo-dorado` (`#F6AB32`) y `--logo-naranja` (`#EA6226`), usados también por `Changuito.tsx`.
+
+### Paleta afinada (misma línea, no colores nuevos)
+- **Escalas.** `verde-50…900` y `mostaza-50…900`, generadas en OKLCH a partir de los valores actuales. `#085A2E` queda como `verde-700` y `#E7B466` como `mostaza-300`.
+- **Lienzo claro.** Pasa de `#F0E6DA` a un crema más limpio (alrededor de `#F6F1EA`). `hundido` queda en `#EFE7DC` para los fondos internos.
+- **Lienzo oscuro.** Un verde-negro algo más profundo (alrededor de `#101612`), con el `papel` un escalón arriba para separar sin bordes.
+- **Naranja.** Sigue solo para avisos y peligro. En la landing, el naranja del logo se usa únicamente dentro del personaje.
+- **Contraste.** Se mide igual que en las fases anteriores: texto ≥ 4.5:1 y texto grande e íconos ≥ 3:1, en claro y oscuro. Ningún token se cambia sin medir.
+
+### Navbar
+- **Forma.**
+  - Cápsula **flotante**, separada 12px del borde superior, de ancho máximo 1120px, 56px de alto y radio completo.
+  - Vidrio **claro** (`vidrio-denso`, en lugar del verde) y una sombra muy leve.
+  - El verde deja de cubrir todo el ancho.
+- **Contenido.**
+  - Izquierda: logo animado.
+  - Centro: tres o cuatro links con un **indicador** que se desliza bajo el link activo (sin fondos de hover; el hover solo oscurece el texto).
+  - Derecha: botón de tema (ícono), avatar (sin el "Hola, X"; el nombre va en el menú) y, si no hay sesión, "Ingresar" (fantasma) y "Crear cuenta" (`btn-primario` chico).
+- **Al bajar.** A partir de 80px de scroll, la cápsula se achica a 48px y gana un poco de opacidad. Usa animaciones ligadas al scroll de CSS. Donde no hay soporte, queda fija sin achicarse.
+- **Mobile.** Se mantiene la barra inferior y la cabecera queda solo con el logo y el avatar. Así la navegación en el celular no cambia de lugar.
+
+### Hero y landing con scrollytelling ("El viaje del changuito")
+1. **Hero (100vh).**
+   - Contenido:
+     - Titular grande: "Armá tu lista. Compará. Ahorrá." (56–80px).
+     - Una línea de apoyo.
+     - **Un** CTA `btn-cta` ("Comparar mi compra") y un link secundario de texto ("Ver el mapa").
+   - El changuito grande (360–420px) entra con la animación `cart-hop` y queda mirando alrededor.
+   - Fondo crema con un halo verde suave, sin patrón de puntos.
+2. **Sección fijada, de unos 4 pantallas de alto: 4 capítulos con contador `01 / 04`.** El changuito queda en el centro y cambia de estado; el fondo pasa por los tintes de las escalas nuevas.
+
+   | Capítulo | Texto | El changuito | Fondo |
+   |---|---|---|---|
+   | 01 Armá tu lista | Agregá tus productos habituales | Caen 3–4 íconos de productos dentro del carrito | crema |
+   | 02 Compará | Calculamos el total en cada súper | Aparecen 3 etiquetas de precio a su alrededor y la más barata se resalta | verde-50 |
+   | 03 Ubicá | Mirá el más cercano y su horario | Las ruedas giran y avanza sobre una línea con un pin | mostaza-50 |
+   | 04 Ahorrá | Sabé cuánto ahorrás antes de salir | Ojos de alegría y un contador que sube hasta un monto de ejemplo | verde-700 (texto crema) |
+
+3. **Banda en movimiento.** El isotipo se alterna con "Armá · Compará · Ahorrá · Corrientes". Se detiene con movimiento reducido.
+4. **Datos en vivo.** Las estadísticas actuales, más grandes y con números que cuentan hacia arriba al entrar en pantalla.
+5. **Funciones.** Las tres tarjetas actuales con el nuevo estilo sobrio.
+6. **Cierre.** Tarjeta verde con el CTA final. El changuito "aterriza" adentro (en la idea de Cova): el mismo personaje del hero viaja con el scroll hasta este lugar.
+7. **Pie.** El actual, con el logo nuevo.
+
+**Técnica (sin librerías de animación pesadas):**
+- **Base.** Animaciones ligadas al scroll en CSS (`animation-timeline: view()` / `scroll()`) más `position: sticky`. Solo se anima `transform`, `opacity` y `clip-path`.
+- **Capítulo activo.** Un hook chico con `IntersectionObserver` cambia el estado del changuito (`idle` → `happy`) y el contador. No se agrega GSAP, Lenis ni Framer Motion.
+- **Sin soporte** (Firefox sin la bandera) **y con movimiento reducido.** Los capítulos se muestran apilados como secciones normales, cada una con su ilustración fija. El contenido es el mismo.
+- **Mobile.** La sección fijada se acorta (unas 2.5 pantallas). Si se traba en un equipo de gama media, se muestra apilada.
+- **Rendimiento.** Ningún `backdrop-filter` dentro de la sección fijada. Un solo SVG del personaje se reutiliza. Las imágenes de productos son íconos, no fotos.
+- **Accesibilidad.** Cada capítulo es un `<section>` con su `<h2>` real y el texto existe en el HTML aunque la animación no corra. Las ilustraciones van con `aria-hidden`. No hay contenido que solo se vea animado.
+
+### Usabilidad
+- **Un CTA principal por vista.** Aplicarlo de verdad en hero, listas y comparar.
+- **Botones que guardan.** Muestran un spinner y el texto "Guardando…" y no se pueden apretar dos veces.
+- **Estados vacíos.** Siempre una ilustración chica del changuito, una frase y una acción.
+- **Navegación.**
+  - Links "volver" consistentes, con ícono y texto.
+  - Paginación del admin con `aria-label`.
+  - Un link "Saltar al contenido".
+- **Áreas táctiles.** Revisar las de 44px en mobile (pasos de cantidad, filtros y chips).
+- **Recorrido.** Antes de tocar nada, hacer uno de punta a punta (visitante → comparar → registrarse → crear lista → comparar lista → mapa) y anotar las fricciones. Esta lista se ajusta con eso.
+
+---
+
+## 4. Fases
+
+Ramas apiladas sobre `feature/redesign-admin`, una por fase, con commits Conventional en inglés. Cada fase cierra con `npm run lint`, `npm run build`, verificación en el navegador en claro, oscuro y mobile, y una nota de resultados al final de este archivo.
+
+| Fase | Rama | Contenido | Depende de |
+|---|---|---|---|
+| 1 · Paleta afinada | `feature/palette-refine` | Escalas `verde` y `mostaza` en OKLCH, lienzo y hundido nuevos, tokens del logo, contraste medido, `DESIGN.md` actualizado | — |
+| 2 · Interacciones sobrias | `feature/calm-interactions` | Botones sin labio, `btn-cta`, tarjetas sin elevación, 4 utilidades de hover que reemplazan los 97 sueltos, se borra `.btn-pop` | 1 |
+| 3 · Íconos | `feature/icon-system` | `lucide-react` detrás de `Icons.tsx`, 0 emojis, 0 glifos usados como íconos, los SVG sueltos centralizados | 2 |
+| 4 · Logo | `feature/brand-logo` | `Logo.tsx` (3 variantes, animado), favicon, apple-icon, `public/brand/`, uso en el pie, login y admin | 1, 3 |
+| 5 · Navbar | `feature/floating-navbar` | Cápsula flotante clara, indicador deslizante, achique al bajar, cabecera mobile simplificada | 4 |
+| 6 · Landing | `feature/landing-story` | Hero nuevo, sección fijada con 4 capítulos, banda en movimiento, estadísticas animadas, cierre con aterrizaje, alternativas apiladas | 4, 5 |
+| 7 · Usabilidad | `feature/usability-pass` | Recorrido completo, CTA único por vista, estados de carga y vacíos, saltar al contenido, áreas táctiles | 2, 3 |
+| 8 · Control de calidad | — | Lint y build, contraste, métricas, Lighthouse (rendimiento ≥ 90 en mobile para la home), prueba con movimiento reducido, notas finales | todas |
+
+### Métricas de cierre
+- Emojis en la interfaz: **0**. SVG fuera de `Icons.tsx`, `Logo.tsx` y `Changuito.tsx`: **0**.
+- Hovers que mueven o escalan: **0** (sin `translate` ni `scale` en `:hover`).
+- Clases `hover:` sueltas: de 97 a menos de 15 (las que queden tienen motivo anotado).
+- Colores hex fuera de `globals.css`, `Logo.tsx` y `Changuito.tsx`: **0**.
+- Home: LCP < 2.5s y CLS < 0.05 en mobile simulado.
+
+### Notas de resultados
+
+**Fase 1 · Paleta afinada (hecha, en `feature/palette-refine`):**
+- Escalas `verde-50…900` y `mostaza-50…900` en OKLCH, generadas con un script propio (sin dependencia nueva). `verde-700` y `mostaza-300` quedan clavados en los tonos de marca de siempre (`#085A2E` y `#E7B466`); el resto son vecinos más claros u oscuros con el chroma recortado en los extremos para que `50`/`100` sean tintes sutiles, no verdes o mostazas saturados. Registradas en `@theme inline`, así que ya existen como utilidades (`bg-verde-50`, `text-mostaza-700`, etc.) para cuando la fase 6 las use.
+- Lienzo claro: `#F0E6DA` → `#F6F1EA` (menos amarillo); `hundido` deja de ser igual al lienzo y pasa a `#EFE7DC`, para que los fondos internos (chips, esqueletos) se distingan del fondo de página. `linea-fuerte`, `linea-vacio`, `divisor`, `cabecera-suave` y `fila-hover` se retocaron en la misma dirección.
+- Lienzo oscuro: `#141B16` → `#101612`, más profundo, para separar mejor del `papel` (`#1D2620`), que no cambió.
+- Tokens nuevos `logo-dorado` (`#F6AB32`) y `logo-naranja` (`#EA6226`): antes eran constantes sueltas en `Changuito.tsx`, ahora el componente los lee de `app/globals.css` por `var()`, para que el logo de la fase 4 comparta los mismos valores.
+- Contraste medido (ver detalle en `DESIGN.md`): todos los pares texto/fondo que tocó esta fase mejoraron o se mantuvieron igual; ninguno bajó de 4.5:1 (texto) o 3:1 (texto grande).
+- `npm run lint` (0 errores, 9 avisos ya existentes) y `npm run build` pasan. Verificado en el navegador: home en claro y oscuro (lienzo, tarjetas y el changuito con sus colores vía tokens).
+- No hecho: todavía no se tocó ningún componente más allá de `Changuito.tsx` (los botones, tarjetas e íconos son las fases 2 y 3). Tampoco se revisó el admin ni las pantallas con datos, que dependen del backend.
+
+### Riesgos
+- **Animaciones ligadas al scroll.** Hay soporte en Chrome, Edge y Safari reciente; no en Firefox estable. Mitigación: la alternativa apilada es una versión completa, no un parche.
+- **Lienzo claro nuevo.** Cambiarlo toca todas las pantallas. Se mide el contraste del texto suave y del vidrio antes de cerrar la Fase 1.
+- **`lucide-react`.** Es una dependencia nueva y se agrega al `package.json`. El `package-lock.json` sí cambiará legítimamente en esa fase y habrá que incluirlo en ese commit.
+- **Contenido de la landing.** El monto de ahorro del capítulo 4 es de ejemplo y tiene que decirlo ("por ejemplo"), para no presentarlo como un dato real.

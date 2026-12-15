@@ -184,7 +184,28 @@ El movimiento es corto y explica qué cambió: el contenido nuevo sube 12px y ap
 
 ## Colores
 
-La paleta no cambia: son los mismos valores que hoy están en `app/globals.css`. Lo nuevo es una **capa semántica**: cada rol tiene un solo nombre y dos valores, uno por tema, así un componente escribe `bg-papel text-tinta` en lugar de `bg-white dark:bg-superficie text-texto dark:text-noche-texto`.
+La paleta no cambia de línea: sigue siendo verde, mostaza, naranja y crema. Hay una **capa semántica**: cada rol tiene un solo nombre y dos valores, uno por tema, así un componente escribe `bg-papel text-tinta` en lugar de `bg-white dark:bg-superficie text-texto dark:text-noche-texto`. Y hay dos **escalas** (rediseño v2, fase 1), pensadas para fondos de capítulo, tintes y estados sin inventar valores sueltos.
+
+### Escalas (absolutas, no cambian con el tema)
+Generadas en OKLCH a partir de los tonos de marca, que quedan fijos en un escalón: `verde-700` es el `#085A2E` de siempre y `mostaza-300` es el `#E7B466` de siempre. `50` es casi blanco con apenas un tinte; `900` es casi negro.
+
+| Escalón | `verde` | `mostaza` |
+|---|---|---|
+| 50 | `#ECF9EF` | `#FCF4E9` |
+| 100 | `#DCEDE0` | `#F1E6D8` |
+| 200 | `#C0D8C6` | `#DECFB9` |
+| 300 | `#83CB98` | `#E7B466` ← tono de marca |
+| 400 | `#64AB7A` | `#BF8E3F` |
+| 500 | `#458C5C` | `#A0701A` |
+| 600 | `#287143` | `#845600` |
+| 700 | `#085A2E` ← tono de marca | `#693C00` |
+| 800 | `#004019` | `#4F2800` |
+| 900 | `#002A09` | `#361500` |
+
+Uso previsto: `verde-50` y `mostaza-50` como fondo de capítulo en la landing (fase 6); el resto, para estados y gráficos que necesiten más de un tono de la misma familia. No reemplazan a los tokens semánticos (`marca`, `acento`…), que siguen siendo la referencia para componentes.
+
+### Tokens del logo
+`logo-dorado` (`#F6AB32`) y `logo-naranja` (`#EA6226`) son los colores del personaje Changuito (el cuerpo del carrito y su respaldo). Antes vivían sueltos como constantes en `Changuito.tsx`; ahora son tokens para que el logo (fase 4) los comparta.
 
 ### Marca y acento
 | Rol | Claro | Oscuro | Uso |
@@ -201,15 +222,15 @@ La paleta no cambia: son los mismos valores que hoy están en `app/globals.css`.
 ### Superficies
 | Rol | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `lienzo` | `#F0E6DA` | `#141B16` | Fondo de toda la app |
+| `lienzo` | `#F6F1EA` | `#101612` | Fondo de toda la app |
 | `papel` | `#FFFFFF` | `#1D2620` | Inputs, tablas, menús, celdas sticky |
 | `papel-suave` | blanco 80% | `#1D2620` 82% | Tarjetas y paneles de contenido |
-| `hundido` | `#F0E6DA` | `#29342C` | Fondos internos: chips de ícono, esqueletos, hover de filas |
+| `hundido` | `#EFE7DC` | `#29342C` | Fondos internos: chips de ícono, esqueletos, hover de filas |
 | `tinte-marca` | `#E6EFEA` | `#293E31` | Selección, ícono de tarjeta, hover de fantasma |
 | `tinte-acento` | `#FAF0E0` | `#393A2A` | Precio de referencia, "sugerido" |
 | `tinte-alerta` | `#FAEBE4` | `#433B2D` | Reportes, errores suaves |
 | `linea` | tinta suave 18% | crema 9% | Bordes de tarjeta y divisores (se adapta sobre vidrio) |
-| `linea-fuerte` | `#DED2C4` | `#3A473D` | Bordes de inputs y controles |
+| `linea-fuerte` | `#E2D7C9` | `#3A473D` | Bordes de inputs y controles |
 
 ### Texto
 | Rol | Claro | Oscuro | Contraste sobre lienzo |
@@ -222,6 +243,7 @@ La paleta no cambia: son los mismos valores que hoy están en `app/globals.css`.
 - La mostaza sobre verde da **4.4:1**: solo para texto de 18px o más, o en negrita de 14px o más.
 - Sobre el lienzo con las manchas ambientales, `tinta-suave` se mantiene en 4.7:1 o más en claro (peor caso medido, bajo la mancha verde) y en 6.6:1 o más en oscuro. Por eso las manchas claras son tan suaves; con las opacidades del primer borrador (verde 12%) bajaba a 4.3:1.
 - La navbar de vidrio verde necesita **88%** de opacidad en claro para que los links crema queden en 4.8:1 o más sobre una tarjeta blanca; en oscuro alcanza con 72%.
+- **Rediseño v2, fase 1 (lienzo nuevo).** `tinta` sobre el lienzo claro nuevo (`#F6F1EA`) da 12.1:1 y `tinta-suave` 5.7:1 (antes 11.0:1 y 5.2:1); sobre el lienzo oscuro nuevo (`#101612`) dan 14.8:1 y 8.6:1 (antes 14.1:1 y 7.3:1). El verde de marca sobre el lienzo claro nuevo queda en 7.4:1. Todos mejoran o se mantienen: el cambio de tono no perjudicó ningún texto.
 
 ## Vidrio (glassmorphism)
 

@@ -26,6 +26,37 @@
   --color-menta: #74D29C;
   --color-naranja-claro: #F29B66;
 
+  /* Dorado y naranja del personaje Changuito: antes vivían sueltos en Changuito.tsx */
+  --color-logo-dorado: #F6AB32;
+  --color-logo-naranja: #EA6226;
+
+  /*
+   * Escalas de verde y mostaza (fase 1 del rediseño v2), en OKLCH, mismo tono que la marca.
+   * El 700 de verde y el 300 de mostaza son los tonos de marca de siempre (#085A2E y #E7B466):
+   * no cambian de valor, solo ganan vecinos más claros y más oscuros para fondos de capítulo,
+   * tintes y estados. Son absolutas (no cambian con el tema), como el resto de las escalas de Tailwind.
+   */
+  --color-verde-50: #ECF9EF;
+  --color-verde-100: #DCEDE0;
+  --color-verde-200: #C0D8C6;
+  --color-verde-300: #83CB98;
+  --color-verde-400: #64AB7A;
+  --color-verde-500: #458C5C;
+  --color-verde-600: #287143;
+  --color-verde-700: #085A2E;
+  --color-verde-800: #004019;
+  --color-verde-900: #002A09;
+  --color-mostaza-50: #FCF4E9;
+  --color-mostaza-100: #F1E6D8;
+  --color-mostaza-200: #DECFB9;
+  --color-mostaza-300: #E7B466;
+  --color-mostaza-400: #BF8E3F;
+  --color-mostaza-500: #A0701A;
+  --color-mostaza-600: #845600;
+  --color-mostaza-700: #693C00;
+  --color-mostaza-800: #4F2800;
+  --color-mostaza-900: #361500;
+
   /* Tipografías */
   --font-sans: var(--font-inter), sans-serif;
   --font-titulo: var(--font-jakarta), sans-serif;
@@ -37,18 +68,19 @@
  * Los valores de esta fase son los mismos que tenían las clases `x dark:y` que reemplazan.
  */
 :root {
-  --lienzo: #F0E6DA;
-  --lienzo-suave: #F7F3EE;
+  /* Fase 1 (rediseño v2): lienzo más limpio, menos amarillo que el original (#F0E6DA) */
+  --lienzo: #F6F1EA;
+  --lienzo-suave: #FAF7F2;
   --papel: #FFFFFF;
-  --hundido: #F0E6DA;
+  --hundido: #EFE7DC;
   --resalte: #FFFFFF;
-  --cabecera: #F7F1EA;
-  --cabecera-suave: #F7F1EA;
-  --fila-hover: #FBF8F3;
+  --cabecera: #FAF7F2;
+  --cabecera-suave: #FAF6F0;
+  --fila-hover: #FCFAF6;
   --linea: rgb(86 98 90 / .18);
-  --linea-fuerte: #DED2C4;
-  --linea-vacio: #C9B79F;
-  --divisor: #EEE5DA;
+  --linea-fuerte: #E2D7C9;
+  --linea-vacio: #CDBCA5;
+  --divisor: #F1E9DE;
   --tinta: #243129;
   --tinta-suave: #56625A;
   --fondo-tinta: #243129;
@@ -108,8 +140,9 @@
 
 .dark {
   color-scheme: dark;
-  --lienzo: #141B16;
-  --lienzo-suave: #141B16;
+  /* Fase 1 (rediseño v2): lienzo algo más profundo que el original (#141B16), para separar mejor del papel */
+  --lienzo: #101612;
+  --lienzo-suave: #101612;
   --papel: #1D2620;
   --hundido: #29342C;
   --resalte: #29342C;
