@@ -4,6 +4,8 @@ name: Changuito
 description: "Lenguaje visual de Changuito: un comparador de precios cálido y tranquilo sobre lienzo crema (claro) o noche verdosa (oscuro), con vidrio esmerilado para la navegación y las capas flotantes, papel translúcido para el contenido, una sola acción verde por vista, mostaza como chispa y movimiento breve que explica qué cambió."
 inspiration: "Estructura inspirada en el análisis de Todoist de getdesign.md (https://getdesign.md/design-md/todoist). La paleta, los componentes y las reglas son propios de Changuito."
 
+> **Nota (rediseño v2).** Este bloque es el spec original de la primera pasada del rediseño y quedó congelado como estaba entonces. Varios valores ya no son los actuales — `crema` y `hundido` cambiaron en la fase 1, y `marca-labio`/`acento-labio`/`shadows.labio` se eliminaron en la fase 2 (ver "Colores" y "Elevación y profundidad" más abajo, que sí se mantienen al día). Se deja así en vez de reescribirlo entero para no inflar cada fase con una migración mecánica de un documento de referencia.
+
 # Tokens base (ya existen en app/globals.css, no cambian de valor)
 palette:
   verde: "#085A2E"
@@ -169,14 +171,14 @@ La interfaz se divide en dos materiales:
 - **Vidrio** para lo que *acompaña* al contenido: navegación, barras, menús, modales, hojas, avisos y paneles sobre el mapa. Es translúcido, desenfoca lo que pasa por debajo y tiene un filo de luz arriba.
 - **Papel** para lo que *es* contenido: tarjetas de listas, comparaciones, estadísticas, tablas. Las tarjetas usan `papel-suave` (casi opaco, apenas toma el color del ambiente); todo lo que se superpone o se pega al borde (menús, modales, celdas y cabeceras sticky, inputs, tablas) usa `papel` opaco. Ninguno lleva desenfoque (por rendimiento y por lectura).
 
-Contra esa calma hay una sola cosa fuerte por vista: la **acción verde** (`#085A2E`), dibujada como una tecla con un labio verde oscuro debajo. La **mostaza** (`#E7B466`) es la chispa: el carrito del logo, el avatar, el CTA sobre el hero verde, el número de un paso. El **naranja** avisa (reportes pendientes, eliminar, precio a revisar) y nunca decora.
+Contra esa calma hay una sola cosa fuerte por vista: la **acción verde** (`#085A2E`). La **mostaza** (`#E7B466`) es la chispa: el carrito del logo, el avatar, el CTA sobre el hero verde, el número de un paso. El **naranja** avisa (reportes pendientes, eliminar, precio a revisar) y nunca decora.
 
 El movimiento es corto y explica qué cambió: el contenido nuevo sube 12px y aparece, lo que se va baja y se desvanece más rápido, al navegar hacia adentro la página se desliza a la izquierda y al volver, a la derecha. Changuito, el carrito animado, es el único que se permite jugar.
 
 **Rasgos clave**
 - Lienzo cálido con manchas ambientales difusas, iguales en los dos temas pero con otra intensidad.
 - Vidrio para la navegación y las capas flotantes, papel para el contenido.
-- Una sola acción verde por vista, con labio táctil; la mostaza como chispa, el naranja solo para avisar.
+- Una sola acción verde por vista; la mostaza como chispa, el naranja solo para avisar.
 - Selección con tintes suaves (verde, mostaza, naranja), no con bordes gruesos.
 - Títulos en Plus Jakarta Sans 800 con tracking negativo; textos en Inter, en tinta suave.
 - Radios: 6 (chips), 10 (controles), 16 (tarjetas), 20 (modales y hojas), 24 (hero).
@@ -213,7 +215,6 @@ Uso previsto: `verde-50` y `mostaza-50` como fondo de capítulo en la landing (f
 | `marca` | `#085A2E` verde | `#74D29C` menta | Links, íconos activos, cifras, foco, pestaña activa |
 | `marca-relleno` | `#085A2E` | `#085A2E` | Fondo del botón primario (texto blanco 8.4:1) |
 | `marca-hover` | `#06401F` | `#0A6B37` | Hover del botón primario |
-| `marca-labio` | `#06401F` | `#04301A` | Labio inferior del botón primario |
 | `acento` | `#E7B466` mostaza | `#E7B466` | CTA sobre el hero, avatar, logo, número de paso |
 | `sobre-acento` | `#06401F` | `#06401F` | Texto sobre mostaza (6.3:1) |
 | `alerta` | `#A9461A` | `#F29B66` | Texto de error, eliminar, precio a revisar |
@@ -331,10 +332,10 @@ Las áreas táctiles miden 44px como mínimo (64px en la barra inferior).
 |---|---|---|
 | Plano | Tinte, sin sombra | Chips, selección, esqueletos |
 | Papel | `papel-suave` o `papel` + `linea` + `sombra.papel` | Tarjetas, paneles, inputs |
-| Elevado | `sombra.elevar` + `translateY(-2px)` | Hover de tarjetas que se pueden tocar |
 | Vidrio | `vidrio*` + `sombra.vidrio` | Navbar, barra inferior, paneles del mapa |
 | Flotante | `vidrio-denso` + `sombra.flotante` | Modales, menús, hojas, toast |
-| Labio | `sombra.labio` | Botón primario y CTA mostaza (al presionar baja 2px y el labio se achica) |
+
+**Rediseño v2, fase 2:** se quitaron los niveles "Elevado" y "Labio". Una tarjeta ya no sube ni gana sombra al pasar el mouse (solo cambia el color del borde) y un botón ya no tiene una sombra sólida debajo que se achica al presionar. Ver la regla de interacción, más abajo.
 
 ## Formas
 
@@ -375,8 +376,8 @@ Las áreas táctiles miden 44px como mínimo (64px en la barra inferior).
 | Navegación adelante/atrás | "Entré / volví" | Slide de 48px con fundido, 400ms; la navbar queda fija (`view-transition-name`) |
 | Morph | "Es lo mismo, más grande" | Tarjeta de lista → título del detalle; tarjeta de comercio → cabecera del comercio |
 | Fundido cruzado | "Mismo lugar, otro contenido" | Filtros de comparar, radio de búsqueda, pestañas del admin |
-| Hover de tarjeta | "Se puede tocar" | `translateY(-2px)` + `sombra.elevar`, 200ms |
-| Presionar | "Lo toqué" | `translateY(2px)` y el labio baja a 1px, 120ms |
+| Hover de tarjeta | "Se puede tocar" | Solo el borde pasa a `marca` al 40%, 200ms (rediseño v2: sin elevación ni sombra) |
+| Presionar | "Lo toqué" | `scale(.98)`, 80ms (rediseño v2: ya no hay labio que se achique) |
 | Modal | "Una capa arriba" | Velo con `blur 0→6px`; hoja con `scale(.97)→1` + aparecer, 280ms; salida en 160ms |
 | Hoja de mobile | "Viene de abajo" | `translateY(100%)→0`, 280ms `salir` |
 | Toast | "Pasó algo" | Sube 16px y aparece; se va bajando 8px |
@@ -390,6 +391,7 @@ Las áreas táctiles miden 44px como mínimo (64px en la barra inferior).
 4. No hay animaciones infinitas salvo Changuito y el brillo del esqueleto.
 5. Con `prefers-reduced-motion: reduce` se quita el desplazamiento y quedan solo los fundidos.
 6. `::view-transition { pointer-events: none }` para que los clics no se pierdan durante la animación.
+7. **Regla de interacción (rediseño v2, fase 2).** Un hover cambia **un solo atributo**: el color de fondo, el del texto o el del borde. Nunca la posición ni el tamaño: nada de `translateY`, `scale` ni sombra que crece al pasar el mouse. Al presionar, el único movimiento es `scale(.98)` en 80ms. Las 4 utilidades `hover-tinte`, `hover-texto`, `hover-borde` y `hover-sobre-marca` (`app/globals.css`) cubren los casos repetidos; el resto de los hovers de un componente (por ejemplo `hover:text-alerta`) ya cumplían la regla y se dejaron como estaban, para no arriesgar una reescritura mecánica de 97 clases por un cambio que no aportaba nada visualmente.
 
 ## Componentes
 
@@ -403,13 +405,15 @@ Las áreas táctiles miden 44px como mínimo (64px en la barra inferior).
 **`footer`**: sin fondo propio, solo una `linea` arriba y texto `meta` en `tinta-suave`.
 
 ### Botones
-**`boton-primario`**: la acción principal de la vista ("Crear nueva lista", "Comparar", "Guardar"). Verde, texto blanco, 10px, 44px de alto, con labio verde oscuro de 3px. Uno solo por vista.
+**`boton-primario`**: la acción principal de la vista ("Crear nueva lista", "Comparar", "Guardar"). Verde, texto blanco, 10px, 44px de alto. Uno solo por vista. Al hover, `marca-hover`; sin sombra ni labio.
 
-**`boton-acento`**: el CTA mostaza sobre el hero verde ("Armar lista y comparar"). 52px, labio mostaza oscuro.
+**`boton-acento`**: el CTA mostaza sobre el hero verde ("Armar lista y comparar"). 52px. Al hover, un escalón más oscuro de la escala (`mostaza-400`); sin sombra ni labio.
+
+**`boton-cta`**: variante de `boton-primario` o `boton-acento` para la landing. Forma de píldora, con un círculo translúcido (16% de `currentColor`) alrededor del ícono de flecha. Uno por sección como máximo.
 
 **`boton-secundario`**: "Cancelar", "Explorar mapa". Vidrio con `linea`, texto `tinta`.
 
-**`boton-fantasma`**: acciones de texto con flecha ("Ir a mis listas →"). Sin fondo, `marca`; al hover, `tinte-marca`.
+**`boton-fantasma`**: acciones de texto con flecha ("Ir a mis listas →"). Sin fondo, `marca`; al hover, `tinte-marca` al 60%.
 
 **`boton-peligro`**: "Eliminar lista". `alerta-relleno` con texto blanco. Solo dentro de un modal de confirmación.
 
@@ -454,7 +458,7 @@ Las áreas táctiles miden 44px como mínimo (64px en la barra inferior).
 
 ### Hacer
 - Usar siempre tokens semánticos (`bg-papel`, `text-tinta`, `border-linea`) en lugar de pares `x dark:y`.
-- Una sola acción verde por vista, con labio.
+- Una sola acción verde por vista. En el hover, un solo atributo cambia (fondo, texto o borde); al presionar, solo `scale(.98)`.
 - Vidrio para navegación y capas flotantes; papel para el contenido.
 - Mostrar la selección con tintes (`tinte-marca`, `tinte-acento`, `tinte-alerta`).
 - Íconos SVG con `currentColor` para que respeten el tema.
@@ -468,3 +472,4 @@ Las áreas táctiles miden 44px como mínimo (64px en la barra inferior).
 - No escribir colores hex sueltos en los componentes.
 - No animar propiedades de layout ni hacer animaciones infinitas fuera de Changuito.
 - No sumar un segundo color saturado para acciones: la mostaza y el naranja no son botones primarios.
+- No mover ni escalar nada en un hover (rediseño v2); eso se guarda para el estado de presión, y ahí solo es `scale(.98)`.

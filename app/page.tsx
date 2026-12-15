@@ -169,13 +169,13 @@ async function HeroActions() {
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <Link
           href="/listas"
-          className="btn btn-acento btn-lg"
+          className="btn btn-acento btn-cta btn-lg"
         >
-          Ir a mis listas <ArrowRightIcon size={17} />
+          Ir a mis listas <span className="btn-cta-icono" aria-hidden="true"><ArrowRightIcon size={16} /></span>
         </Link>
         <Link
           href="/mapa"
-          className="btn btn-lg border-white/30 font-semibold text-white hover:bg-white/10"
+          className="btn btn-lg border-white/30 font-semibold text-white hover-sobre-marca"
         >
           <MapPinIcon size={17} /> Explorar mapa
         </Link>
@@ -187,13 +187,13 @@ async function HeroActions() {
     <div className="mt-2 flex flex-wrap items-center gap-3">
       <Link
         href="/comparar"
-        className="btn btn-acento btn-lg"
+        className="btn btn-acento btn-cta btn-lg"
       >
-        <TrendDownIcon size={17} /> Armar lista y comparar
+        Armar lista y comparar <span className="btn-cta-icono" aria-hidden="true"><ArrowRightIcon size={16} /></span>
       </Link>
       <Link
         href="/mapa"
-        className="btn btn-lg border-white/30 font-semibold text-white hover:bg-white/10"
+        className="btn btn-lg border-white/30 font-semibold text-white hover-sobre-marca"
       >
         <MapPinIcon size={17} /> Explorar mapa
       </Link>

@@ -135,7 +135,7 @@ export function CompareView({ list, comparison, products, retails }: {
                 <p className="text-xs text-white/70">total estimado</p>
               </div>
               <Link href={`/comercios/${cheapest.retail.id}`}
-                className="flex h-10 items-center gap-1.5 rounded-lg border border-white/30 px-3 text-xs font-semibold hover:bg-white/10">
+                className="flex h-10 items-center gap-1.5 rounded-lg border border-white/30 px-3 text-xs font-semibold hover-sobre-marca">
                 Ver comercio <ArrowRightIcon size={14} />
               </Link>
             </div>

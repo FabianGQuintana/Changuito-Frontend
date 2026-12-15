@@ -60,7 +60,7 @@ function NavActions({ pathname }: { pathname: string }) {
               className={`flex h-11 items-center rounded-lg px-3 text-sm transition-colors ${
                 active
                   ? "bg-crema/15 font-bold text-crema"
-                  : "font-medium text-crema hover:bg-white/10"
+                  : "font-medium text-crema hover-sobre-marca"
               }`}
             >
               {link.label}
@@ -69,14 +69,14 @@ function NavActions({ pathname }: { pathname: string }) {
         })}
       </nav>
 
-      <ThemeToggle className="hover:bg-white/10" />
+      <ThemeToggle className="hover-sobre-marca" />
 
       {user ? (
         <UserMenu pathname={pathname} />
       ) : (
         <div className="ml-1 hidden items-center gap-2 md:flex">
           <Link href="/login"
-            className="flex h-11 items-center rounded-lg border border-crema/40 px-3 text-sm font-medium text-crema transition-colors hover:bg-white/10">
+            className="flex h-11 items-center rounded-lg border border-crema/40 px-3 text-sm font-medium text-crema transition-colors hover-sobre-marca">
             Iniciar sesión
           </Link>
           <Link href="/register"
@@ -102,7 +102,7 @@ function UserMenu({ pathname }: { pathname: string }) {
       <button type="button" aria-haspopup="menu" aria-expanded={open} aria-controls={menuId}
         title={`${user.name} ${user.lastName}`}
         onClick={toggle}
-        className="flex h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-crema hover:bg-white/10">
+        className="flex h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-crema hover-sobre-marca">
         <span aria-hidden="true"
           className="grid size-8 place-items-center rounded-full bg-mostaza text-xs font-extrabold text-verde-oscuro">
           {initialsOf(user)}

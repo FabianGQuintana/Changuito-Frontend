@@ -89,7 +89,7 @@ function PriceTable({ items, retails, prices, products, onReport }: PriceMatrixP
                           price.id ? (
                             <button type="button" onClick={() => onReport({ product, retail: retails[i], price })}
                               aria-label={`${formatPrice(price.value)} en ${retails[i].name}${cheapest ? ", el más barato" : ""}. Reportar precio`}
-                              className={`inline-flex h-9 items-center gap-1 rounded-lg px-2 tabular-nums hover:bg-resalte hover:shadow-sm ${cheapest ? "font-bold text-marca" : "font-medium"}`}>
+                              className={`inline-flex h-9 items-center gap-1 rounded-lg px-2 tabular-nums hover:bg-resalte ${cheapest ? "font-bold text-marca" : "font-medium"}`}>
                               {formatPrice(price.value)}
                               <FlagIcon size={12} className="opacity-0 transition-opacity group-hover:opacity-50" />
                             </button>

@@ -51,7 +51,7 @@ export function RetailHeader({ retail }: { retail: Retail }) {
           </a>
           {retail.url && /^https?:\/\//.test(retail.url) ? (
             <a href={retail.url} target="_blank" rel="noreferrer"
-              className="flex h-11 items-center gap-1.5 rounded-xl border border-white/30 px-4 text-sm font-semibold hover:bg-white/10">
+              className="flex h-11 items-center gap-1.5 rounded-xl border border-white/30 px-4 text-sm font-semibold hover-sobre-marca">
               <GlobeIcon size={16} /> Sitio web
             </a>
           ) : (

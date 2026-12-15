@@ -339,7 +339,7 @@ export function ListDetailView({
                     </div>
                   </div>
                   <button type="button" onClick={() => setEditing("price")}
-                    className="flex h-10 items-center gap-1.5 rounded-lg border border-white/25 px-3 text-xs font-semibold text-white hover:bg-white/10">
+                    className="flex h-10 items-center gap-1.5 rounded-lg border border-white/25 px-3 text-xs font-semibold text-white hover-sobre-marca">
                     <PencilIcon size={14} /> Editar
                   </button>
                 </div>

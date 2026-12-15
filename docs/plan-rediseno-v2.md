@@ -217,6 +217,16 @@ Ramas apiladas sobre `feature/redesign-admin`, una por fase, con commits Convent
 - `npm run lint` (0 errores, 9 avisos ya existentes) y `npm run build` pasan. Verificado en el navegador: home en claro y oscuro (lienzo, tarjetas y el changuito con sus colores vía tokens).
 - No hecho: todavía no se tocó ningún componente más allá de `Changuito.tsx` (los botones, tarjetas e íconos son las fases 2 y 3). Tampoco se revisó el admin ni las pantallas con datos, que dependen del backend.
 
+**Fase 2 · Interacciones sobrias (hecha, en `feature/calm-interactions`):**
+- Botones sin labio: `.btn-primario` y `.btn-acento` perdieron la sombra sólida y el `translateY(2px)` al presionar. Ahora todo botón usa una sola regla compartida (`.btn:active`) con `scale(.98)` en 80ms, y el hover cambia solo el color de fondo (`marca-hover`, o `mostaza-400` de la escala nueva para el acento).
+- Tarjetas sin elevación: `.list-card > article:hover` ya no sube ni gana sombra, solo cambia el color del borde. Se borró la rotación y el escalado del ícono de la tarjeta al pasar el mouse.
+- Se agregó `.btn-cta` (píldora con un círculo translúcido para el ícono) y se aplicó a los dos CTA del hero de la home, como primer uso real.
+- Se corrigieron dos hovers que violaban la regla nueva: el selector de estrellas (`hover:scale-110` → `hover-tinte`) y una celda de la matriz de comparación (se sacó `hover:shadow-sm`).
+- Se agregaron 4 utilidades (`hover-tinte`, `hover-texto`, `hover-borde`, `hover-sobre-marca`) y se usó `hover-sobre-marca` donde `hover:bg-white/10` se repetía igual en 7 archivos (navbar, admin, hero, comercios, comparar, detalle de lista). El resto de los ~85 hovers restantes ya cambiaban un solo atributo con un valor consistente (`hover:bg-hundido`, `hover:text-marca`…), así que no se reescribieron: no había nada que corregir y hacerlo de todos modos arriesgaba una regresión visual sin beneficio.
+- Se borró `.btn-pop` (sin uso) y los tokens `marca-labio`/`acento-labio`/`shadows.labio`, que ya no tenían dueño.
+- `npm run lint` (0 errores, 9 avisos ya existentes) y `npm run build` pasan. Verificado en el navegador: el CTA de la home (color de hover confirmado por computed style: `mostaza-400`), el botón "Iniciar sesión" sin sombra, y las tarjetas de funciones sin transform al hover.
+- No hecho: no se revisó el `StarPicker` en la pantalla real de reseñas (necesita el backend arriba) ni el admin.
+
 ### Riesgos
 - **Animaciones ligadas al scroll.** Hay soporte en Chrome, Edge y Safari reciente; no en Firefox estable. Mitigación: la alternativa apilada es una versión completa, no un parche.
 - **Lienzo claro nuevo.** Cambiarlo toca todas las pantallas. Se mide el contraste del texto suave y del vidrio antes de cerrar la Fase 1.
