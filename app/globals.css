@@ -398,12 +398,16 @@ body {
 @media (prefers-reduced-motion: reduce) { .esqueleto { animation: none; } }
 
 
-/* Brillo mostaza detrás de Changuito en el hero */
+/* Halo verde suave detrás de Changuito en el hero (rediseño v2, fase 6: antes era un halo mostaza sobre fondo verde) */
 .hero-brillo {
-  right: 4%; top: 50%; width: 420px; height: 420px; transform: translateY(-50%);
-  background: radial-gradient(circle, rgb(231 180 102 / .18), transparent 65%);
+  right: 4%; top: 50%; width: 460px; height: 460px; transform: translateY(-50%);
+  background: radial-gradient(circle, var(--color-verde-100), transparent 65%);
 }
 @media (max-width: 1023px) { .hero-brillo { right: 50%; top: auto; bottom: -20%; transform: translateX(50%); } }
+
+/* Entrada del changuito grande del hero: un solo salto al cargar (rediseño v2, fase 6) */
+.hero-cart-enter { animation: cart-hop .7s var(--ease-resorte) .3s both; }
+@media (prefers-reduced-motion: reduce) { .hero-cart-enter { animation: none; } }
 
 /* Lo mismo para el papel translúcido de las tarjetas */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -464,6 +468,31 @@ html { scroll-timeline: --pagina block; }
   animation-range: 0px 80px;
 }
 @keyframes nav-pill-achicar { to { height: 48px; box-shadow: 0 2px 10px rgb(0 0 0 / .08); } }
+
+/* "El viaje del changuito" (rediseño v2, fase 6): 4 capítulos apilados, cada uno con su
+   contenido fijo (position: sticky) mientras su propio alto se scrollea. El fondo cambia
+   de tinte con una transición normal, no con una animación atada al scroll. */
+.chapter-sticky { transition: background-color .5s ease; }
+@media (prefers-reduced-motion: reduce) {
+  /* Sin movimiento: se dejan de fijar y los 4 capítulos quedan apilados como secciones normales */
+  .chapter-sticky { position: static; height: auto; padding-block: 3.5rem; }
+  .chapter { height: auto !important; }
+}
+
+/* Banda en movimiento con el isotipo y las palabras clave (fase 6) */
+.marquee-track { animation: marquee 24s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* El changuito "aterriza" en la tarjeta de cierre (fase 6): animación ligada a cuánto entró
+   en pantalla (animation-timeline: view()), sin IntersectionObserver. */
+.cart-land {
+  animation: cart-land linear both;
+  animation-timeline: view();
+  animation-range: entry 0% entry 90%;
+}
+@keyframes cart-land { from { transform: translateY(-120px) rotate(-6deg); opacity: 0; } to { transform: translateY(0) rotate(0deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cart-land { animation: none; } }
 
 /* ---------- Animaciones de las vistas (mismo estilo que Changuito) ---------- */
 /* Entrada suave: sube un poco y aparece */

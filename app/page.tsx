@@ -3,6 +3,9 @@ import { type CSSProperties } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Changuito } from "@/components/auth/Changuito";
+import { CountUp } from "@/components/ui/CountUp";
+import { Marquee } from "@/components/landing/Marquee";
+import { ScrollyChapters } from "@/components/landing/ScrollyChapters";
 import {
   ArrowRightIcon,
   BasketIcon,
@@ -24,25 +27,21 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <PageTransition>
-    <main className="mx-auto flex w-full max-w-[1160px] flex-col gap-8 px-6 pb-14 pt-8">
+    <main className="flex w-full flex-col pb-14">
       {/* Hero */}
-      <section className="appear relative overflow-hidden rounded-hero bg-verde px-6 py-10 text-white sm:px-10 sm:py-12">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.12] [background-image:radial-gradient(circle_at_1px_1px,#fff_1px,transparent_0)] [background-size:18px_18px]"
-        />
+      <section className="relative overflow-hidden bg-papel-suave px-6 py-14 sm:px-10 sm:py-20">
         <div aria-hidden="true" className="hero-brillo pointer-events-none absolute" />
-        <div className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)]">
-          <div className="flex flex-col gap-4">
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-mostaza">
+        <div className="relative mx-auto grid w-full max-w-[1160px] grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+          <div className="flex flex-col items-start gap-4">
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-tinte-marca px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-marca">
               <SparklesIcon size={14} /> Corrientes · Comparador de precios
             </span>
-            <h1 className="font-titulo text-4xl font-extrabold leading-[1.12] sm:text-[46px]">
-              Armá tu lista. Compará. Ahorrá.
+            <h1 className="font-titulo text-4xl font-extrabold leading-[1.1] sm:text-6xl">
+              Armá tu lista.<br />Compará. Ahorrá.
             </h1>
-            <p className="max-w-xl text-base leading-relaxed text-crema/90 sm:text-lg">
-              Descubrí en qué supermercado de Corrientes te sale más barata tu compra completa,
-              revisá horarios y ubicá las sucursales cercanas antes de salir.
+            <p className="max-w-md text-base leading-relaxed text-tinta-suave sm:text-lg">
+              Descubrí en qué supermercado de Corrientes te sale más barata tu compra completa
+              antes de salir de casa.
             </p>
 
             <RevealSuspense fallback={<HeroActionsSkeleton />}>
@@ -50,12 +49,19 @@ export default function HomePage() {
             </RevealSuspense>
           </div>
 
-          <div className="mx-auto flex flex-col items-center">
-            <Changuito state="idle" className="h-auto w-44 sm:w-52" />
+          <div className="hero-cart-enter mx-auto flex flex-col items-center">
+            <Changuito state="idle" className="h-auto w-72 sm:w-[22rem]" />
           </div>
         </div>
       </section>
 
+      {/* El viaje del changuito: scrollytelling de 4 capítulos */}
+      <ScrollyChapters />
+
+      {/* Banda en movimiento */}
+      <Marquee />
+
+      <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-8 px-6 pt-10">
       {/* Estadísticas en vivo desde el backend */}
       <RevealSuspense fallback={<StatsSkeleton />}>
         <LiveStats />
@@ -156,6 +162,23 @@ export default function HomePage() {
           ))}
         </ol>
       </section>
+
+      {/* Cierre: el changuito "aterriza" en la tarjeta con el CTA final */}
+      <section className="appear relative overflow-hidden rounded-hero bg-verde-700 px-6 py-12 text-center text-crema sm:px-10 sm:py-16">
+        <div aria-hidden="true" className="cart-land mx-auto flex w-fit justify-center">
+          <Changuito state="happy" className="h-auto w-40 sm:w-52" />
+        </div>
+        <h2 className="font-titulo mt-3 text-2xl font-extrabold sm:text-3xl">¿Lista la próxima compra?</h2>
+        <p className="mx-auto mt-2 max-w-md text-crema/85">
+          Armá tu changuito, compará precios entre los supermercados de Corrientes y elegí dónde te conviene hoy.
+        </p>
+        <div className="mt-6 flex justify-center">
+          <Link href="/comparar" className="btn btn-acento btn-cta btn-lg">
+            Comparar mi compra <span className="btn-cta-icono" aria-hidden="true"><ArrowRightIcon size={16} /></span>
+          </Link>
+        </div>
+      </section>
+      </div>
     </main>
     </PageTransition>
   );
@@ -163,45 +186,20 @@ export default function HomePage() {
 
 async function HeroActions() {
   const user = await getOptionalUser();
-
-  if (user) {
-    return (
-      <div className="mt-2 flex flex-wrap items-center gap-3">
-        <Link
-          href="/listas"
-          className="btn btn-acento btn-cta btn-lg"
-        >
-          Ir a mis listas <span className="btn-cta-icono" aria-hidden="true"><ArrowRightIcon size={16} /></span>
-        </Link>
-        <Link
-          href="/mapa"
-          className="btn btn-lg border-white/30 font-semibold text-white hover-sobre-marca"
-        >
-          <MapPinIcon size={17} /> Explorar mapa
-        </Link>
-      </div>
-    );
-  }
+  const primary = user
+    ? { href: "/listas", label: "Ir a mis listas" }
+    : { href: "/comparar", label: "Comparar mi compra" };
 
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-3">
-      <Link
-        href="/comparar"
-        className="btn btn-acento btn-cta btn-lg"
-      >
-        Armar lista y comparar <span className="btn-cta-icono" aria-hidden="true"><ArrowRightIcon size={16} /></span>
+    <div className="mt-2 flex flex-wrap items-center gap-4">
+      <Link href={primary.href} className="btn btn-acento btn-cta btn-lg">
+        {primary.label} <span className="btn-cta-icono" aria-hidden="true"><ArrowRightIcon size={16} /></span>
       </Link>
       <Link
         href="/mapa"
-        className="btn btn-lg border-white/30 font-semibold text-white hover-sobre-marca"
+        className="inline-flex items-center gap-1.5 px-1 text-sm font-semibold text-marca hover-texto"
       >
-        <MapPinIcon size={17} /> Explorar mapa
-      </Link>
-      <Link
-        href="/register"
-        className="px-2 text-sm font-semibold text-crema/90 underline-offset-4 hover:text-white hover:underline"
-      >
-        Crear cuenta gratis
+        <MapPinIcon size={16} /> Ver el mapa
       </Link>
     </div>
   );
@@ -210,8 +208,8 @@ async function HeroActions() {
 function HeroActionsSkeleton() {
   return (
     <div className="mt-2 flex flex-wrap gap-3">
-      <span className="h-12 w-52 animate-pulse rounded-xl bg-white/20" />
-      <span className="h-12 w-44 animate-pulse rounded-xl bg-white/15" />
+      <span className="esqueleto h-12 w-52 rounded-xl" />
+      <span className="esqueleto h-12 w-28 rounded-xl" />
     </div>
   );
 }
@@ -243,15 +241,15 @@ async function LiveStats() {
   return (
     <section aria-label="Datos disponibles en Changuito" className="appear grid gap-3 sm:grid-cols-3 [animation-delay:80ms]">
       {stats.map((stat) => (
-        <div key={stat.label} className="tarjeta flex items-center gap-3.5 px-5 py-4">
+        <div key={stat.label} className="tarjeta flex items-center gap-3.5 px-5 py-5">
           <span className="icono-tarjeta max-sm:hidden">
             {stat.icon}
           </span>
           <div>
-            <p className="font-titulo text-2xl font-extrabold leading-none tabular-nums text-marca">
-              {stat.value.toLocaleString("es-AR")}
+            <p className="font-titulo text-3xl font-extrabold leading-none tabular-nums text-marca">
+              <CountUp value={stat.value} />
             </p>
-            <p className="mt-1 text-xs font-medium text-tinta-suave">{stat.label}</p>
+            <p className="mt-1.5 text-xs font-medium text-tinta-suave">{stat.label}</p>
           </div>
         </div>
       ))}
