@@ -91,6 +91,13 @@ Sin cambio visual. Es la base de todo lo demás.
 - Las animaciones de entrada del modal y del toast pasaron de `both` a `backwards`, por el hallazgo de la fase 2.
 - Verificado en el navegador: modal de crear lista (claro), de eliminar (oscuro) y toast, con un usuario de prueba local. No probados en pantalla: `FormDialog` del admin y `ReportPriceModal`, que usan el mismo `Modal`.
 
+**Fase 4a (hecha en `feature/ui-primitives`):**
+- Primitivas como clases en `@layer components` de `globals.css` (las utilidades de Tailwind las pueden ajustar): `btn` con `btn-primario` (labio de 3px que baja al presionar), `btn-acento`, `btn-secundario`, `btn-fantasma`, `btn-peligro` y `btn-lg`; `input`; `chip-marca`, `chip-acento`, `chip-alerta`; `tarjeta`; `icono-tarjeta`; `esqueleto` con brillo (reemplaza `animate-pulse`, se apaga con `prefers-reduced-motion`).
+- Tokens nuevos: `marca-relleno`, `marca-hover`, `marca-labio`, `acento-labio`, `alerta-relleno`, `tinte-marca`, `tinte-acento`. Contrastes medidos: todos los textos de chips y botones quedan entre 5.9:1 y 8.4:1.
+- Adoptadas en `admin/ui.tsx` (`btnPrimary`, `btnSecondary`, `inputClass`), `ui/Form.tsx` (`ModalButtons`) y `admin/Skeletons.tsx`. El resto de pantallas las adopta en 4b a 6. `btn-secundario` usa `papel-suave` y no vidrio: así no se suma otro `backdrop-filter` por pantalla.
+- Pendiente a propósito: `Badge` y `Pill` del admin siguen igual (fase 6), y `chip-alerta` usa el `tinte-alerta` actual hasta que 4b a 6 adopten el valor nuevo.
+- Verificado con una muestra de todas las primitivas en claro y oscuro. No probé el panel admin en pantalla (necesita un usuario administrador).
+
 ### Fase 1 · Vidrio y fondo ambiental (S) · `feature/glass-foundation`
 1. Capa ambiental en `layout.tsx` (un `div` `fixed`, `-z-10`, `pointer-events-none`) con los tres degradados de `DESIGN.md`, uno por tema; a mitad de intensidad en `/admin`.
 2. Utilidades en `globals.css`: `.vidrio`, `.vidrio-denso`, `.vidrio-marca`, `.vidrio-tinta`. Cada una con su `::before` para el desenfoque, el borde de luz y la sombra.

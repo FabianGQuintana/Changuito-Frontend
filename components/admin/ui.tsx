@@ -1,18 +1,15 @@
 import type { ReactNode } from "react";
 
 // Estilos compartidos del panel (misma paleta que el resto de Changuito)
-export const btnPrimary =
-  "inline-flex h-11 items-center justify-center rounded-[10px] bg-verde px-4 text-sm font-bold text-white transition-colors hover:bg-verde-oscuro disabled:cursor-wait disabled:opacity-70";
-export const btnSecondary =
-  "inline-flex h-11 items-center justify-center rounded-[10px] border border-linea-fuerte bg-papel px-4 text-sm font-semibold hover:bg-hundido";
+export const btnPrimary = "btn btn-primario";
+export const btnSecondary = "btn btn-secundario";
 export const btnRowEdit =
   "inline-flex h-9 items-center rounded-lg border border-linea-fuerte bg-papel px-3 text-[13px] font-semibold text-marca hover:bg-hundido";
 export const btnRowOk =
   "inline-flex h-9 items-center rounded-lg bg-verde px-3 text-[13px] font-semibold text-white hover:bg-verde-oscuro disabled:cursor-wait disabled:opacity-70";
 export const btnRowDanger =
   "inline-flex h-9 items-center rounded-lg border-[1.5px] border-naranja-texto bg-papel px-3 text-[13px] font-semibold text-alerta hover:bg-naranja-texto/10 disabled:cursor-wait disabled:opacity-70";
-export const inputClass =
-  "h-11 w-full rounded-[10px] border border-linea-fuerte bg-papel px-3 text-sm text-tinta placeholder:text-tinta-suave/70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foco aria-[invalid=true]:border-naranja-texto";
+export const inputClass = "input";
 
 type Tone = "green" | "mustard" | "sand" | "red";
 const tones: Record<Tone, string> = {
