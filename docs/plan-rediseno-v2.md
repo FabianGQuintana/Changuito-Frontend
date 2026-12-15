@@ -286,6 +286,16 @@ Ramas apiladas sobre `feature/redesign-admin`, una por fase, con commits Convent
 - Los botones de envío ya mostraban feedback de carga (login, registro, perfil, contraseña, listas, reseñas, formularios de admin); no hizo falta tocarlos.
 - `tsc`, lint (0 errores, 9 avisos de siempre) y build (25/25) pasan.
 
+**Fase 8 · Control de calidad (en `feature/qa-final`):**
+- **Lighthouse** sobre el build de producción (`next start`), mobile, con el backend local corriendo:
+  - Accesibilidad: home 100, login 100, registro 100, comparar 100, mapa 100.
+  - Buenas prácticas: 100 en home, login, registro y comparar; 96 en el mapa (tiles de Leaflet sin tamaño responsive, de terceros). SEO de la home: 100.
+  - Rendimiento de la home: 64–83 en seis corridas, LCP ≈ 3,1 s, CLS 0–0,03. **No llega a la meta de 90.** La dispersión entre corridas es enorme porque se midió con el servidor de desarrollo, el backend y Chrome compitiendo por la misma máquina con CPU 4× más lenta; hay que volver a medir en el despliegue de Vercel antes de dar el número por bueno. Login (86) y comparar (82) dieron parecido, así que parte del techo es la máquina, no solo la home.
+  - Se probó sacar la historia: la home no mejoró (TBT peor), así que el costo no viene de ahí; sí aporta ~1 s de estilo/layout en la carga, que no se resolvió.
+- **Hallazgos corregidos.** Contraste de 4,42:1 en "Probalo sin registrarte" (mostaza sobre verde oscuro, mínimo 4,5): el texto pasó a `mostaza-200`. El bucle de la historia escribía todas las variables CSS en cada cuadro aunque no cambiaran, invalidando el estilo de toda la escena; ahora solo escribe lo que cambia (verificado: capítulos 0 → 2 → 3, ahorro 4.380 y changuito feliz).
+- **No verificado.** Contraste en modo oscuro con Lighthouse (se interrumpió esa corrida) y `prefers-reduced-motion` real: sigue confirmado por selector CSS, no forzando la media query.
+- `tsc`, lint (0 errores, 9 avisos de siempre) y build (25/25) pasan.
+
 ### Riesgos
 - **Animaciones ligadas al scroll.** Hay soporte en Chrome, Edge y Safari reciente; no en Firefox estable. Mitigación: la alternativa apilada es una versión completa, no un parche.
 - **Lienzo claro nuevo.** Cambiarlo toca todas las pantallas. Se mide el contraste del texto suave y del vidrio antes de cerrar la Fase 1.

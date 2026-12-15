@@ -120,6 +120,11 @@ export function StoryScroll() {
     let tilt = 0;
     let lookLeft = false;
     let lastSeg = -1;
+    // Solo se escribe lo que cambió: cada setProperty sobre la raíz invalida el estilo de toda la escena
+    const lastCp: string[] = [];
+    let lastFeliz = "";
+    let lastLook: boolean | null = null;
+    let lastMoney = "";
 
     const frame = () => {
       raf = 0;
@@ -136,8 +141,13 @@ export function StoryScroll() {
 
       // Avance de cada maqueta: las anteriores completas, las siguientes en cero
       const cps = CHAPTERS.map((_, i) => (i < seg ? 1 : i > seg ? 0 : clamp((t - 0.12) / 0.68)));
-      cps.forEach((cp, i) => root.style.setProperty(`--cp${i}`, cp.toFixed(3)));
-      root.style.setProperty("--llenado", cps[0].toFixed(3));
+      cps.forEach((cp, i) => {
+        const value = cp.toFixed(3);
+        if (lastCp[i] === value) return;
+        lastCp[i] = value;
+        root.style.setProperty(`--cp${i}`, value);
+        if (i === 0) root.style.setProperty("--llenado", value);
+      });
 
       // El changuito viaja en el primer 30% de cada capítulo y después frena en su parada
       const cartW = cart.offsetWidth;
@@ -157,7 +167,10 @@ export function StoryScroll() {
       const radius = cartW * (100.5 / 1240);
       const angle = (x / radius) * (180 / Math.PI);
       wheels.forEach((w) => { w.style.transform = `rotate(${angle.toFixed(1)}deg)`; });
-      pupils.forEach((pupil) => { pupil.style.transform = lookLeft ? "translateX(-166px)" : ""; });
+      if (lookLeft !== lastLook) {
+        lastLook = lookLeft;
+        pupils.forEach((pupil) => { pupil.style.transform = lookLeft ? "translateX(-166px)" : ""; });
+      }
       root.style.setProperty("--avance", `${Math.max(0, x + cartW / 2).toFixed(1)}px`);
 
       if (seg !== lastSeg) {
@@ -165,8 +178,12 @@ export function StoryScroll() {
         root.dataset.capitulo = String(seg);
         stops.forEach((stop, i) => stop.toggleAttribute("data-pasada", i <= seg));
       }
-      root.dataset.feliz = String(seg === 3 && cps[3] > 0.55);
-      if (savings) savings.textContent = money.format(Math.round(SAVINGS * cps[3]));
+      const feliz = String(seg === 3 && cps[3] > 0.55);
+      if (feliz !== lastFeliz) { lastFeliz = feliz; root.dataset.feliz = feliz; }
+      if (savings) {
+        const text = money.format(Math.round(SAVINGS * cps[3]));
+        if (text !== lastMoney) { lastMoney = text; savings.textContent = text; }
+      }
 
       // Sigue unos cuadros más después de soltar el scroll, hasta que se endereza
       if (Math.abs(tilt) > 0.05) raf = requestAnimationFrame(frame);

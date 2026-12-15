@@ -108,7 +108,7 @@ export function FeatureBento() {
           <div className="mt-8 flex flex-col gap-2">
             <h3 className="font-titulo text-xl font-extrabold">Probalo sin registrarte</h3>
             <p className="text-sm leading-relaxed text-crema/80">Armá una lista rápida y compará en el momento. La cuenta es solo para guardar.</p>
-            <span className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-mostaza">
+            <span className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-mostaza-200">
               Empezar ahora <ArrowRightIcon size={15} className="transition-transform duration-200 group-hover:translate-x-0.5" />
             </span>
           </div>
