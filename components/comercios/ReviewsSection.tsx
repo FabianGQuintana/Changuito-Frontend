@@ -22,7 +22,7 @@ export function ReviewsSection({ retail, initialReviews }: { retail: Retail; ini
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
-      <section aria-labelledby="calificacion-titulo" className="appear rounded-2xl border border-linea-fuerte bg-papel p-5 [animation-delay:60ms]">
+      <section aria-labelledby="calificacion-titulo" className="tarjeta appear p-5 [animation-delay:60ms]">
         <h2 id="calificacion-titulo" className="font-titulo text-base font-extrabold">Calificación</h2>
         <div className="mt-3 flex items-center gap-5">
           <div className="text-center">
@@ -47,11 +47,11 @@ export function ReviewsSection({ retail, initialReviews }: { retail: Retail; ini
         </div>
       </section>
 
-      <section aria-labelledby="opiniones-titulo" className="appear rounded-2xl border border-linea-fuerte bg-papel p-5 [animation-delay:90ms]">
+      <section aria-labelledby="opiniones-titulo" className="tarjeta appear p-5 [animation-delay:90ms]">
         <h2 id="opiniones-titulo" className="font-titulo text-lg font-extrabold">Opiniones de compradores</h2>
         <p className="mt-0.5 text-sm text-tinta-suave">Lo que dice la comunidad sobre {retail.name}.</p>
 
-        <Suspense fallback={<div className="mt-4 h-48 animate-pulse rounded-2xl bg-hundido/60" />}>
+        <Suspense fallback={<div className="esqueleto mt-4 h-48 rounded-2xl" />}>
           <ReviewForm retailId={retail.id} onPublished={(review) => {
             setReviews((prev) => [review, ...prev]);
             showToast("Reseña publicada. ¡Gracias!");
@@ -103,7 +103,7 @@ function ReviewForm({ retailId, onPublished }: { retailId: string; onPublished: 
           <p className="flex items-center gap-2 text-sm font-bold"><MessageIcon size={17} className="text-marca" /> ¿Querés dejar tu reseña?</p>
           <p className="mt-0.5 text-xs text-tinta-suave">Iniciá sesión para puntuar y comentar sobre este comercio.</p>
         </div>
-        <Link href="/login" className="flex h-10 items-center rounded-[10px] bg-verde px-4 text-sm font-bold text-white hover:bg-verde-oscuro">
+        <Link href="/login" className="btn btn-primario h-10 rounded-[10px] px-4 text-sm">
           Iniciar sesión
         </Link>
       </div>
@@ -149,7 +149,7 @@ function ReviewForm({ retailId, onPublished }: { retailId: string; onPublished: 
       {error && <p id={`${ids}-error`} role="alert" className="text-xs font-medium text-alerta">{error}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-tinta-suave">{user ? `Se publica como ${user.name} ${user.lastName.charAt(0)}.` : "Se publica con tu nombre."}</p>
-        <button type="submit" disabled={pending} className="h-11 rounded-[10px] bg-verde px-4.5 text-sm font-bold text-white hover:bg-verde-oscuro disabled:opacity-70">
+        <button type="submit" disabled={pending} className="btn btn-primario h-11 rounded-[10px] px-4.5 text-sm">
           {pending ? "Publicando…" : "Publicar reseña"}
         </button>
       </div>

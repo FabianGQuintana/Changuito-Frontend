@@ -36,7 +36,7 @@ async function Retail({ params }: { params: PageProps<"/comercios/[id]">["params
         <ReviewsSection retail={retail} initialReviews={reviews} />
 
         <aside className="flex flex-col gap-4">
-          <section aria-labelledby="info-titulo" className="appear rounded-2xl border border-linea-fuerte bg-papel p-5 [animation-delay:120ms]">
+          <section aria-labelledby="info-titulo" className="tarjeta appear p-5 [animation-delay:120ms]">
             <h2 id="info-titulo" className="font-titulo text-base font-extrabold">Información del comercio</h2>
             <div className="mt-3 flex flex-col gap-2.5 text-sm">
               <p className="flex items-start gap-2 text-tinta-suave">
@@ -56,7 +56,7 @@ async function Retail({ params }: { params: PageProps<"/comercios/[id]">["params
             </div>
           </section>
 
-          <section aria-labelledby="horarios-titulo" className="appear rounded-2xl border border-linea-fuerte bg-papel p-5 [animation-delay:180ms]">
+          <section aria-labelledby="horarios-titulo" className="tarjeta appear p-5 [animation-delay:180ms]">
             <h2 id="horarios-titulo" className="flex items-center gap-2 font-titulo text-base font-extrabold">
               <ClockIcon size={17} className="text-marca" /> Horarios de atención
             </h2>
@@ -73,7 +73,7 @@ async function Retail({ params }: { params: PageProps<"/comercios/[id]">["params
           <div className="appear rounded-2xl border border-marca/20 bg-marca/5 p-5 [animation-delay:240ms]">
             <p className="text-sm font-bold text-marca">¿Comprás seguido acá?</p>
             <p className="mt-1 text-xs leading-relaxed text-tinta-suave">Armá tu lista y compará el total de este comercio con el resto antes de salir.</p>
-            <Link href="/listas" className="mt-3 flex h-10 w-fit items-center rounded-lg bg-verde px-3.5 text-[13px] font-semibold text-white hover:bg-verde-oscuro">
+            <Link href="/listas" className="btn btn-primario mt-3 h-10 w-fit rounded-lg px-3.5 text-[13px]">
               Ir a mis listas
             </Link>
           </div>
@@ -85,11 +85,11 @@ async function Retail({ params }: { params: PageProps<"/comercios/[id]">["params
 
 function RetailSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Cargando el comercio" className="flex animate-pulse flex-col gap-5">
-      <span className="h-52 rounded-2xl bg-papel/70" />
+    <div aria-busy="true" aria-label="Cargando el comercio" className="flex flex-col gap-5">
+      <span className="esqueleto h-52 rounded-2xl" />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <span className="h-96 rounded-2xl bg-papel/70" />
-        <span className="h-72 rounded-2xl bg-papel/70" />
+        <span className="esqueleto h-96 rounded-2xl" />
+        <span className="esqueleto h-72 rounded-2xl" />
       </div>
     </div>
   );

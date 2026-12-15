@@ -13,7 +13,7 @@ export default function MapaPage() {
         <h1 className="font-titulo text-[26px] font-extrabold leading-tight sm:text-[32px]">Mapa de supermercados</h1>
         <p className="max-w-xl text-tinta-suave">Encontrá el comercio más cercano y revisá los horarios antes de salir.</p>
       </div>
-      <Suspense fallback={<span aria-busy="true" aria-label="Cargando el mapa" className="h-80 animate-pulse sm:h-96 lg:h-[70vh] rounded-2xl bg-papel/70" />}>
+      <Suspense fallback={<span aria-busy="true" aria-label="Cargando el mapa" className="esqueleto h-80 sm:h-96 lg:h-[70vh] rounded-2xl" />}>
         <Map />
       </Suspense>
     </main>

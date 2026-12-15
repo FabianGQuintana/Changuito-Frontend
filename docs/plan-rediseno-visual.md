@@ -113,6 +113,11 @@ Sin cambio visual. Es la base de todo lo demás.
 - Comparar (invitado y con lista) usa `btn-*`, `tarjeta`, `chip-*`, `esqueleto` y `tinte-acento` para los avisos. La barra de radio es `sticky` en `vidrio` (con `entrada-vidrio`). El mejor precio de la matriz y de las filas va en `tinte-marca`; la matriz es opaca (`papel`). Los selectores de modo y el radio activo usan `tinte-marca` en vez de verde sólido; "Más económico" es `chip-marca`.
 - Verificado solo el estado vacío de `/comparar` (el catálogo local no tiene productos); la matriz, las tarjetas de comercio y los modales de comparar no se vieron con datos.
 
+**Fase 4e (hecha en `feature/redesign-map`):**
+- Mapa: el panel de "Supermercados cercanos" pasa a `vidrio` y la tarjeta del comercio seleccionado, que flota sobre el mapa, a `vidrio-denso`; buscador con `input`, distancias con `chip-acento`, esqueletos con `esqueleto`.
+- Comercio: `RetailHeader` con `btn-acento`, y `tarjeta` / `btn-primario` en la ficha y en `ReviewsSection`.
+- Verificado el mapa en claro (sin comercios cargados, así que la tarjeta flotante y la ficha de comercio no se vieron en pantalla).
+
 ### Fase 1 · Vidrio y fondo ambiental (S) · `feature/glass-foundation`
 1. Capa ambiental en `layout.tsx` (un `div` `fixed`, `-z-10`, `pointer-events-none`) con los tres degradados de `DESIGN.md`, uno por tema; a mitad de intensidad en `/admin`.
 2. Utilidades en `globals.css`: `.vidrio`, `.vidrio-denso`, `.vidrio-marca`, `.vidrio-tinta`. Cada una con su `::before` para el desenfoque, el borde de luz y la sombra.

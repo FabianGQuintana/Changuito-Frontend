@@ -15,7 +15,7 @@ import { formatDistance } from "@/lib/format";
 // Leaflet usa `window`: el mapa se carga solo en el navegador
 const RetailMap = dynamic(() => import("@/components/mapa/RetailMap"), {
   ssr: false,
-  loading: () => <div className="grid size-full place-items-center bg-hundido/60 text-sm text-tinta-suave">Cargando mapa…</div>,
+  loading: () => <div className="esqueleto grid size-full place-items-center text-sm text-tinta-suave">Cargando mapa…</div>,
 });
 
 export function MapView({ retails }: { retails: Retail[] }) {
@@ -65,7 +65,7 @@ export function MapView({ retails }: { retails: Retail[] }) {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[380px_minmax(0,1fr)]">
       <section aria-labelledby="cercanos-titulo"
-        className="appear order-2 flex min-w-0 flex-col rounded-2xl border border-linea-fuerte bg-papel/80 p-3 sm:p-4 lg:order-1 lg:h-[calc(100dvh-14rem)] lg:min-h-[520px]">
+        className="vidrio entrada-vidrio order-2 flex min-w-0 flex-col rounded-2xl p-3 sm:p-4 lg:order-1 lg:h-[calc(100dvh-14rem)] lg:min-h-[520px]">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <h2 id="cercanos-titulo" className="font-titulo text-base font-extrabold">Supermercados cercanos</h2>
@@ -78,7 +78,7 @@ export function MapView({ retails }: { retails: Retail[] }) {
           <label htmlFor="buscar-comercio" className="sr-only">Buscar comercio o zona</label>
           <SearchIcon size={18} className="absolute left-3.5 top-[15px] text-tinta-suave" />
           <input id="buscar-comercio" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar comercio o zona…"
-            className="h-12 w-full rounded-xl border border-linea-fuerte bg-papel pl-10.5 pr-3.5 outline-foco focus:outline-2" />
+            className="input h-12 rounded-xl pl-10.5 pr-3.5" />
         </div>
 
         <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
@@ -101,7 +101,7 @@ export function MapView({ retails }: { retails: Retail[] }) {
             </span>
           </button>
         </div>
-        {geo.message && <p role="status" className="mt-2 rounded-lg bg-mostaza/15 px-3 py-2 text-xs">{geo.message}</p>}
+        {geo.message && <p role="status" className="mt-2 rounded-lg bg-tinte-acento px-3 py-2 text-xs">{geo.message}</p>}
 
         {chains.length > 0 && (
           <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="Filtrar por cadena">
@@ -139,7 +139,7 @@ export function MapView({ retails }: { retails: Retail[] }) {
                       <p className="truncate text-sm font-bold">{r.name}</p>
                       {r.chain && <span className="mt-0.5 inline-block rounded bg-hundido px-1.5 py-0.5 text-[10px] font-semibold text-tinta-suave">{r.chain}</span>}
                     </div>
-                    <span className="shrink-0 rounded-full bg-mostaza/40 px-2 py-0.5 text-[11px] font-bold tabular-nums text-marca-fuerte">
+                    <span className="chip chip-acento rounded-full tabular-nums shrink-0">
                       {formatDistance(distances[rKey])}
                     </span>
                   </div>
@@ -166,11 +166,11 @@ export function MapView({ retails }: { retails: Retail[] }) {
       </section>
 
       <section ref={mapSectionRef} aria-label="Mapa"
-        className="appear relative order-1 h-80 min-w-0 scroll-mt-4 overflow-hidden rounded-2xl border border-linea-fuerte bg-papel sm:h-96 lg:order-2 lg:h-[calc(100dvh-14rem)] lg:min-h-[520px] [animation-delay:60ms]">
+        className="tarjeta p-0 appear relative order-1 h-80 min-w-0 scroll-mt-4 overflow-hidden sm:h-96 lg:order-2 lg:h-[calc(100dvh-14rem)] lg:min-h-[520px] [animation-delay:60ms]">
         <RetailMap retails={visible} distances={distances} selectedId={selectedKey} onSelect={setSelectedKey} user={geo.coords} />
 
         {selected && (
-          <div className="appear absolute inset-x-2 bottom-2 z-[500] rounded-2xl border border-linea-fuerte bg-papel p-3 shadow-xl sm:bottom-3 sm:p-4 sm:inset-x-auto sm:left-4 sm:w-80">
+          <div className="vidrio-denso entrada-vidrio absolute inset-x-2 bottom-2 z-[500] rounded-2xl p-3 sm:bottom-3 sm:p-4 sm:inset-x-auto sm:left-4 sm:w-80">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="truncate font-titulo text-[15px] font-extrabold">{selected.name}</p>
@@ -183,7 +183,7 @@ export function MapView({ retails }: { retails: Retail[] }) {
                 className="grid size-9 place-items-center rounded-full text-tinta-suave hover:bg-hundido"><CloseIcon size={16} /></button>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
-              <span className="rounded-full bg-mostaza/40 px-2 py-0.5 font-bold tabular-nums">{formatDistance(distances[keyOf(selected)])}</span>
+              <span className="chip chip-acento rounded-full tabular-nums">{formatDistance(distances[keyOf(selected)])}</span>
               {selected.chain && <span className="rounded-full bg-hundido px-2 py-0.5 font-semibold text-tinta-suave">{selected.chain}</span>}
               {now && (
                 <span className={`font-semibold ${retailStatus(selected, now).open ? "text-marca" : "text-alerta"}`}>
@@ -194,7 +194,7 @@ export function MapView({ retails }: { retails: Retail[] }) {
             </div>
             <div className="mt-3 flex gap-2">
               <Link href={`/comercios/${selected.id}`}
-                className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-verde px-3 text-[13px] font-semibold text-white hover:bg-verde-oscuro">
+                className="btn btn-primario h-10 flex-1 justify-center gap-1.5 rounded-lg px-3 text-[13px]">
                 <StoreIcon size={15} /> Ver comercio <ArrowRightIcon size={15} />
               </Link>
               <a href={directionsUrl(selected)} target="_blank" rel="noreferrer"
