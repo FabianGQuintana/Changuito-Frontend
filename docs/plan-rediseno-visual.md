@@ -139,6 +139,12 @@ Sin cambio visual. Es la base de todo lo demás.
 - No hecho: fundido cruzado al filtrar y paginar (mejora futura).
 - Verificado con el usuario de prueba promovido temporalmente a Admin en la base local (ya vuelto a su rol): dashboard en oscuro, categorías en claro y el modal de nueva categoría. No se vieron tablas con datos, `ResolveButtons` ni `ScheduleFields`.
 
+**Fase 7 · Control de calidad (hecha, parcial):**
+- Métricas finales: clases `dark:` 750 → 0 (meta < 150); hex sueltos en `.tsx` 21 → 1 (la estrella de `Icons.tsx`; `Changuito.tsx` queda aparte); tamaños de texto arbitrarios: `13px`, `12px` y `11px` pasaron a los tokens `text-meta`, `text-etiqueta` y `text-kicker`; los de títulos (15 a 46px) siguen arbitrarios, así que la meta de 0 no se alcanzó; `animate-pulse` solo queda en el esqueleto de los botones del hero (sobre verde). Máximo de superficies con `backdrop-filter` en una pantalla: 5 (navbar, barra inferior, filtro de comparar, panel del mapa y tarjeta flotante del mapa), dentro del tope de 6.
+- Contraste: pasada automática sobre texto del contenido en el mapa, claro y oscuro, sin hallazgos propios (la atribución de Leaflet queda en 3.6:1: es de la librería). Corregido el texto de los avatares mostaza (verde sobre mostaza daba 4.4:1; ahora verde oscuro, 6.3:1). La navbar se midió antes (4.8:1 o más).
+- `npm run lint` (0 errores, 9 avisos que ya existían) y `npm run build` pasan.
+- No hecho: Lighthouse y CPU ×4, Firefox, Safari e iOS, y forzar en el sistema las preferencias de menos transparencia, más contraste y menos movimiento (las reglas existen y se comprobaron en el CSS, no activadas). Tampoco se vieron con datos reales las pantallas que dependen de un catálogo cargado.
+
 ### Fase 1 · Vidrio y fondo ambiental (S) · `feature/glass-foundation`
 1. Capa ambiental en `layout.tsx` (un `div` `fixed`, `-z-10`, `pointer-events-none`) con los tres degradados de `DESIGN.md`, uno por tema; a mitad de intensidad en `/admin`.
 2. Utilidades en `globals.css`: `.vidrio`, `.vidrio-denso`, `.vidrio-marca`, `.vidrio-tinta`. Cada una con su `::before` para el desenfoque, el borde de luz y la sombra.

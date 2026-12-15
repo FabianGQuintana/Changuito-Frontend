@@ -65,7 +65,7 @@ async function ReportsDetails() {
             <header className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
                 <h2 className="truncate font-titulo text-[17px] font-extrabold">{report.productName}</h2>
-                <p className="truncate text-[13px] text-tinta-suave">{report.retailName}</p>
+                <p className="truncate text-meta text-tinta-suave">{report.retailName}</p>
               </div>
               <span className={`chip ${badgeClass[report.status]}`}>
                 {REPORT_STATUS_LABEL[report.status]}
@@ -74,29 +74,29 @@ async function ReportsDetails() {
 
             <dl className="mt-3 grid gap-2 border-t border-linea-fuerte/70 pt-3 text-sm sm:grid-cols-3">
               <div>
-                <dt className="text-[11px] uppercase tracking-wide text-tinta-suave">Precio actual</dt>
+                <dt className="text-kicker uppercase tracking-wide text-tinta-suave">Precio actual</dt>
                 <dd className="font-semibold tabular-nums">
                   {report.currentValue === null ? "Sin precio" : formatPrice(report.currentValue)}
                 </dd>
               </div>
               <div>
-                <dt className="text-[11px] uppercase tracking-wide text-tinta-suave">Precio sugerido</dt>
+                <dt className="text-kicker uppercase tracking-wide text-tinta-suave">Precio sugerido</dt>
                 <dd className="font-semibold tabular-nums text-marca">{formatPrice(report.newValue)}</dd>
               </div>
               <div>
-                <dt className="text-[11px] uppercase tracking-wide text-tinta-suave">Enviado</dt>
+                <dt className="text-kicker uppercase tracking-wide text-tinta-suave">Enviado</dt>
                 <dd className="font-medium">{formatDateTime(report.createdAt)}</dd>
               </div>
             </dl>
 
             {report.description && (
-              <p className="esqueleto mt-3 rounded-xl px-3 py-2 text-[13px] text-tinta-suave">
+              <p className="esqueleto mt-3 rounded-xl px-3 py-2 text-meta text-tinta-suave">
                 <span className="font-semibold">Tu comentario:</span> {report.description}
               </p>
             )}
 
             {report.status !== "Pending" && (
-              <div className="mt-3 rounded-xl border border-linea-fuerte px-3 py-2 text-[13px]">
+              <div className="mt-3 rounded-xl border border-linea-fuerte px-3 py-2 text-meta">
                 <p className="font-semibold">
                   Respuesta del admin
                   {report.resolvedAt ? <span className="font-normal text-tinta-suave"> · {formatDateTime(report.resolvedAt)}</span> : null}

@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 // Estilos compartidos del panel (misma paleta que el resto de Changuito)
 export const btnPrimary = "btn btn-primario";
 export const btnSecondary = "btn btn-secundario";
-export const btnRowEdit = "btn btn-secundario h-9 rounded-lg px-3 text-[13px] text-marca";
-export const btnRowOk = "btn btn-primario h-9 rounded-lg px-3 text-[13px]";
-export const btnRowDanger = "btn h-9 rounded-lg border-[1.5px] border-alerta-relleno bg-papel px-3 text-[13px] font-semibold text-alerta hover:bg-alerta-relleno/10";
+export const btnRowEdit = "btn btn-secundario h-9 rounded-lg px-3 text-meta text-marca";
+export const btnRowOk = "btn btn-primario h-9 rounded-lg px-3 text-meta";
+export const btnRowDanger = "btn h-9 rounded-lg border-[1.5px] border-alerta-relleno bg-papel px-3 text-meta font-semibold text-alerta hover:bg-alerta-relleno/10";
 export const inputClass = "input";
 
 type Tone = "green" | "mustard" | "sand" | "red";
@@ -28,7 +28,7 @@ export function Badge({ tone, children }: { tone: Tone; children: ReactNode }) {
 /** Etiqueta con borde (fuente de datos / origen del precio). */
 export function Pill({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-block whitespace-nowrap rounded-full border border-linea-fuerte px-2 py-0.5 text-[11px] font-semibold text-tinta-suave">
+    <span className="inline-block whitespace-nowrap rounded-full border border-linea-fuerte px-2 py-0.5 text-kicker font-semibold text-tinta-suave">
       {children}
     </span>
   );

@@ -83,12 +83,12 @@ export function MapView({ retails }: { retails: Retail[] }) {
 
         <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <button type="button" aria-pressed={onlyOpen} onClick={() => setOnlyOpen((v) => !v)}
-            className={`flex h-10 min-w-0 items-center justify-center gap-2 rounded-xl border px-2.5 text-[13px] font-semibold transition-colors sm:justify-start sm:px-3 ${
+            className={`flex h-10 min-w-0 items-center justify-center gap-2 rounded-xl border px-2.5 text-meta font-semibold transition-colors sm:justify-start sm:px-3 ${
               onlyOpen ? "border-marca bg-verde text-white" : "border-linea-fuerte bg-papel text-tinta-suave hover:border-marca hover:text-marca"}`}>
             <span className={`size-2 shrink-0 rounded-full ${onlyOpen ? "bg-mostaza" : "bg-verde"}`} /> <span className="truncate">Solo abiertos</span>
           </button>
           <button type="button" onClick={geo.request} disabled={geo.status === "requesting"}
-            className={`flex h-10 min-w-0 items-center justify-center gap-2 rounded-xl border px-2.5 text-[13px] font-semibold transition-colors disabled:cursor-wait sm:justify-start sm:px-3 disabled:opacity-70 ${
+            className={`flex h-10 min-w-0 items-center justify-center gap-2 rounded-xl border px-2.5 text-meta font-semibold transition-colors disabled:cursor-wait sm:justify-start sm:px-3 disabled:opacity-70 ${
               granted ? "border-marca/30 bg-marca/10 text-marca" : "border-linea-fuerte bg-papel text-tinta-suave hover:border-marca hover:text-marca"}`}>
             <LocateIcon size={16} className="shrink-0" />
             <span className="truncate">
@@ -194,11 +194,11 @@ export function MapView({ retails }: { retails: Retail[] }) {
             </div>
             <div className="mt-3 flex gap-2">
               <Link href={`/comercios/${selected.id}`}
-                className="btn btn-primario h-10 flex-1 justify-center gap-1.5 rounded-lg px-3 text-[13px]">
+                className="btn btn-primario h-10 flex-1 justify-center gap-1.5 rounded-lg px-3 text-meta">
                 <StoreIcon size={15} /> Ver comercio <ArrowRightIcon size={15} />
               </Link>
               <a href={directionsUrl(selected)} target="_blank" rel="noreferrer"
-                className="flex h-10 items-center gap-1.5 rounded-lg border border-linea-fuerte px-3 text-[13px] font-semibold hover:bg-hundido">
+                className="flex h-10 items-center gap-1.5 rounded-lg border border-linea-fuerte px-3 text-meta font-semibold hover:bg-hundido">
                 <NavigationIcon size={15} /> Ir
               </a>
             </div>

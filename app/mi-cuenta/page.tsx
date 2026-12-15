@@ -52,7 +52,7 @@ async function AccountDetails() {
       <section aria-label="Datos de la cuenta" className={cardClass}>
         <div className="flex items-center gap-4">
           <span aria-hidden="true"
-            className="grid size-16 shrink-0 place-items-center rounded-full bg-mostaza font-titulo text-2xl font-extrabold text-verde">
+            className="grid size-16 shrink-0 place-items-center rounded-full bg-mostaza font-titulo text-2xl font-extrabold text-verde-oscuro">
             {initials}
           </span>
           <div className="min-w-0">

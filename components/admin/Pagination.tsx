@@ -19,8 +19,8 @@ export function Pagination({ page, totalPages, total, basePath, params }: {
     return qs ? `${basePath}?${qs}` : basePath;
   };
 
-  const link = "btn btn-secundario h-9 rounded-lg px-3 text-[13px] text-marca";
-  const off = "inline-flex h-9 items-center rounded-lg border border-linea-fuerte px-3 text-[13px] font-semibold text-tinta-suave/60";
+  const link = "btn btn-secundario h-9 rounded-lg px-3 text-meta text-marca";
+  const off = "inline-flex h-9 items-center rounded-lg border border-linea-fuerte px-3 text-meta font-semibold text-tinta-suave/60";
 
   return (
     <nav aria-label="Paginación" className="flex flex-wrap items-center justify-between gap-3 text-sm text-tinta-suave">

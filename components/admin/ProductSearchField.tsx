@@ -42,13 +42,13 @@ export function ProductSearchField({ name = "productId", label = "Producto" }: {
 
   return (
     <div className="flex flex-col gap-1.5 sm:col-span-2">
-      <label htmlFor={id} className="text-[13px] font-semibold">{label}</label>
+      <label htmlFor={id} className="text-meta font-semibold">{label}</label>
       <input type="hidden" name={name} value={selected?.id ?? ""} />
 
       {selected ? (
         <div className="flex min-h-11 items-center justify-between gap-3 rounded-[10px] border border-linea-fuerte bg-hundido/60 px-3 py-2 text-sm">
           <span><strong>{selected.name}</strong> <span className="text-tinta-suave">· {selected.brand}</span></span>
-          <button type="button" onClick={() => { setSelected(null); setText(""); }} className="text-[13px] font-semibold text-marca underline">Cambiar</button>
+          <button type="button" onClick={() => { setSelected(null); setText(""); }} className="text-meta font-semibold text-marca underline">Cambiar</button>
         </div>
       ) : (
         <>

@@ -104,7 +104,7 @@ function UserMenu({ pathname }: { pathname: string }) {
         onClick={toggle}
         className="flex h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-crema hover:bg-white/10">
         <span aria-hidden="true"
-          className="grid size-8 place-items-center rounded-full bg-mostaza text-xs font-extrabold text-verde">
+          className="grid size-8 place-items-center rounded-full bg-mostaza text-xs font-extrabold text-verde-oscuro">
           {initialsOf(user)}
         </span>
         <span>Hola, {user.name}</span>

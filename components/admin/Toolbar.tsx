@@ -77,7 +77,7 @@ export function Toolbar({ placeholder, filters, filterLabel = "Filtrar" }: {
 
       {filters && filters.length > 0 && (options.length > 8 ? (
         <div className="flex items-center gap-2">
-          <label htmlFor={`${searchId}-f`} className="text-[13px] font-semibold">{filterLabel}</label>
+          <label htmlFor={`${searchId}-f`} className="text-meta font-semibold">{filterLabel}</label>
           <select
             id={`${searchId}-f`}
             value={currentFilter}
@@ -97,7 +97,7 @@ export function Toolbar({ placeholder, filters, filterLabel = "Filtrar" }: {
                 type="button"
                 aria-pressed={on}
                 onClick={() => update({ f: o.value })}
-                className={`h-9 rounded-full px-3 text-[13px] transition-colors ${
+                className={`h-9 rounded-full px-3 text-meta transition-colors ${
                   on ? "bg-tinte-marca font-semibold text-marca" : "border border-linea-fuerte bg-papel font-medium hover:bg-hundido"
                 }`}
               >

@@ -30,17 +30,17 @@ export function ReviewsSection({ retail, initialReviews }: { retail: Retail; ini
               {reviews.length ? average.toFixed(1).replace(".", ",") : "—"}
             </p>
             <Stars value={average} className="mt-1" />
-            <p className="mt-1 text-[11px] text-tinta-suave">{reviews.length ? `${reviews.length} opiniones` : "Sin opiniones"}</p>
+            <p className="mt-1 text-kicker text-tinta-suave">{reviews.length ? `${reviews.length} opiniones` : "Sin opiniones"}</p>
           </div>
           <div className="flex flex-1 flex-col gap-1.5">
             {bars.map((bar) => (
               <div key={bar.star} className="flex items-center gap-2">
-                <span className="flex w-6 items-center gap-0.5 text-[11px] tabular-nums text-tinta-suave">{bar.star}<StarIcon size={10} filled /></span>
+                <span className="flex w-6 items-center gap-0.5 text-kicker tabular-nums text-tinta-suave">{bar.star}<StarIcon size={10} filled /></span>
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-hundido" role="img" aria-label={`${bar.count} con ${bar.star} estrellas`}>
                   <div className={`bar-grow h-full rounded-full ${bar.star >= 4 ? "bg-verde" : bar.star === 3 ? "bg-mostaza" : "bg-naranja"}`}
                     style={{ width: `${bar.percent}%` }} />
                 </div>
-                <span className="w-5 text-right text-[11px] tabular-nums text-tinta-suave">{bar.count}</span>
+                <span className="w-5 text-right text-kicker tabular-nums text-tinta-suave">{bar.count}</span>
               </div>
             ))}
           </div>
@@ -66,7 +66,7 @@ export function ReviewsSection({ retail, initialReviews }: { retail: Retail; ini
           ) : reviews.map((review, i) => (
             <li key={review.id} className="list-card rounded-xl border border-linea-fuerte p-4" style={{ "--i": Math.min(i, 6) } as CSSProperties}>
               <div className="flex items-start gap-3">
-                <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-mostaza text-xs font-extrabold text-verde">
+                <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-mostaza text-xs font-extrabold text-verde-oscuro">
                   {initials(review.userName)}
                 </span>
                 <div className="min-w-0 flex-1">

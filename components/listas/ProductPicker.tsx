@@ -127,7 +127,7 @@ export function ProductPicker({
       <div className="border-b border-linea-fuerte px-4 py-3">
         {categories.length > 1 && (
           <>
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-tinta-suave">Categorías</p>
+            <p className="mb-2 text-kicker font-semibold uppercase tracking-wide text-tinta-suave">Categorías</p>
             <div className="mb-3 flex flex-wrap gap-1.5">
               <button type="button" aria-pressed={!categoryId} onClick={() => setCategoryId(null)} className={chip(!categoryId)}>Todas</button>
               {categories.map((c) => (
@@ -140,7 +140,7 @@ export function ProductPicker({
         )}
 
         <div className="flex items-center justify-between">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-tinta-suave">Mis categorías</p>
+          <p className="text-kicker font-semibold uppercase tracking-wide text-tinta-suave">Mis categorías</p>
           {allowCustomCategories && (
             <button type="button" onClick={() => setCreating(true)}
               className="flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-marca hover:bg-hundido">
@@ -181,11 +181,11 @@ export function ProductPicker({
       </div>
 
       <div className="flex items-center justify-between gap-2 border-b border-linea-fuerte px-4 py-2">
-        <p id="orden-precio" className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-wide text-tinta-suave">Precio</p>
+        <p id="orden-precio" className="whitespace-nowrap text-kicker font-semibold uppercase tracking-wide text-tinta-suave">Precio</p>
         <div role="group" aria-labelledby="orden-precio" className="flex gap-0.5 rounded-full bg-hundido/70 p-0.5">
           {([["asc", "Más bajo", "Ordenar del precio más bajo al más alto"], ["desc", "Más alto", "Ordenar del precio más alto al más bajo"]] as const).map(([value, label, title]) => (
             <button key={value} type="button" aria-pressed={sort === value} onClick={() => setSort(value)} title={title}
-              className={`flex h-7 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[11px] font-semibold transition-colors ${
+              className={`flex h-7 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-kicker font-semibold transition-colors ${
                 sort === value
                   ? "bg-papel text-marca shadow-sm"
                   : "text-tinta-suave hover:text-tinta"}`}>
@@ -219,9 +219,9 @@ export function ProductPicker({
                   <li key={p.id} className="flex items-center gap-3 rounded-xl p-2 hover:bg-hundido/50">
                     <ProductThumb product={p} size="sm" />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] font-semibold">{p.name}</p>
-                      <p className="truncate text-[11px] text-tinta-suave">{p.brand} · {p.unitOfMeasurement}</p>
-                      <p className="text-[12px] tabular-nums">
+                      <p className="truncate text-meta font-semibold">{p.name}</p>
+                      <p className="truncate text-kicker text-tinta-suave">{p.brand} · {p.unitOfMeasurement}</p>
+                      <p className="text-etiqueta tabular-nums">
                         {price !== undefined
                           ? <span className="font-bold text-marca">desde {formatPrice(price)}</span>
                           : <span className="text-tinta-suave">Sin precio cercano</span>}
@@ -237,7 +237,7 @@ export function ProductPicker({
                     <button type="button" onClick={() => onAdd(p)} aria-label={amount ? `Sumar otro ${p.name} (hay ${amount})` : `Agregar ${p.name}`}
                       className={`grid size-10 shrink-0 place-items-center rounded-full border transition-colors ${
                         amount ? "border-marca/30 bg-marca/10 text-marca" : "border-linea-fuerte bg-papel text-tinta-suave hover:border-marca hover:bg-tinte-marca hover:text-marca"}`}>
-                      {amount ? <span className="flex items-center gap-0.5 text-[11px] font-bold"><CheckIcon size={12} />{amount}</span> : <PlusIcon size={16} />}
+                      {amount ? <span className="flex items-center gap-0.5 text-kicker font-bold"><CheckIcon size={12} />{amount}</span> : <PlusIcon size={16} />}
                     </button>
                   </li>
                 );

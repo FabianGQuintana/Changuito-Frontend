@@ -143,7 +143,7 @@ function ListCard({ list, index, removing, onDelete }: {
           <ViewTransition name={`lista-${list.id}`} share="morph" default="none">
             <h2 className="w-fit font-titulo text-[19px] font-extrabold leading-tight">{list.nameList}</h2>
           </ViewTransition>
-          <p className="text-[13px] text-tinta-suave">
+          <p className="text-meta text-tinta-suave">
             {list.itemsCount} {list.itemsCount === 1 ? "artículo" : "artículos"} · Modificada {formatRelativeDate(list.lastModifiedAt)}
           </p>
         </div>
@@ -249,7 +249,7 @@ function CreateListModal({ open, existing, onClose, onCreated }: {
       <h2 id={`${ids}-titulo`} className="font-titulo text-[22px] font-extrabold">Nueva lista</h2>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${ids}-nombre`} className="text-[13px] font-semibold">Nombre de la lista</label>
+          <label htmlFor={`${ids}-nombre`} className="text-meta font-semibold">Nombre de la lista</label>
           <input id={`${ids}-nombre`} value={name} onChange={(e) => setName(e.target.value)} maxLength={100}
             placeholder="Ej.: Cena familiar" autoFocus aria-invalid={!!errors.name || undefined}
             aria-describedby={errors.name ? `${ids}-nombre-error` : undefined}
@@ -257,7 +257,7 @@ function CreateListModal({ open, existing, onClose, onCreated }: {
           {errors.name && <span id={`${ids}-nombre-error`} className="text-xs font-medium text-alerta">{errors.name}</span>}
         </div>
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${ids}-precio`} className="text-[13px] font-semibold">Precio de referencia</label>
+          <label htmlFor={`${ids}-precio`} className="text-meta font-semibold">Precio de referencia</label>
           <input id={`${ids}-precio`} value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal"
             placeholder="$ 0" aria-invalid={!!errors.price || undefined}
             aria-describedby={errors.price ? `${ids}-precio-error` : `${ids}-precio-ayuda`}

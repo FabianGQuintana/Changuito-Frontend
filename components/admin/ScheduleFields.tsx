@@ -47,7 +47,7 @@ export function ScheduleFields({ initial }: {
 
   return (
     <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0 sm:col-span-2">
-      <legend className="text-[13px] font-semibold">Horarios de atención</legend>
+      <legend className="text-meta font-semibold">Horarios de atención</legend>
       <p className="text-xs text-tinta-suave">
         Se guardan solo los días que modifiques. Los horarios importados de SEPA se conservan.
       </p>
@@ -82,7 +82,7 @@ function ScheduleRow({ day, label, value, onChange, onApplyAll }: {
   return (
     <div className="py-2.5">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <span className="w-20 shrink-0 text-[13px] font-semibold">{label}</span>
+        <span className="w-20 shrink-0 text-meta font-semibold">{label}</span>
         <div className="flex flex-1 flex-wrap items-center gap-2">
           <label htmlFor={`${id}-opening`} className="sr-only">Apertura del {label.toLowerCase()}</label>
           <input

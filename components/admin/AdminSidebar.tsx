@@ -59,7 +59,7 @@ export function AdminSidebar({ pendingReports }: { pendingReports: number }) {
                 }`}>
                 {link.label}
                 {link.badge && pendingReports > 0 && (
-                  <span className="rounded-full bg-naranja px-2 py-px text-[11px] font-bold text-sobre-aviso">
+                  <span className="rounded-full bg-naranja px-2 py-px text-kicker font-bold text-sobre-aviso">
                     {pendingReports}
                     <span className="sr-only"> pendientes</span>
                   </span>
@@ -70,7 +70,7 @@ export function AdminSidebar({ pendingReports }: { pendingReports: number }) {
         })}
       </ul>
 
-      <Link href="/listas" className="mt-3 rounded-[10px] px-3 py-2.5 text-[13px] text-mostaza hover:bg-white/10">
+      <Link href="/listas" className="mt-3 rounded-[10px] px-3 py-2.5 text-meta text-mostaza hover:bg-white/10">
         ← Volver a la app
       </Link>
     </nav>

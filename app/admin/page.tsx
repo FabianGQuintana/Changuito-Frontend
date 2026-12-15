@@ -37,7 +37,7 @@ async function Dashboard() {
       <dl className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3.5">
         {kpis.map((kpi) => (
           <div key={kpi.label} className="flex flex-col gap-1 rounded-[14px] border border-linea-fuerte bg-papel p-4">
-            <dt className="text-[13px] text-tinta-suave">{kpi.label}</dt>
+            <dt className="text-meta text-tinta-suave">{kpi.label}</dt>
             <dd className={`font-titulo text-3xl font-extrabold ${kpi.color}`}>{kpi.value}</dd>
             <dd className="text-xs text-tinta-suave">{kpi.hint}</dd>
           </div>

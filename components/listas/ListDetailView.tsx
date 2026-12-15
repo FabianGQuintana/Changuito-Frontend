@@ -395,12 +395,12 @@ export function ListDetailView({
                       </div>
                       <div className="hidden w-24 text-right sm:block">
                         <p className="text-sm font-medium tabular-nums">{price ? formatPrice(price) : "—"}</p>
-                        <p className="text-[11px] text-tinta-suave">mejor precio</p>
+                        <p className="text-kicker text-tinta-suave">mejor precio</p>
                       </div>
                       <div className="ml-15 sm:ml-0"><QuantityStepper value={item.amount} onChange={(v) => changeAmount(product.id, v)} label={`Cantidad de ${product.name}`} /></div>
                       <div className="ml-auto text-right sm:ml-0 sm:w-24">
                         <p className="text-sm font-bold tabular-nums">{price ? formatPrice(price * item.amount) : "—"}</p>
-                        <p className="text-[11px] text-tinta-suave">subtotal</p>
+                        <p className="text-kicker text-tinta-suave">subtotal</p>
                       </div>
                       <button type="button" onClick={() => removeProduct(product.id)} aria-label={`Quitar ${product.name}`}
                         className="btn btn-fantasma size-10 p-0 text-alerta hover:!bg-hundido md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">

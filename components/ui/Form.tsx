@@ -6,7 +6,7 @@ export function Field({ id, label, error, hint, children }: {
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-semibold">{label}</label>
+      <label htmlFor={id} className="text-meta font-semibold">{label}</label>
       {children}
       {error
         ? <span id={`${id}-error`} className="text-xs font-medium text-alerta">{error}</span>

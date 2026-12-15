@@ -16,13 +16,13 @@ export function RetailHeader({ retail }: { retail: Retail }) {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             {retail.chain && (
-              <span className="rounded-full bg-mostaza px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-verde-oscuro">{retail.chain}</span>
+              <span className="rounded-full bg-mostaza px-2.5 py-1 text-kicker font-bold uppercase tracking-wide text-verde-oscuro">{retail.chain}</span>
             )}
             {retail.zone && (
-              <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-mostaza">{retail.zone}</span>
+              <span className="rounded-full bg-white/10 px-2.5 py-1 text-kicker font-semibold uppercase tracking-wide text-mostaza">{retail.zone}</span>
             )}
             {status && (
-              <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${status.open ? "bg-papel text-marca" : "bg-naranja text-tinta"}`}>
+              <span className={`rounded-full px-2.5 py-1 text-kicker font-bold ${status.open ? "bg-papel text-marca" : "bg-naranja text-tinta"}`}>
                 {status.label}
               </span>
             )}

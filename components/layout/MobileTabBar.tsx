@@ -75,7 +75,7 @@ export function BottomBar({ label, children }: { label: string; children: ReactN
 }
 
 const tabClass = (active: boolean) =>
-  `relative flex h-16 w-full flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${
+  `relative flex h-16 w-full flex-col items-center justify-center gap-1 text-kicker font-semibold transition-colors ${
     active ? "text-marca" : "text-tinta-suave hover:text-tinta"}`;
 
 function ActiveMark({ active }: { active: boolean }) {
@@ -150,7 +150,7 @@ export function AvatarIcon({ initials, active }: { initials: string; active: boo
   return (
     <span aria-hidden="true"
       className={`grid size-[22px] place-items-center rounded-full text-[9px] font-extrabold ${
-        active ? "bg-marca text-sobre-marca" : "bg-mostaza text-verde"}`}>
+        active ? "bg-marca text-sobre-marca" : "bg-mostaza text-verde-oscuro"}`}>
       {initials}
     </span>
   );

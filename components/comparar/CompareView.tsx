@@ -115,7 +115,7 @@ export function CompareView({ list, comparison, products, retails }: {
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.12] [background-image:radial-gradient(circle_at_1px_1px,#fff_1px,transparent_0)] [background-size:18px_18px]" />
           <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-mostaza text-verde"><TrendDownIcon size={22} /></span>
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-mostaza text-verde-oscuro"><TrendDownIcon size={22} /></span>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mostaza">
                   {partial ? "Mejor opción con los precios disponibles" : "Mejor opción"}

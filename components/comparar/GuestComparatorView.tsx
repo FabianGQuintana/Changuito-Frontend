@@ -372,7 +372,7 @@ export function GuestComparatorView({
                         </div>
                         <div className="hidden w-24 text-right sm:block">
                           <p className="text-sm font-medium tabular-nums">{price ? formatPrice(price) : "—"}</p>
-                          <p className="text-[11px] text-tinta-suave">mejor precio</p>
+                          <p className="text-kicker text-tinta-suave">mejor precio</p>
                         </div>
                         <div className="ml-15 sm:ml-0">
                           <QuantityStepper
@@ -385,7 +385,7 @@ export function GuestComparatorView({
                           <p className="text-sm font-bold tabular-nums">
                             {price ? formatPrice(price * amount) : "—"}
                           </p>
-                          <p className="text-[11px] text-tinta-suave">subtotal</p>
+                          <p className="text-kicker text-tinta-suave">subtotal</p>
                         </div>
                         <button
                           type="button"
@@ -480,7 +480,7 @@ export function GuestComparatorView({
               />
               <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-3">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-mostaza text-verde">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-mostaza text-verde-oscuro">
                     <TrendDownIcon size={22} />
                   </span>
                   <div>

@@ -71,7 +71,7 @@ export function ReportPriceModal({ target, onClose, onSent }: {
               <p className="truncate text-xs text-tinta-suave">{shown.product.brand} · {shown.product.unitOfMeasurement}</p>
             </div>
             <div className="text-right">
-              <p className="text-[11px] uppercase tracking-wide text-tinta-suave">Publicado</p>
+              <p className="text-kicker uppercase tracking-wide text-tinta-suave">Publicado</p>
               <p className="font-titulo text-lg font-extrabold tabular-nums">{formatPrice(shown.price.value)}</p>
             </div>
           </div>

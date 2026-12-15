@@ -58,13 +58,13 @@ function PriceTable({ items, retails, prices, products, onReport }: PriceMatrixP
             <caption className="sr-only">Precio de cada producto en cada comercio</caption>
             <thead className="sticky top-0 z-20">
               <tr>
-                <th scope="col" className="sticky left-0 z-30 min-w-[220px] border-b border-r border-linea-fuerte bg-cabecera px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-tinta-suave">
+                <th scope="col" className="sticky left-0 z-30 min-w-[220px] border-b border-r border-linea-fuerte bg-cabecera px-4 py-3 text-left text-kicker font-semibold uppercase tracking-wide text-tinta-suave">
                   Producto
                 </th>
                 {retails.map((r) => (
                   <th key={r.id} scope="col" className="min-w-[130px] border-b border-linea-fuerte bg-cabecera px-3 py-3 text-center text-xs font-semibold">
                     <span className="block truncate">{r.name}</span>
-                    <span className="block truncate text-[11px] font-normal text-tinta-suave">{r.zone}</span>
+                    <span className="block truncate text-kicker font-normal text-tinta-suave">{r.zone}</span>
                   </th>
                 ))}
               </tr>
@@ -76,8 +76,8 @@ function PriceTable({ items, retails, prices, products, onReport }: PriceMatrixP
                     <div className="flex items-center gap-2.5">
                       <ProductThumb product={product} size="sm" />
                       <div className="min-w-0">
-                        <p className="truncate text-[13px] font-semibold">{product.name}</p>
-                        <p className="truncate text-[11px] text-tinta-suave">{product.brand} · x{item.amount}</p>
+                        <p className="truncate text-meta font-semibold">{product.name}</p>
+                        <p className="truncate text-kicker text-tinta-suave">{product.brand} · x{item.amount}</p>
                       </div>
                     </div>
                   </th>
@@ -118,7 +118,7 @@ function PriceTable({ items, retails, prices, products, onReport }: PriceMatrixP
                   return (
                     <td key={r.id} className="border-t border-linea-fuerte bg-cabecera px-3 py-3 text-center">
                       <span className="font-titulo text-sm font-extrabold tabular-nums">{formatPrice(total)}</span>
-                      <span className={`block text-[11px] ${complete ? "text-tinta-suave" : "text-alerta"}`}>{complete ? "completo" : "parcial"}</span>
+                      <span className={`block text-kicker ${complete ? "text-tinta-suave" : "text-alerta"}`}>{complete ? "completo" : "parcial"}</span>
                     </td>
                   );
                 })}
@@ -192,7 +192,7 @@ function ListTotals({ rows, retails }: { rows: Row[]; retails: Retail[] }) {
 
   return (
     <section aria-labelledby="totales-por-super" className={card}>
-      <h3 id="totales-por-super" className={`${cardHeader} text-[11px] font-semibold uppercase tracking-wide text-tinta-suave`}>
+      <h3 id="totales-por-super" className={`${cardHeader} text-kicker font-semibold uppercase tracking-wide text-tinta-suave`}>
         Tu lista en cada súper
       </h3>
       <ol>
@@ -239,8 +239,8 @@ function ProductCard({ item, product, offers, onReport }: Row & { onReport: (tar
       <div className={`${cardHeader} flex items-center gap-2.5`}>
         <ProductThumb product={product} size="sm" />
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-[13px] font-semibold">{product.name}</h3>
-          <p className="truncate text-[11px] text-tinta-suave">
+          <h3 className="truncate text-meta font-semibold">{product.name}</h3>
+          <p className="truncate text-kicker text-tinta-suave">
             {product.brand} · x{item.amount}
             {min !== null && <span className="text-marca"> · desde {formatPrice(min)}</span>}
           </p>

@@ -53,7 +53,7 @@ function Bar({ pathname, pendingReports }: { pathname: string; pendingReports: n
       <SheetTab pathname={pathname} label="Más" menuLabel="Más opciones del panel"
         active={MORE_LINKS.some((l) => isActive(pathname, l.href))}
         icon={() => <DotsIcon />}>
-        <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-tinta-suave">Secciones</p>
+        <p className="px-3 pb-1 pt-2 text-kicker font-semibold uppercase tracking-wide text-tinta-suave">Secciones</p>
         {MORE_LINKS.map((l) => {
           const active = isActive(pathname, l.href);
           return (
