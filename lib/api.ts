@@ -80,15 +80,15 @@ export async function apiFetch<T = unknown>(path: string, options: ApiFetchOptio
 }
 
 /**
- * El backend vive en un plan que se duerme sin tráfico (Railway): la primera consulta después de un rato
+ * El backend vive en un plan que se duerme sin tráfico (Render, plan gratuito): la primera consulta después de un rato
  * llega a un contenedor que todavía está arrancando y falla con un corte de conexión, un timeout o un
  * 502/503/504 del proxy. Para las lecturas (GET/HEAD, que se pueden repetir sin efectos) se espera y se
  * reintenta; las escrituras se envían una sola vez para no duplicar nada.
- * El tiempo total queda acotado (~20 s) para no pasarse del límite de una función en el hosting.
+ * Render tarda cerca de un minuto en volver; el resto lo cubre la pantalla de error, que reintenta sola.
  */
-const ATTEMPT_TIMEOUT_MS = 8_000;
+const ATTEMPT_TIMEOUT_MS = 15_000;
 const WRITE_TIMEOUT_MS = 15_000;
-const RETRY_DELAYS_MS = [1_500, 3_000];
+const RETRY_DELAYS_MS = [2_000, 4_000];
 const RETRYABLE_STATUS = new Set([502, 503, 504]);
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
