@@ -6,6 +6,7 @@ import Footer from "@/components/layout/Footer";
 import { HideOnAdmin } from "@/components/layout/HideOnAdmin";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { UserProvider } from "@/components/providers/UserProvider";
+import { WakeBackend } from "@/components/providers/WakeBackend";
 import { getOptionalUser } from "@/lib/user";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
@@ -26,6 +27,7 @@ export default function RootLayout({
       <body className="flex min-h-screen flex-col font-sans antialiased">
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <div aria-hidden="true" className="ambiente" />
+        <WakeBackend />
         <UserProvider userPromise={getOptionalUser()}>
           {/* Suspense: en rutas dinámicas (/listas/[id], /comercios/[id]) la ruta recién se conoce al pedirla */}
           <Suspense fallback={<div aria-hidden="true" className="h-16 bg-verde" />}>
