@@ -60,6 +60,28 @@
   --tinte-alerta-texto: #7A3212;
   --elevar: 0 10px 24px rgba(8, 90, 46, .12);
 
+  /* Papel translúcido para tarjetas (se adopta en la fase 4). No usar en menús, modales ni celdas sticky. */
+  --papel-suave: rgb(255 255 255 / .80);
+
+  /* Vidrio: relleno translúcido, su versión opaca (si no hay desenfoque o el usuario pide menos transparencia), borde y brillo */
+  --vidrio-bg: rgb(255 255 255 / .62);
+  --vidrio-denso-bg: rgb(255 255 255 / .82);
+  --vidrio-marca-bg: rgb(8 90 46 / .88);
+  --vidrio-tinta-bg: rgb(36 49 41 / .86);
+  --vidrio-marca-opaco: #085A2E;
+  --vidrio-borde: rgb(255 255 255 / .60);
+  --vidrio-denso-borde: rgb(255 255 255 / .70);
+  --vidrio-marca-borde: rgb(240 230 218 / .14);
+  --vidrio-tinta-borde: rgb(255 255 255 / .08);
+  --vidrio-brillo: rgb(255 255 255 / .55);
+  --sombra-vidrio: 0 8px 32px rgb(36 49 41 / .10);
+
+  /* Manchas de color detrás de todo: dan algo que desenfocar al vidrio. Opacidades medidas para mantener 4.5:1 en tinta-suave */
+  --ambiente:
+    radial-gradient(circle 46vmax at 8% 4%, rgb(8 90 46 / .06), transparent 70%),
+    radial-gradient(circle 38vmax at 92% 18%, rgb(231 180 102 / .14), transparent 70%),
+    radial-gradient(circle 34vmax at 70% 96%, rgb(221 110 61 / .05), transparent 70%);
+
   --dur-micro: 120ms;
   --dur-corto: 200ms;
   --dur-salida: 160ms;
@@ -95,9 +117,29 @@
   --tinte-alerta: #4A2616;
   --tinte-alerta-texto: #F29B66;
   --elevar: 0 10px 24px rgba(0, 0, 0, .35);
+
+  --papel-suave: rgb(29 38 32 / .82);
+
+  --vidrio-bg: rgb(29 38 32 / .62);
+  --vidrio-denso-bg: rgb(29 38 32 / .80);
+  --vidrio-marca-bg: rgb(6 64 31 / .72);
+  --vidrio-tinta-bg: rgb(13 18 15 / .84);
+  --vidrio-marca-opaco: #06401F;
+  --vidrio-borde: rgb(236 230 220 / .08);
+  --vidrio-denso-borde: rgb(236 230 220 / .10);
+  --vidrio-marca-borde: rgb(236 230 220 / .08);
+  --vidrio-tinta-borde: rgb(255 255 255 / .08);
+  --vidrio-brillo: rgb(255 255 255 / .06);
+  --sombra-vidrio: 0 8px 32px rgb(0 0 0 / .40);
+
+  --ambiente:
+    radial-gradient(circle 46vmax at 8% 4%, rgb(116 210 156 / .10), transparent 70%),
+    radial-gradient(circle 40vmax at 92% 18%, rgb(8 90 46 / .35), transparent 70%),
+    radial-gradient(circle 34vmax at 70% 96%, rgb(242 155 102 / .05), transparent 70%);
 }
 
 @theme inline {
+  --color-papel-suave: var(--papel-suave);
   --color-lienzo: var(--lienzo);
   --color-lienzo-suave: var(--lienzo-suave);
   --color-papel: var(--papel);
@@ -144,6 +186,86 @@
 body {
   background: var(--lienzo);
   color: var(--tinta);
+}
+
+/* Fondo ambiental: fijo, estático y detrás de todo */
+.ambiente {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--ambiente);
+}
+
+/*
+ * Vidrio. El desenfoque va en ::before y no en el elemento: un backdrop-filter en el propio
+ * contenedor hace que sus hijos `position: fixed` se ubiquen respecto de él y no de la ventana.
+ * `isolation` mantiene el ::before dentro del elemento y por encima de lo que pasa por debajo;
+ * quien lo use define su posición (sticky, fixed…) y su z-index.
+ */
+@layer components {
+  .vidrio, .vidrio-denso, .vidrio-marca, .vidrio-tinta {
+    position: relative;
+    isolation: isolate;
+    background: var(--v-bg);
+    border: 1px solid var(--v-borde);
+    box-shadow: var(--sombra-vidrio);
+  }
+  .vidrio::before, .vidrio-denso::before, .vidrio-marca::before, .vidrio-tinta::before,
+  .vidrio::after, .vidrio-denso::after, .vidrio-marca::after, .vidrio-tinta::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .vidrio::before, .vidrio-denso::before, .vidrio-marca::before, .vidrio-tinta::before {
+    -webkit-backdrop-filter: blur(var(--v-blur)) saturate(var(--v-sat));
+    backdrop-filter: blur(var(--v-blur)) saturate(var(--v-sat));
+  }
+  /* El canto de luz va aparte: dentro del contenedor el desenfoque lo borraría */
+  .vidrio::after, .vidrio-denso::after, .vidrio-marca::after, .vidrio-tinta::after {
+    box-shadow: inset 0 1px 0 var(--v-brillo);
+  }
+
+  .vidrio {
+    --v-bg: var(--vidrio-bg); --v-borde: var(--vidrio-borde); --v-brillo: var(--vidrio-brillo);
+    --v-opaco: var(--papel); --v-blur: 20px; --v-sat: 1.6;
+  }
+  .vidrio-denso {
+    --v-bg: var(--vidrio-denso-bg); --v-borde: var(--vidrio-denso-borde); --v-brillo: var(--vidrio-brillo);
+    --v-opaco: var(--papel); --v-blur: 28px; --v-sat: 1.6;
+  }
+  .vidrio-marca {
+    --v-bg: var(--vidrio-marca-bg); --v-borde: var(--vidrio-marca-borde); --v-brillo: rgb(255 255 255 / .10);
+    --v-opaco: var(--vidrio-marca-opaco); --v-blur: 20px; --v-sat: 1.4;
+  }
+  .vidrio-tinta {
+    --v-bg: var(--vidrio-tinta-bg); --v-borde: var(--vidrio-tinta-borde); --v-brillo: rgb(255 255 255 / .06);
+    --v-opaco: var(--fondo-tinta); --v-blur: 16px; --v-sat: 1.2;
+  }
+
+  /* Sin soporte de backdrop-filter: superficies opacas */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .vidrio, .vidrio-denso, .vidrio-marca, .vidrio-tinta { background: var(--v-opaco); }
+  }
+  /* El usuario pidió menos transparencia o más contraste: opaco, con borde marcado y sin desenfoque */
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .vidrio, .vidrio-denso, .vidrio-marca, .vidrio-tinta { background: var(--v-opaco); border-color: var(--linea-fuerte); }
+    .vidrio::before, .vidrio-denso::before, .vidrio-marca::before, .vidrio-tinta::before {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
+
+/* Lo mismo para el papel translúcido de las tarjetas */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root, .dark { --papel-suave: var(--papel); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root, .dark { --papel-suave: var(--papel); }
 }
 
 /* Animación de Changuito (login) */

@@ -72,6 +72,13 @@ Sin cambio visual. Es la base de todo lo demás.
 - Cambios visibles intencionales, todos en oscuro: el ícono del ojo en login y registro, la lupa y los íconos de la tarjeta de lista pasan a seguir el tema (antes verde oscuro o gris sobre fondo oscuro, 1.5:1 a 2.4:1), y el spinner de carga ahora muestra su segmento (antes el override `dark:border-noche-borde` lo ocultaba).
 - Diferencia de 1/255 sin efecto visible: `#FBF7F2` (hover de fila en `PriceMatrix`) pasó a `#FBF8F3` (`fila-hover`).
 
+**Fase 1 (hecha en `feature/glass-foundation`):**
+- Capa `.ambiente` fija detrás de todo (tres manchas radiales, sin animación) y utilidades `vidrio`, `vidrio-denso`, `vidrio-marca` y `vidrio-tinta`. El desenfoque va en `::before` y el canto de luz en `::after`.
+- Alternativas opacas para `prefers-reduced-transparency`, `prefers-contrast: more` y navegadores sin `backdrop-filter`.
+- Tokens nuevos: `papel-suave` (tarjetas) y las variables `--vidrio-*`. `papel` sigue opaco para menús, modales e inputs.
+- Opacidades del ambiente en claro bajadas (verde 6%, mostaza 14%, naranja 5%) porque con el borrador original el contraste de `tinta-suave` caía a 4.3:1; ahora el peor caso es 4.7:1. `DESIGN.md` actualizado.
+- Todavía ninguna pantalla usa las utilidades; se aplican en la fase 2. Verificado con una muestra inyectada en claro y oscuro.
+
 ### Fase 1 · Vidrio y fondo ambiental (S) · `feature/glass-foundation`
 1. Capa ambiental en `layout.tsx` (un `div` `fixed`, `-z-10`, `pointer-events-none`) con los tres degradados de `DESIGN.md`, uno por tema; a mitad de intensidad en `/admin`.
 2. Utilidades en `globals.css`: `.vidrio`, `.vidrio-denso`, `.vidrio-marca`, `.vidrio-tinta`. Cada una con su `::before` para el desenfoque, el borde de luz y la sombra.

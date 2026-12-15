@@ -28,7 +28,8 @@ palette:
 # Tokens semánticos: un solo nombre, dos valores. Reemplazan los pares "x dark:y".
 colors:
   lienzo:          { light: "{palette.crema}",            dark: "{palette.noche}" }
-  papel:           { light: "rgba(255,255,255,0.80)",     dark: "rgba(29,38,32,0.82)",   fallback-light: "#FFFFFF", fallback-dark: "{palette.superficie}" }
+  papel:           { light: "#FFFFFF",                    dark: "{palette.superficie}" }
+  papel-suave:     { light: "rgba(255,255,255,0.80)",     dark: "rgba(29,38,32,0.82)",   fallback: "{colors.papel}" }
   hundido:         { light: "{palette.crema}",            dark: "{palette.elevado}" }
   linea:           { light: "rgba(86,98,90,0.18)",        dark: "rgba(236,230,220,0.09)", fallback-light: "{palette.borde}", fallback-dark: "{palette.noche-borde}" }
   linea-fuerte:    { light: "{palette.borde}",            dark: "{palette.noche-borde}" }
@@ -60,9 +61,9 @@ glass:
 
 ambient:
   light:
-    - { color: "{palette.verde}",   opacity: 0.12, size: 46vmax, at: "8% 4%" }
-    - { color: "{palette.mostaza}", opacity: 0.22, size: 38vmax, at: "92% 18%" }
-    - { color: "{palette.naranja}", opacity: 0.08, size: 34vmax, at: "70% 96%" }
+    - { color: "{palette.verde}",   opacity: 0.06, size: 46vmax, at: "8% 4%" }
+    - { color: "{palette.mostaza}", opacity: 0.14, size: 38vmax, at: "92% 18%" }
+    - { color: "{palette.naranja}", opacity: 0.05, size: 34vmax, at: "70% 96%" }
   dark:
     - { color: "{palette.menta}",         opacity: 0.10, size: 46vmax, at: "8% 4%" }
     - { color: "{palette.verde}",         opacity: 0.35, size: 40vmax, at: "92% 18%" }
@@ -166,7 +167,7 @@ Changuito tiene que sentirse como ir al súper con alguien que ya sabe dónde co
 La interfaz se divide en dos materiales:
 
 - **Vidrio** para lo que *acompaña* al contenido: navegación, barras, menús, modales, hojas, avisos y paneles sobre el mapa. Es translúcido, desenfoca lo que pasa por debajo y tiene un filo de luz arriba.
-- **Papel** para lo que *es* contenido: tarjetas de listas, comparaciones, estadísticas, tablas. Es casi opaco, apenas toma el color del ambiente y no lleva desenfoque (por rendimiento y por lectura).
+- **Papel** para lo que *es* contenido: tarjetas de listas, comparaciones, estadísticas, tablas. Las tarjetas usan `papel-suave` (casi opaco, apenas toma el color del ambiente); todo lo que se superpone o se pega al borde (menús, modales, celdas y cabeceras sticky, inputs, tablas) usa `papel` opaco. Ninguno lleva desenfoque (por rendimiento y por lectura).
 
 Contra esa calma hay una sola cosa fuerte por vista: la **acción verde** (`#085A2E`), dibujada como una tecla con un labio verde oscuro debajo. La **mostaza** (`#E7B466`) es la chispa: el carrito del logo, el avatar, el CTA sobre el hero verde, el número de un paso. El **naranja** avisa (reportes pendientes, eliminar, precio a revisar) y nunca decora.
 
@@ -201,7 +202,8 @@ La paleta no cambia: son los mismos valores que hoy están en `app/globals.css`.
 | Rol | Claro | Oscuro | Uso |
 |---|---|---|---|
 | `lienzo` | `#F0E6DA` | `#141B16` | Fondo de toda la app |
-| `papel` | blanco 80% | `#1D2620` 82% | Tarjetas, paneles, inputs, tablas |
+| `papel` | `#FFFFFF` | `#1D2620` | Inputs, tablas, menús, celdas sticky |
+| `papel-suave` | blanco 80% | `#1D2620` 82% | Tarjetas y paneles de contenido |
 | `hundido` | `#F0E6DA` | `#29342C` | Fondos internos: chips de ícono, esqueletos, hover de filas |
 | `tinte-marca` | `#E6EFEA` | `#293E31` | Selección, ícono de tarjeta, hover de fantasma |
 | `tinte-acento` | `#FAF0E0` | `#393A2A` | Precio de referencia, "sugerido" |
@@ -218,7 +220,7 @@ La paleta no cambia: son los mismos valores que hoy están en `app/globals.css`.
 ### Reglas de contraste (medidas)
 - El naranja `#DD6E3D` con texto blanco da **3.3:1**: no sirve para texto chico. Para botones de peligro se usa `alerta-relleno` (`#A9461A`, 5.9:1).
 - La mostaza sobre verde da **4.4:1**: solo para texto de 18px o más, o en negrita de 14px o más.
-- Con vidrio, `tinta-suave` sigue arriba de 5:1 en los dos temas, incluso sobre una mancha ambiental.
+- Sobre el lienzo con las manchas ambientales, `tinta-suave` se mantiene en 4.7:1 o más en claro (peor caso medido, bajo la mancha verde) y en 6.6:1 o más en oscuro. Por eso las manchas claras son tan suaves; con las opacidades del primer borrador (verde 12%) bajaba a 4.3:1.
 - La navbar de vidrio verde necesita **88%** de opacidad en claro para que los links crema queden en 4.8:1 o más sobre una tarjeta blanca; en oscuro alcanza con 72%.
 
 ## Vidrio (glassmorphism)
@@ -248,7 +250,7 @@ Cada vidrio lleva tres capas: el relleno translúcido, un borde de 1px más clar
 
 Una capa `fixed` detrás de todo (`z-index: -1`, `pointer-events: none`) con tres degradados radiales muy difusos:
 
-- **Claro:** verde 12% arriba a la izquierda, mostaza 22% arriba a la derecha, naranja 8% abajo.
+- **Claro:** verde 6% arriba a la izquierda, mostaza 14% arriba a la derecha, naranja 5% abajo.
 - **Oscuro:** menta 10% arriba a la izquierda, verde 35% arriba a la derecha, naranja claro 5% abajo.
 
 Es estática: no se anima (sería movimiento constante en toda la app) y no sigue al scroll. En `/admin` baja a la mitad de intensidad.
@@ -306,7 +308,7 @@ Las áreas táctiles miden 44px como mínimo (64px en la barra inferior).
 | Nivel | Tratamiento | Uso |
 |---|---|---|
 | Plano | Tinte, sin sombra | Chips, selección, esqueletos |
-| Papel | `papel` + `linea` + `sombra.papel` | Tarjetas, paneles, inputs |
+| Papel | `papel-suave` o `papel` + `linea` + `sombra.papel` | Tarjetas, paneles, inputs |
 | Elevado | `sombra.elevar` + `translateY(-2px)` | Hover de tarjetas que se pueden tocar |
 | Vidrio | `vidrio*` + `sombra.vidrio` | Navbar, barra inferior, paneles del mapa |
 | Flotante | `vidrio-denso` + `sombra.flotante` | Modales, menús, hojas, toast |
