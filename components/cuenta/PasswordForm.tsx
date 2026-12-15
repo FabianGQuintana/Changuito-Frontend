@@ -15,7 +15,7 @@ export default function PasswordForm() {
 
   const fieldError = (field: PasswordField) =>
     state.errors[field] ? (
-      <span id={`${field}-error`} className="text-xs font-medium text-naranja-texto dark:text-naranja-claro">
+      <span id={`${field}-error`} className="text-xs font-medium text-alerta">
         {state.errors[field]}
       </span>
     ) : null;
@@ -38,7 +38,7 @@ export default function PasswordForm() {
           <input id="newPassword" name="newPassword" type={type} autoComplete="new-password" required minLength={8}
             maxLength={100} {...invalid("newPassword")} className={inputClass} />
           {fieldError("newPassword") ?? (
-            <span className="text-xs text-texto-suave dark:text-noche-suave">
+            <span className="text-xs text-tinta-suave">
               Mínimo 8 caracteres, con mayúscula, minúscula y número.
             </span>
           )}
@@ -51,9 +51,9 @@ export default function PasswordForm() {
         </div>
       </div>
 
-      <label className="flex w-fit cursor-pointer items-center gap-2 text-sm text-texto-suave dark:text-noche-suave">
+      <label className="flex w-fit cursor-pointer items-center gap-2 text-sm text-tinta-suave">
         <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)}
-          className="size-4 accent-verde dark:accent-menta" />
+          className="size-4 accent-marca" />
         Mostrar contraseñas
       </label>
 
@@ -64,7 +64,7 @@ export default function PasswordForm() {
         </button>
         {state.message && (
           <p role={state.ok ? "status" : "alert"}
-            className={`max-w-md text-sm font-medium ${state.ok ? "text-verde dark:text-menta" : "text-naranja-texto dark:text-naranja-claro"}`}>
+            className={`max-w-md text-sm font-medium ${state.ok ? "text-marca" : "text-alerta"}`}>
             {state.message}
           </p>
         )}

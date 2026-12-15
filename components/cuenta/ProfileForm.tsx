@@ -5,7 +5,7 @@ import { updateProfileAction } from "@/app/mi-cuenta/actions";
 import type { ProfileField, ProfileState } from "@/lib/definitions";
 
 export const inputClass =
-  "h-12 w-full rounded-xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-3.5 outline-verde dark:outline-menta focus:outline-2 aria-invalid:border-naranja";
+  "h-12 w-full rounded-xl border border-linea-fuerte bg-papel px-3.5 outline-foco focus:outline-2 aria-invalid:border-naranja";
 
 /** Datos personales: nombre, apellido y correo. */
 export default function ProfileForm({ initial }: { initial: ProfileState["values"] }) {
@@ -17,7 +17,7 @@ export default function ProfileForm({ initial }: { initial: ProfileState["values
 
   const fieldError = (field: ProfileField) =>
     state.errors[field] ? (
-      <span id={`profile-${field}-error`} className="text-xs font-medium text-naranja-texto dark:text-naranja-claro">
+      <span id={`profile-${field}-error`} className="text-xs font-medium text-alerta">
         {state.errors[field]}
       </span>
     ) : null;
@@ -55,7 +55,7 @@ export default function ProfileForm({ initial }: { initial: ProfileState["values
         </button>
         {state.message && (
           <p role={state.ok ? "status" : "alert"}
-            className={`text-sm font-medium ${state.ok ? "text-verde dark:text-menta" : "text-naranja-texto dark:text-naranja-claro"}`}>
+            className={`text-sm font-medium ${state.ok ? "text-marca" : "text-alerta"}`}>
             {state.message}
           </p>
         )}

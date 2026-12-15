@@ -7,7 +7,7 @@ import { initialRegisterState, type RegisterField } from "@/lib/definitions";
 import type { ChanguitoState } from "./Changuito";
 
 const inputClass =
-  "h-12 w-full rounded-xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-3.5 outline-verde dark:outline-menta focus:outline-2 aria-invalid:border-naranja";
+  "h-12 w-full rounded-xl border border-linea-fuerte bg-papel px-3.5 outline-foco focus:outline-2 aria-invalid:border-naranja";
 
 // Tiempo para que se vea la celebración de Changuito antes de cambiar de pantalla
 const CELEBRATION_MS = 1100;
@@ -41,7 +41,7 @@ export default function RegisterForm({ onMascotChange }: { onMascotChange?: (sta
 
   const fieldError = (field: RegisterField) =>
     state.errors[field] ? (
-      <span id={`${field}-error`} className="text-xs font-medium text-naranja-texto dark:text-naranja-claro">{state.errors[field]}</span>
+      <span id={`${field}-error`} className="text-xs font-medium text-alerta">{state.errors[field]}</span>
     ) : null;
   const invalid = (field: RegisterField) =>
     state.errors[field] ? { "aria-invalid": true, "aria-describedby": `${field}-error` } : {};
@@ -85,19 +85,19 @@ export default function RegisterForm({ onMascotChange }: { onMascotChange?: (sta
             }}
             onMouseDown={(e) => e.preventDefault()}
             aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-            className="absolute right-0.5 top-0.5 flex h-11 w-11 items-center justify-center rounded-lg hover:bg-crema dark:hover:bg-elevado">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#085A2E" strokeWidth="2"
-              strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            className="absolute right-0.5 top-0.5 flex h-11 w-11 items-center justify-center rounded-lg hover:bg-hundido">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+              strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-marca">
               <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
               <circle cx="12" cy="12" r="3" />
             </svg>
           </button>
         </div>
-        {fieldError("password") ?? <span className="text-xs text-texto-suave dark:text-noche-suave">Mínimo 8 caracteres, con mayúscula, minúscula y número.</span>}
+        {fieldError("password") ?? <span className="text-xs text-tinta-suave">Mínimo 8 caracteres, con mayúscula, minúscula y número.</span>}
       </div>
 
       {state.message && (
-        <p role="alert" className={`text-sm font-medium ${state.ok ? "text-verde dark:text-menta" : "text-naranja-texto dark:text-naranja-claro"}`}>
+        <p role="alert" className={`text-sm font-medium ${state.ok ? "text-marca" : "text-alerta"}`}>
           {state.message}
         </p>
       )}

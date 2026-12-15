@@ -48,10 +48,10 @@ export function ScheduleFields({ initial }: {
   return (
     <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0 sm:col-span-2">
       <legend className="text-[13px] font-semibold">Horarios de atención</legend>
-      <p className="text-xs text-texto-suave dark:text-noche-suave">
+      <p className="text-xs text-tinta-suave">
         Se guardan solo los días que modifiques. Los horarios importados de SEPA se conservan.
       </p>
-      <div className="mt-1 flex flex-col divide-y divide-borde rounded-[10px] border border-borde px-3 dark:divide-noche-borde dark:border-noche-borde">
+      <div className="mt-1 flex flex-col divide-y divide-linea-fuerte rounded-[10px] border border-linea-fuerte px-3 ">
         {WEEK_ORDER.map((day) => (
           <ScheduleRow
             key={day}
@@ -95,7 +95,7 @@ function ScheduleRow({ day, label, value, onChange, onApplyAll }: {
             aria-describedby={openingError ? `${id}-opening-error` : undefined}
             className={`${inputClass} max-w-32`}
           />
-          <span className="text-xs text-texto-suave dark:text-noche-suave">a</span>
+          <span className="text-xs text-tinta-suave">a</span>
           <label htmlFor={`${id}-closing`} className="sr-only">Cierre del {label.toLowerCase()}</label>
           <input
             id={`${id}-closing`}
@@ -111,7 +111,7 @@ function ScheduleRow({ day, label, value, onChange, onApplyAll }: {
             type="button"
             onClick={() => onApplyAll(day)}
             aria-label={`Aplicar el horario del ${label.toLowerCase()} a todos los días`}
-            className="ml-auto text-xs font-semibold text-verde hover:underline dark:text-menta"
+            className="ml-auto text-xs font-semibold text-marca hover:underline"
           >
             Aplicar a todos
           </button>
@@ -119,7 +119,7 @@ function ScheduleRow({ day, label, value, onChange, onApplyAll }: {
       </div>
       {error && (
         <p id={openingError ? `${id}-opening-error` : `${id}-closing-error`} role="alert"
-          className="mt-1 text-xs font-medium text-naranja-texto dark:text-naranja-claro">
+          className="mt-1 text-xs font-medium text-alerta">
           {error}
         </p>
       )}

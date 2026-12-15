@@ -55,11 +55,11 @@ async function Users({ searchParams }: { searchParams: Promise<RawSearchParams> 
             return (
             <tr key={u.id} className={rowClass}>
               <th scope="row" className={`${cellClass} font-semibold`}>{fullName}</th>
-              <td className={`${cellClass} text-[13px] text-texto-suave dark:text-noche-suave`}>{u.email}</td>
+              <td className={`${cellClass} text-[13px] text-tinta-suave`}>{u.email}</td>
               <td className={cellClass}>
                 <Badge tone={u.isAdmin ? "green" : "sand"}>{u.isAdmin ? "Administrador" : "Usuario"}</Badge>
               </td>
-              <td className={`${cellClass} text-[13px] text-texto-suave dark:text-noche-suave`}>{formatMonthYear(u.createdAt)}</td>
+              <td className={`${cellClass} text-[13px] text-tinta-suave`}>{formatMonthYear(u.createdAt)}</td>
               <td className={cellClass}>{u.listsCount}</td>
               <td className={cellClass}>
                 <div className="flex flex-wrap items-center gap-2">
@@ -78,7 +78,7 @@ async function Users({ searchParams }: { searchParams: Promise<RawSearchParams> 
                     action={updateUserRoleAction.bind(null, u.id, u.isAdmin ? "User" : "Admin")}
                   />
                   {isMe ? (
-                    <span className="text-xs text-texto-suave dark:text-noche-suave">Es tu cuenta</span>
+                    <span className="text-xs text-tinta-suave">Es tu cuenta</span>
                   ) : (
                     <ConfirmButton
                       title="¿Eliminar este usuario?"

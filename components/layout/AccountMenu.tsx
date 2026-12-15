@@ -46,13 +46,13 @@ export function useMenuState(pathname: string, containerRef: RefObject<HTMLEleme
 /** Contenido del menú de cuenta: datos del usuario, Mi cuenta, Mis reportes, Panel admin y Cerrar sesión. */
 export function AccountMenuItems({ user, pathname, showAdminLink = true }: { user: User; pathname: string; showAdminLink?: boolean }) {
   const itemClass =
-    "flex h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-medium text-texto dark:text-noche-texto hover:bg-crema dark:hover:bg-elevado";
+    "flex h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-medium text-tinta hover:bg-hundido";
 
   return (
     <>
-      <div className="border-b border-borde dark:border-noche-borde px-3 pb-2.5 pt-2">
-        <p className="truncate text-sm font-bold text-texto dark:text-noche-texto">{user.name} {user.lastName}</p>
-        <p className="truncate text-xs text-texto-suave dark:text-noche-suave">{user.email}</p>
+      <div className="border-b border-linea-fuerte px-3 pb-2.5 pt-2">
+        <p className="truncate text-sm font-bold text-tinta">{user.name} {user.lastName}</p>
+        <p className="truncate text-xs text-tinta-suave">{user.email}</p>
       </div>
       <div className="pt-1.5">
         <Link href="/mi-cuenta" role="menuitem" aria-current={pathname === "/mi-cuenta" ? "page" : undefined}

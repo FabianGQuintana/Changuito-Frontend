@@ -59,7 +59,7 @@ function NavActions({ pathname }: { pathname: string }) {
               aria-current={active ? "page" : undefined}
               className={`flex h-11 items-center rounded-lg px-3 text-sm transition-colors ${
                 active
-                  ? "bg-crema dark:bg-elevado font-bold text-verde dark:text-menta"
+                  ? "bg-hundido font-bold text-marca"
                   : "font-medium text-crema hover:bg-white/10"
               }`}
             >
@@ -80,7 +80,7 @@ function NavActions({ pathname }: { pathname: string }) {
             Iniciar sesión
           </Link>
           <Link href="/register"
-            className="flex h-11 items-center rounded-lg bg-mostaza px-3.5 text-sm font-bold text-verde-oscuro transition-colors hover:bg-crema dark:hover:bg-elevado">
+            className="flex h-11 items-center rounded-lg bg-mostaza px-3.5 text-sm font-bold text-verde-oscuro transition-colors hover:bg-hundido">
             Registrarse
           </Link>
         </div>
@@ -117,7 +117,7 @@ function UserMenu({ pathname }: { pathname: string }) {
 
       {open && (
         <div id={menuId} role="menu" aria-label="Cuenta"
-          className="absolute right-0 top-full z-50 mt-2 w-60 rounded-xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie p-1.5 shadow-xl">
+          className="absolute right-0 top-full z-50 mt-2 w-60 rounded-xl border border-linea-fuerte bg-papel p-1.5 shadow-xl">
           <AccountMenuItems user={user} pathname={pathname} />
         </div>
       )}
@@ -127,8 +127,8 @@ function UserMenu({ pathname }: { pathname: string }) {
 
 export function CartIcon() {
   return (
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#E7B466" strokeWidth="2"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-mostaza">
       <circle cx="9" cy="20" r="1.5" />
       <circle cx="18" cy="20" r="1.5" />
       <path d="M2 3h3l2.7 12.3a1 1 0 0 0 1 .7h9.6a1 1 0 0 0 1-.8L21 7H6" />

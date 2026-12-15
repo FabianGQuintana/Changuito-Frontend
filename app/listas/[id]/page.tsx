@@ -53,15 +53,15 @@ function DetailSkeleton() {
   return (
     <div aria-busy="true" aria-label="Cargando la lista" className="flex animate-pulse flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <span className="h-4 w-24 rounded bg-white/70 dark:bg-superficie/70" />
-        <span className="h-9 w-72 rounded bg-white/70 dark:bg-superficie/70" />
+        <span className="h-4 w-24 rounded bg-papel/70" />
+        <span className="h-9 w-72 rounded bg-papel/70" />
       </div>
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-5">
-          <span className="h-56 rounded-2xl bg-white/70 dark:bg-superficie/70" />
-          <span className="h-80 rounded-2xl bg-white/70 dark:bg-superficie/70" />
+          <span className="h-56 rounded-2xl bg-papel/70" />
+          <span className="h-80 rounded-2xl bg-papel/70" />
         </div>
-        <span className="h-[540px] rounded-2xl bg-white/70 dark:bg-superficie/70" />
+        <span className="h-[540px] rounded-2xl bg-papel/70" />
       </div>
     </div>
   );

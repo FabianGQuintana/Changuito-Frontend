@@ -36,13 +36,13 @@ export function ResolveButtons({ resolve }: {
         placeholder="Comentario (opcional)"
         aria-label="Comentario de resolución"
         onChange={(e) => setNote(e.target.value)}
-        className="w-52 resize-none rounded-md border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-2 py-1 text-xs outline-verde dark:outline-menta focus:outline-2"
+        className="w-52 resize-none rounded-md border border-linea-fuerte bg-papel px-2 py-1 text-xs outline-foco focus:outline-2"
       />
       <div className="flex flex-wrap gap-1.5">
         <button type="button" disabled={pending} onClick={() => run(true)} className={btnRowOk}>Aprobar</button>
         <button type="button" disabled={pending} onClick={() => run(false)} className={btnRowDanger}>Rechazar</button>
       </div>
-      {error && <span role="alert" className="max-w-52 text-xs font-medium text-naranja-texto dark:text-naranja-claro">{error}</span>}
+      {error && <span role="alert" className="max-w-52 text-xs font-medium text-alerta">{error}</span>}
     </div>
   );
 }

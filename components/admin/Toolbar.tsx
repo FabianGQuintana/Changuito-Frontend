@@ -71,7 +71,7 @@ export function Toolbar({ placeholder, filters, filterLabel = "Filtrar" }: {
           value={text}
           onChange={(e) => onSearch(e.target.value)}
           placeholder={placeholder}
-          className="h-11 w-full rounded-[10px] border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-3 text-sm placeholder:text-texto-suave/70 dark:placeholder:text-noche-suave/70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-verde dark:focus-visible:outline-menta"
+          className="h-11 w-full rounded-[10px] border border-linea-fuerte bg-papel px-3 text-sm placeholder:text-tinta-suave/70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foco"
         />
       </div>
 
@@ -82,7 +82,7 @@ export function Toolbar({ placeholder, filters, filterLabel = "Filtrar" }: {
             id={`${searchId}-f`}
             value={currentFilter}
             onChange={(e) => update({ f: e.target.value })}
-            className="h-11 max-w-56 rounded-[10px] border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-verde dark:focus-visible:outline-menta"
+            className="h-11 max-w-56 rounded-[10px] border border-linea-fuerte bg-papel px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foco"
           >
             {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
@@ -98,7 +98,7 @@ export function Toolbar({ placeholder, filters, filterLabel = "Filtrar" }: {
                 aria-pressed={on}
                 onClick={() => update({ f: o.value })}
                 className={`h-9 rounded-full px-3 text-[13px] transition-colors ${
-                  on ? "bg-verde font-semibold text-white" : "border border-borde dark:border-noche-borde bg-white dark:bg-superficie font-medium hover:bg-crema dark:hover:bg-elevado"
+                  on ? "bg-verde font-semibold text-white" : "border border-linea-fuerte bg-papel font-medium hover:bg-hundido"
                 }`}
               >
                 {o.label}
