@@ -26,6 +26,10 @@ type ApiFetchOptions = Omit<RequestInit, "body"> & {
   body?: BodyInit;
   /** Agrega el header Authorization con el token de la cookie. Por defecto: true. */
   auth?: boolean;
+  /** Tiempo máximo por intento. Para descargas grandes (catálogo, precios) conviene subirlo. */
+  timeoutMs?: number;
+  /** Reintentos de las lecturas cuando el backend no responde. Por defecto: 2. */
+  retries?: number;
 };
 
 /** Error de la API con el código HTTP y los mensajes que mandó el backend. */
@@ -42,9 +46,9 @@ export class ApiError extends Error {
   }
 }
 
-/** Devuelve el JWT guardado en la cookie, o undefined si no hay sesión. */
+/** Hace la consulta al backend y devuelve la respuesta parseada. Reintenta las lecturas si el backend está despertando. */
 export async function apiFetch<T = unknown>(path: string, options: ApiFetchOptions = {}): Promise<T> {
-  const { json, auth = true, headers: extraHeaders, ...init } = options;
+  const { json, auth = true, headers: extraHeaders, timeoutMs, retries, ...init } = options;
 
   const baseUrl = process.env.API_URL;
   if (!baseUrl) {
@@ -66,12 +70,7 @@ export async function apiFetch<T = unknown>(path: string, options: ApiFetchOptio
 
   const url = `${baseUrl.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;
 
-  let response: Response;
-  try {
-    response = await fetch(url, { ...init, headers });
-  } catch {
-    throw new ApiError("No se pudo conectar con el servidor. Probá de nuevo en unos minutos.", 0);
-  }
+  const response = await fetchWithRetry(url, { ...init, headers }, { timeoutMs, retries });
 
   if (!response.ok) {
     throw await toApiError(response);
@@ -82,6 +81,49 @@ export async function apiFetch<T = unknown>(path: string, options: ApiFetchOptio
 
   const contentType = response.headers.get("content-type") ?? "";
   return (contentType.includes("json") ? await response.json() : await response.text()) as T;
+}
+
+/**
+ * El backend vive en un plan que se duerme sin tráfico (Render, plan gratuito): la primera consulta después de un rato
+ * llega a un contenedor que todavía está arrancando y falla con un corte de conexión, un timeout o un
+ * 502/503/504 del proxy. Para las lecturas (GET/HEAD, que se pueden repetir sin efectos) se espera y se
+ * reintenta; las escrituras se envían una sola vez para no duplicar nada.
+ * Render tarda cerca de un minuto en volver; el resto lo cubre la pantalla de error, que reintenta sola.
+ */
+const ATTEMPT_TIMEOUT_MS = 15_000;
+const WRITE_TIMEOUT_MS = 15_000;
+const RETRY_DELAYS_MS = [2_000, 4_000];
+const RETRYABLE_STATUS = new Set([502, 503, 504]);
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+async function fetchWithRetry(
+  url: string,
+  init: RequestInit,
+  { timeoutMs, retries }: { timeoutMs?: number; retries?: number } = {},
+): Promise<Response> {
+  const method = (init.method ?? "GET").toUpperCase();
+  const idempotent = method === "GET" || method === "HEAD";
+  const attempts = idempotent ? Math.min(retries ?? RETRY_DELAYS_MS.length, RETRY_DELAYS_MS.length) + 1 : 1;
+  let lastStatus = 0;
+
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    if (attempt > 0) await wait(RETRY_DELAYS_MS[attempt - 1]);
+    try {
+      const response = await fetch(url, {
+        ...init,
+        signal: AbortSignal.timeout(timeoutMs ?? (idempotent ? ATTEMPT_TIMEOUT_MS : WRITE_TIMEOUT_MS)),
+      });
+      if (!RETRYABLE_STATUS.has(response.status) || attempt === attempts - 1) return response;
+      lastStatus = response.status;
+      await response.body?.cancel();
+    } catch {
+      // Sin conexión o timeout: se reintenta mientras queden intentos
+    }
+  }
+
+  console.error(`API Error: sin respuesta de ${new URL(url).pathname} tras ${attempts} intento(s) (último status=${lastStatus})`);
+  throw new ApiError("El servidor está tardando en responder. Probá de nuevo en unos segundos.", 0);
 }
 
 /** Arma un ApiError a partir de la respuesta del backend (ProblemDetails de ASP.NET o texto). */

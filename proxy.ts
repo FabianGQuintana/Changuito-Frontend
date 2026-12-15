@@ -7,7 +7,7 @@ const AUTH_ROUTES = ["/login", "/register"];
 // "/apple-icon" es el ícono que genera Next.js (app/apple-icon.tsx): no tiene punto en la URL,
 // así que sin esto el matcher de abajo lo trataba como ruta privada y lo mandaba a /login.
 const PUBLIC_EXACT = ["/", "/apple-icon"];
-const PUBLIC_PREFIXES = ["/comparar", "/mapa", "/comercios", "/api/catalogo"];
+const PUBLIC_PREFIXES = ["/comparar", "/mapa", "/comercios", "/api/catalogo", "/api/wakeup"];
 const LOGIN = "/login";
 const HOME = "/listas";
 
