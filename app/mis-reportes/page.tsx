@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
@@ -53,6 +54,7 @@ async function ReportsDetails() {
         <p className="max-w-md text-sm text-tinta-suave">
           Si ves un precio desactualizado en el comparador, tocá la bandera junto al precio para avisarnos.
         </p>
+        <Link href="/comparar" className="btn btn-secundario btn-sm mt-2">Ir al comparador</Link>
       </section>
     );
   }

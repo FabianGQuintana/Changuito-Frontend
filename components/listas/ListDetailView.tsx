@@ -460,9 +460,9 @@ export function ListDetailView({
         <p className="leading-relaxed text-tinta-suave">Se quitan todos los productos. El nombre y el precio de referencia se mantienen.</p>
         <div className="flex flex-wrap justify-end gap-2.5">
           <button type="button" onClick={() => setEditing(null)} disabled={clearing}
-            className="btn btn-secundario h-11.5">Cancelar</button>
+            className="btn btn-secundario">Cancelar</button>
           <button type="button" onClick={clearList} disabled={clearing}
-            className="btn btn-peligro h-11.5">
+            className="btn btn-peligro">
             {clearing ? "Vaciando…" : "Vaciar lista"}
           </button>
         </div>

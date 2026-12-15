@@ -8,7 +8,7 @@ export default function AdminError({ error, reset }: { error: Error & { digest?:
         {error.message.length < 200 ? error.message : "Ocurrió un error inesperado. Probá de nuevo."}
       </p>
       <button type="button" onClick={reset}
-        className="btn btn-primario mt-4 h-11 px-4 text-sm">
+        className="btn btn-primario mt-4">
         Reintentar
       </button>
     </section>

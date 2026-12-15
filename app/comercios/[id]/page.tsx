@@ -76,7 +76,7 @@ async function Retail({ params }: { params: PageProps<"/comercios/[id]">["params
           <div className="appear rounded-2xl border border-marca/20 bg-marca/5 p-5 [animation-delay:240ms]">
             <p className="text-sm font-bold text-marca">¿Comprás seguido acá?</p>
             <p className="mt-1 text-xs leading-relaxed text-tinta-suave">Armá tu lista y compará el total de este comercio con el resto antes de salir.</p>
-            <Link href="/listas" className="btn btn-primario mt-3 h-10 w-fit px-3.5 text-meta">
+            <Link href="/listas" className="btn btn-primario mt-3 w-fit">
               Ir a mis listas
             </Link>
           </div>

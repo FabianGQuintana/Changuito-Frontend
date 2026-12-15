@@ -101,11 +101,11 @@ export function ListsView({ initialLists }: { initialLists: ShoppingListSummary[
         </p>
         <div className="flex flex-wrap justify-end gap-2.5">
           <button type="button" onClick={() => setToDelete(null)}
-            className="btn btn-secundario h-11.5">
+            className="btn btn-secundario">
             Cancelar
           </button>
           <button type="button" onClick={confirmDelete}
-            className="btn btn-peligro h-11.5">
+            className="btn btn-peligro">
             Eliminar lista
           </button>
         </div>
@@ -172,7 +172,7 @@ function EmptyState({ searching, onCreate }: { searching: boolean; onCreate: () 
       </p>
       {!searching && (
         <button type="button" onClick={onCreate}
-          className="btn btn-primario mt-2 px-5">
+          className="btn btn-primario mt-2">
           Crear mi primera lista
         </button>
       )}
@@ -263,11 +263,11 @@ function CreateListModal({ open, existing, onClose, onCreated }: {
         {errors.form && <p role="alert" className="text-xs font-medium text-alerta">{errors.form}</p>}
         <div className="flex flex-wrap justify-end gap-2.5">
           <button type="button" onClick={onClose} disabled={saving}
-            className="btn btn-secundario h-11.5">
+            className="btn btn-secundario">
             Cancelar
           </button>
           <button type="submit" disabled={saving || done}
-            className="btn btn-primario h-11.5">
+            className="btn btn-primario">
             {done ? "¡Lista creada!" : saving ? "Creando…" : "Crear lista"}
           </button>
         </div>

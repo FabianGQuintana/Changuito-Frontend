@@ -279,6 +279,13 @@ Ramas apiladas sobre `feature/redesign-admin`, una por fase, con commits Convent
   - Next conserva el scroll si la página nueva queda visible: desde el final de una lista, "Mi cuenta" abría a mitad de página. Los links del navbar, del menú de cuenta y de la barra inferior marcan el salto con `onNavigate` y el layout sube al tope (`lib/scroll-arriba.ts`); atrás/adelante conservan la posición.
 - `tsc`, lint (0 errores, 9 avisos de siempre) y build (25/25) pasan.
 
+**Fase 7 · Usabilidad (en `feature/usability-pass`):**
+- **Recorrido del plan.** Botones del hero: ya son uno primario + uno fantasma desde la Fase 6. Saludo del navbar: ya no existe; "Hola, X" queda solo como encabezado de Mis listas. Admin: paginación y "Volver a la app" ya llevan ícono y etiqueta. Login entre 768 y 900 px: se midió a 800 px (formulario 17–400, panel 400–783, sin desborde) y no se reproduce; había sido un artefacto de captura.
+- **Escala de botones.** 34 botones tenían alturas y paddings sueltos (`h-9`, `h-11.5`, `px-4.5`, `text-sm`…) que pisaban el sistema de píldoras. Ahora usan solo `btn-sm` (36), el default (44) o `btn-lg` (52); medido en `/comparar`: 36/36/52.
+- **Estados vacíos con próxima acción.** "Mis reportes" suma "Ir al comparador" y el mapa suma "Limpiar filtros" (solo si hay un filtro activo).
+- Los botones de envío ya mostraban feedback de carga (login, registro, perfil, contraseña, listas, reseñas, formularios de admin); no hizo falta tocarlos.
+- `tsc`, lint (0 errores, 9 avisos de siempre) y build (25/25) pasan.
+
 ### Riesgos
 - **Animaciones ligadas al scroll.** Hay soporte en Chrome, Edge y Safari reciente; no en Firefox estable. Mitigación: la alternativa apilada es una versión completa, no un parche.
 - **Lienzo claro nuevo.** Cambiarlo toca todas las pantallas. Se mide el contraste del texto suave y del vidrio antes de cerrar la Fase 1.

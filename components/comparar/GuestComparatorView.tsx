@@ -240,13 +240,13 @@ export function GuestComparatorView({
                 <button
                   type="button"
                   onClick={openCompare}
-                  className="btn btn-primario h-12 gap-2 px-5.5"
+                  className="btn btn-primario btn-lg gap-2"
                 >
                   Comparar precios <ArrowRightIcon size={18} />
                 </button>
               ) : (
                 <span
-                  className="btn btn-primario cursor-not-allowed opacity-50 h-12 gap-2 px-5.5"
+                  className="btn btn-primario btn-lg cursor-not-allowed opacity-50 gap-2"
                   title="Agregá productos para comparar"
                 >
                   Comparar precios <ArrowRightIcon size={18} />
@@ -256,7 +256,7 @@ export function GuestComparatorView({
               <button
                 type="button"
                 onClick={() => setStep("lista")}
-                className="btn btn-primario h-12 gap-2 px-5"
+                className="btn btn-primario btn-lg gap-2"
               >
                 <ArrowLeftIcon size={17} /> Editar lista
               </button>
@@ -429,7 +429,7 @@ export function GuestComparatorView({
           <button
             type="button"
             onClick={() => setStep("lista")}
-            className="btn btn-primario mt-2 h-11 gap-1.5 px-5 text-sm"
+            className="btn btn-primario mt-2 gap-1.5"
           >
             <PlusIcon size={16} /> Agregar productos
           </button>
@@ -525,7 +525,7 @@ export function GuestComparatorView({
               <button
                 type="button"
                 onClick={() => setRadiusKm(null)}
-                className="btn btn-primario h-9 px-3.5 text-xs"
+                className="btn btn-primario btn-sm"
               >
                 Ver toda la provincia
               </button>
@@ -608,7 +608,7 @@ export function GuestComparatorView({
               setStep("lista");
               showToast("Lista vaciada");
             }}
-            className="btn btn-peligro h-11.5 px-4.5 text-sm"
+            className="btn btn-peligro"
           >
             Vaciar lista
           </button>
@@ -629,7 +629,7 @@ export function GuestComparatorView({
           </button>
           <Link
             href="/login"
-            className="btn btn-primario h-11 px-4.5 text-sm"
+            className="btn btn-primario"
           >
             Iniciar sesión
           </Link>
@@ -708,7 +708,7 @@ function SaveDraftModal({
           </Link>
           <Link
             href="/register"
-            className="btn btn-primario h-11 px-4.5 text-sm"
+            className="btn btn-primario"
           >
             Crear cuenta gratis
           </Link>

@@ -65,7 +65,7 @@ export function CompareView({ list, comparison, products, retails }: {
           <p className="text-[17px] font-bold">Todavía no hay productos para comparar</p>
           <p className="text-sm text-tinta-suave">Agregá productos a la lista y volvé para ver cuánto gastarías en cada comercio.</p>
           <Link href={`/listas/${list.id}`}
-            className="btn btn-primario mt-2 h-11 gap-1.5 px-5 text-sm">
+            className="btn btn-primario mt-2 gap-1.5">
             <PlusIcon size={16} /> Agregar productos
           </Link>
         </div>
@@ -149,7 +149,7 @@ export function CompareView({ list, comparison, products, retails }: {
           <button
             type="button"
             onClick={() => setRadiusKm(null)}
-            className="btn btn-primario h-9 px-3.5 text-xs"
+            className="btn btn-primario btn-sm"
           >
             Ver toda la provincia
           </button>

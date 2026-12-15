@@ -46,7 +46,7 @@ export function RetailHeader({ retail }: { retail: Retail }) {
 
         <div className="flex flex-wrap gap-2">
           <a href={directionsUrl(retail)} target="_blank" rel="noreferrer"
-            className="btn btn-acento h-11 gap-1.5 px-4 text-sm">
+            className="btn btn-acento gap-1.5">
             <NavigationIcon size={16} /> Cómo llegar
           </a>
           {retail.url && /^https?:\/\//.test(retail.url) ? (

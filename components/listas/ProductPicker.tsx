@@ -249,7 +249,7 @@ export function ProductPicker({
                   Mostrando {products.length} de {total.toLocaleString("es-AR")} productos. Usá el buscador para encontrar más rápido.
                 </p>
                 <button type="button" onClick={loadMore} disabled={loadingMore}
-                  className="btn btn-secundario h-9 px-3 text-xs text-marca">
+                  className="btn btn-secundario btn-sm text-marca">
                   {loadingMore ? "Cargando…" : `Mostrar ${Math.min(PAGE_SIZE, remaining)} más`}
                 </button>
               </div>

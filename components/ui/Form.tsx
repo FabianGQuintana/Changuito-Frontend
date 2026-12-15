@@ -19,9 +19,9 @@ export function ModalButtons({ onCancel, submitLabel, pending = false }: { onCan
   return (
     <div className="flex flex-wrap justify-end gap-2.5">
       <button type="button" onClick={onCancel}
-        className="btn btn-secundario h-11.5">Cancelar</button>
+        className="btn btn-secundario">Cancelar</button>
       <button type="submit" disabled={pending}
-        className="btn btn-primario h-11.5">{submitLabel}</button>
+        className="btn btn-primario">{submitLabel}</button>
     </div>
   );
 }

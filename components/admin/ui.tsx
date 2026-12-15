@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 // Estilos compartidos del panel (misma paleta que el resto de Changuito)
 export const btnPrimary = "btn btn-primario";
 export const btnSecondary = "btn btn-secundario";
-export const btnRowEdit = "btn btn-secundario h-9 px-3 text-meta text-marca";
-export const btnRowOk = "btn btn-primario h-9 px-3 text-meta";
-export const btnRowDanger = "btn btn-secundario h-9 px-3 text-meta text-alerta hover:bg-tinte-alerta";
+export const btnRowEdit = "btn btn-secundario btn-sm text-marca";
+export const btnRowOk = "btn btn-primario btn-sm";
+export const btnRowDanger = "btn btn-secundario btn-sm text-alerta hover:bg-tinte-alerta";
 export const inputClass = "input";
 
 type Tone = "green" | "mustard" | "sand" | "red";
