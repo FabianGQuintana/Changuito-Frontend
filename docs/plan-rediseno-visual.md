@@ -79,6 +79,12 @@ Sin cambio visual. Es la base de todo lo demás.
 - Opacidades del ambiente en claro bajadas (verde 6%, mostaza 14%, naranja 5%) porque con el borrador original el contraste de `tinta-suave` caía a 4.3:1; ahora el peor caso es 4.7:1. `DESIGN.md` actualizado.
 - Todavía ninguna pantalla usa las utilidades; se aplican en la fase 2. Verificado con una muestra inyectada en claro y oscuro.
 
+**Fase 2 (hecha en `feature/glass-navigation`):**
+- Navbar `sticky` en `vidrio-marca`, 64px, con link activo en tinte crema 15%. Barra inferior y hoja del menú de Perfil en `vidrio-denso`. Menú de cuenta de desktop en `vidrio-denso`. Footer sin fondo, solo con `linea`. El panel admin hereda la barra inferior de vidrio.
+- Hallazgo: una animación de opacidad con `both` (la clase `appear`) convierte al elemento en raíz del desenfoque y el vidrio deja de desenfocar. Para las superficies de vidrio se usa `entrada-vidrio` (fill `backwards`). Aplica también a la Fase 3 (modales y toasts).
+- Pendiente de esta fase, movido a donde corresponde: `AdminSidebar` en `vidrio-tinta` (el fondo del admin es opaco y no hay nada que desenfocar; va en la fase 6) y `view-transition-name: site-header` (va en la fase 5 junto con las transiciones).
+- Verificado en claro y oscuro, en desktop y mobile, con un usuario de prueba local: la navbar desenfoca al scrollear, la hoja de Perfil abre y cierra, y Escape cierra el menú de cuenta.
+
 ### Fase 1 · Vidrio y fondo ambiental (S) · `feature/glass-foundation`
 1. Capa ambiental en `layout.tsx` (un `div` `fixed`, `-z-10`, `pointer-events-none`) con los tres degradados de `DESIGN.md`, uno por tema; a mitad de intensidad en `/admin`.
 2. Utilidades en `globals.css`: `.vidrio`, `.vidrio-denso`, `.vidrio-marca`, `.vidrio-tinta`. Cada una con su `::before` para el desenfoque, el borde de luz y la sombra.

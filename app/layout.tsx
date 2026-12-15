@@ -28,7 +28,7 @@ export default function RootLayout({
         <div aria-hidden="true" className="ambiente" />
         <UserProvider userPromise={getOptionalUser()}>
           {/* Suspense: en rutas dinámicas (/listas/[id], /comercios/[id]) la ruta recién se conoce al pedirla */}
-          <Suspense fallback={<div aria-hidden="true" className="h-[68px] bg-verde" />}>
+          <Suspense fallback={<div aria-hidden="true" className="h-16 bg-verde" />}>
             <Navbar />
           </Suspense>
           <div className="flex flex-1 flex-col">{children}</div>

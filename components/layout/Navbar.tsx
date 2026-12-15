@@ -28,8 +28,8 @@ export default function Navbar() {
   if (pathname === "/login" || pathname === "/register" || pathname.startsWith("/admin")) return null;
 
   return (
-    <header className="bg-verde text-crema">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
+    <header className="vidrio-marca sticky top-0 z-40 border-x-0 border-t-0 text-crema">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2">
           <CartIcon />
           <span className="font-titulo text-xl font-extrabold">Changuito</span>
@@ -59,7 +59,7 @@ function NavActions({ pathname }: { pathname: string }) {
               aria-current={active ? "page" : undefined}
               className={`flex h-11 items-center rounded-lg px-3 text-sm transition-colors ${
                 active
-                  ? "bg-hundido font-bold text-marca"
+                  ? "bg-crema/15 font-bold text-crema"
                   : "font-medium text-crema hover:bg-white/10"
               }`}
             >
@@ -117,7 +117,7 @@ function UserMenu({ pathname }: { pathname: string }) {
 
       {open && (
         <div id={menuId} role="menu" aria-label="Cuenta"
-          className="absolute right-0 top-full z-50 mt-2 w-60 rounded-xl border border-linea-fuerte bg-papel p-1.5 shadow-xl">
+          className="vidrio-denso absolute right-0 top-full z-50 mt-2 w-60 rounded-xl p-1.5">
           <AccountMenuItems user={user} pathname={pathname} />
         </div>
       )}

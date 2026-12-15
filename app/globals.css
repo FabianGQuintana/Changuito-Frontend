@@ -310,6 +310,8 @@ body {
 /* ---------- Animaciones de las vistas (mismo estilo que Changuito) ---------- */
 /* Entrada suave: sube un poco y aparece */
 .appear { animation: appear .45s cubic-bezier(.2, .8, .2, 1) both; }
+/* Para superficies de vidrio: sin `both`, porque una animación de opacidad que sigue "activa" al terminar hace que el elemento sea raíz del desenfoque y el vidrio deje de desenfocar */
+.entrada-vidrio { animation: appear var(--dur-medio) var(--ease-salir) backwards; }
 
 /* Tarjetas de listas: entran escalonadas y se elevan al pasar el mouse */
 .list-card {
@@ -380,7 +382,7 @@ body {
 .dark .leaflet-bar a:hover { background: var(--color-elevado); }
 
 @media (prefers-reduced-motion: reduce) {
-  .appear, .list-card, .list-card-out, .modal[open], .modal[data-closing], .modal::backdrop, .toast, .row-in, .bar-grow { animation: none; }
+  .appear, .entrada-vidrio, .list-card, .list-card-out, .modal[open], .modal[data-closing], .modal::backdrop, .toast, .row-in, .bar-grow { animation: none; }
   .list-card > article, .list-card-icon, .btn-pop { transition: none; }
   .list-card > article:hover, .btn-pop:hover { transform: none; }
 }

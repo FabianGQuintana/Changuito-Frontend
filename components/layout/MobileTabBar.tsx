@@ -67,7 +67,7 @@ export function BottomBar({ label, children }: { label: string; children: ReactN
     <>
       <BottomBarSpacer />
       <nav aria-label={label}
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-linea-fuerte bg-papel pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.06)] md:hidden">
+        className="vidrio-denso fixed inset-x-0 bottom-0 z-40 border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] md:hidden">
         <ul className="flex">{children}</ul>
       </nav>
     </>
@@ -137,7 +137,7 @@ export function SheetTab({ pathname, label, buttonLabel, menuLabel, icon, active
           {/* Fondo oscuro: tocarlo cierra el menú (queda fuera de containerRef) */}
           <div aria-hidden="true" className="fixed inset-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] -z-10 bg-black/30" />
           <div id={menuId} role="menu" aria-label={menuLabel}
-            className="appear fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-2xl border border-linea-fuerte bg-papel p-1.5 shadow-xl">
+            className="vidrio-denso entrada-vidrio fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-2xl p-1.5">
             {children}
           </div>
         </>
