@@ -1,4 +1,4 @@
-import { after } from "next/server";
+import { after, connection } from "next/server";
 
 /**
  * Despierta el backend. En el plan gratuito de Render el servicio se duerme tras ~15 minutos sin tráfico y
@@ -6,7 +6,8 @@ import { after } from "next/server";
  * backend arranca, y cuando abre el comparador o el mapa ya responde. Contesta al instante y hace el ping
  * después, así no demora la página.
  */
-export function GET() {
+export async function GET() {
+  await connection(); // sin esto Next lo prerenderiza en el build y el ping nunca corre
   const baseUrl = process.env.API_URL?.replace(/\/+$/, "");
   if (baseUrl) {
     after(async () => {
