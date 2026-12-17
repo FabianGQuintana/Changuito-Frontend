@@ -19,6 +19,7 @@ import {
   MapPin,
   MessageSquare,
   Minus,
+  Moon,
   MoreHorizontal,
   Navigation,
   Package,
@@ -27,8 +28,11 @@ import {
   Search,
   ShieldCheck,
   ShoppingBasket,
+  Smartphone,
   Sparkles,
+  Star,
   Store,
+  Sun,
   Tag,
   Trash2,
   TrendingDown,
@@ -90,13 +94,12 @@ export const ShieldIcon = wrap(ShieldCheck);
 export const HomeIcon = wrap(Home);
 export const CompareIcon = wrap(BarChart3);
 export const ListIcon = wrap(List);
+export const PhoneIcon = wrap(Smartphone);
+export const MoonIcon = wrap(Moon);
+export const SunIcon = wrap(Sun);
 
-/** Estrella llena de las reseñas: la única ilustración propia, el resto del set es lucide-react. */
+/** Estrella de las reseñas: la de Lucide, rellena cuando suma. */
 export function StarIcon({ filled = false, size = 16, className }: { filled?: boolean; size?: number; className?: string }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={className}
-      fill={filled ? "var(--color-mostaza)" : "none"} stroke={filled ? "var(--color-mostaza)" : "var(--linea-vacio)"} strokeWidth="1.6" strokeLinejoin="round">
-      <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />
-    </svg>
-  );
+  const color = filled ? "var(--color-mostaza)" : "var(--linea-vacio)";
+  return <Star size={size} strokeWidth={1.75} aria-hidden="true" className={className} color={color} fill={filled ? color : "none"} />;
 }

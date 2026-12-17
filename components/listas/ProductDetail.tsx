@@ -68,7 +68,7 @@ export function ProductDetail({ product: selected, onClose, onAdd }: {
               <p className="text-sm text-tinta-suave">Ningún comercio publicó un precio para este producto.</p>
             ) : (
               <>
-              <p className="mb-2 text-meta text-tinta-suave">{plural(current.offers.length, "comercio", "comercios")} de toda la provincia con precio.</p>
+              <p className="mb-2 text-meta text-tinta-suave">{plural(current.offers.length, "comercio", "comercios")} con precio.</p>
               <ol className="divide-y divide-linea-fuerte/70 rounded-control border border-linea-fuerte">
                 {current.offers.map((offer) => (
                   <li key={offer.retailId} className={`flex items-center justify-between gap-3 px-3 py-2.5 ${offer.price === current.offers[0].price ? "bg-tinte-marca" : ""}`}>

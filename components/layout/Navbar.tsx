@@ -16,12 +16,14 @@ export const privateLinks = [
   { href: "/comparar", label: "Comparar" },
   { href: "/listas", label: "Mis listas" },
   { href: "/mapa", label: "Mapa" },
+  { href: "/app", label: "App" },
 ];
 
 export const publicLinks = [
   { href: "/", label: "Inicio" },
   { href: "/comparar", label: "Comparar" },
   { href: "/mapa", label: "Mapa" },
+  { href: "/app", label: "App" },
 ];
 
 /** Cabecera mínima para las páginas de autenticación: solo el logo linkado al home y el toggle de tema. */

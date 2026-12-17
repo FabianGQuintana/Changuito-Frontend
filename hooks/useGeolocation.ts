@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { COVERAGE } from "@/lib/comercios";
 
 export type Coords = { lat: number; lng: number };
 type Status = "idle" | "requesting" | "granted" | "denied" | "unavailable";
@@ -29,7 +30,7 @@ export function useGeolocation() {
         setStatus(denied ? "denied" : "unavailable");
         setMessage(denied
           ? "No compartiste tu ubicación. Podés habilitarla desde el navegador cuando quieras."
-          : "No pudimos obtener tu ubicación. Mostramos el centro de Corrientes.");
+          : `No pudimos obtener tu ubicación. Mostramos el centro de ${COVERAGE.name}.`);
       },
       { enableHighAccuracy: true, timeout: 8000, maximumAge: 60_000 },
     );

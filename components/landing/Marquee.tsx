@@ -1,6 +1,6 @@
 import { LogoMark } from "@/components/brand/Logo";
 
-const WORDS = ["Armá", "Compará", "Ahorrá", "Corrientes"];
+const WORDS = ["Armá", "Compará", "Ahorrá", "Elegí"];
 
 /** Banda en movimiento con el isotipo y las palabras clave; decorativa, fuera del árbol de accesibilidad. */
 export function Marquee() {

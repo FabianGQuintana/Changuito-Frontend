@@ -18,7 +18,7 @@ export type Product = {
   categoryId: string;
   categoryName?: string;
   /**
-   * Precio más bajo entre los comercios cercanos (radio por defecto desde el centro de Corrientes).
+   * Precio más bajo entre los comercios cercanos (radio por defecto desde el punto de partida, DEFAULT_ORIGIN).
    * Lo agrega la búsqueda del catálogo; `null` = ningún comercio cercano tiene precio cargado.
    */
   bestPrice?: number | null;
@@ -43,35 +43,23 @@ export type CustomCategory = {
   productLinks: Record<string, string>;
 };
 
-/** Ícono que se muestra cuando el producto no tiene imagen. */
-export const CATEGORY_ICON: Record<string, string> = {
-  almacen: "🌾",
-  lacteos: "🥛",
-  bebidas: "🥤",
-  panaderia: "🥖",
-  carniceria: "🥩",
-  verduleria: "🥬",
-  "frutas y verduras": "🥬",
-  limpieza: "🧽",
-  perfumeria: "🧴",
-  congelados: "🧊",
-  fiambreria: "🧀",
-  mascotas: "🐾",
-};
+/** Rubros que tienen ícono propio (se dibujan en components/ui/CategoryIcon.tsx). */
+const CATEGORY_KEYS = [
+  "almacen", "lacteos", "bebidas", "panaderia", "carniceria", "verduleria", "frutas y verduras",
+  "limpieza", "perfumeria", "congelados", "fiambreria", "mascotas",
+] as const;
+
+export type CategoryKey = (typeof CATEGORY_KEYS)[number];
 
 function normalizeKey(value: string): string {
   return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 }
 
-/** Devuelve el ícono correspondiente al nombre o id de una categoría. */
-export function categoryIcon(nameOrId?: string | null): string {
-  if (!nameOrId) return "🛒";
-  const key = normalizeKey(nameOrId);
-  if (CATEGORY_ICON[key]) return CATEGORY_ICON[key];
-  for (const [k, icon] of Object.entries(CATEGORY_ICON)) {
-    if (key.includes(k) || k.includes(key)) return icon;
-  }
-  return "🛒";
+/** Rubro que corresponde al nombre de una categoría, si tiene ícono propio. */
+export function categoryKey(name?: string | null): CategoryKey | null {
+  if (!name) return null;
+  const key = normalizeKey(name);
+  return CATEGORY_KEYS.find((k) => k === key) ?? CATEGORY_KEYS.find((k) => key.includes(k) || k.includes(key)) ?? null;
 }
 
 /** Precio más bajo de cada producto entre todos los comercios. */

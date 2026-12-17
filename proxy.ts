@@ -8,7 +8,7 @@ const AUTH_ROUTES = ["/login", "/register"];
 // así que sin esto el matcher de abajo lo trataba como ruta privada y lo mandaba a /login.
 // "/diseno" (catálogo de componentes) solo existe en desarrollo.
 const PUBLIC_EXACT = ["/", "/apple-icon", ...(process.env.NODE_ENV === "development" ? ["/diseno"] : [])];
-const PUBLIC_PREFIXES = ["/comparar", "/mapa", "/comercios", "/api/catalogo", "/api/wakeup"];
+const PUBLIC_PREFIXES = ["/comparar", "/mapa", "/comercios", "/app", "/api/catalogo", "/api/wakeup"];
 const LOGIN = "/login";
 const HOME = "/listas";
 

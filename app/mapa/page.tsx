@@ -11,7 +11,7 @@ export default function MapaPage() {
     <PageTransition>
     <main className="mx-auto flex w-full max-w-[1160px] flex-col gap-4 px-4 pb-8 pt-6 sm:gap-5 sm:px-6 sm:pb-12 sm:pt-8">
       <div className="appear flex flex-col gap-1">
-        <p className="text-sm font-semibold text-alerta">Comercios en Corrientes</p>
+        <p className="text-sm font-semibold text-alerta">Comercios cerca tuyo</p>
         <h1 className="font-titulo text-[26px] font-extrabold leading-tight sm:text-[32px]">Mapa de supermercados</h1>
         <p className="max-w-xl text-tinta-suave">Encontrá el comercio más cercano y revisá los horarios antes de salir.</p>
       </div>

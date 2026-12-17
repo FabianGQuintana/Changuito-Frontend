@@ -57,7 +57,7 @@ export default function LoginForm({ onMascotChange }: { onMascotChange?: (state:
       <Field id="password" label="Contraseña" labelSize="text-sm" error={state.errors.password}>
         <div className="relative" onFocus={() => setPasswordFocused(true)} onBlur={handlePasswordBlur}>
           <input ref={passwordRef} id="password" name="password" type={showPassword ? "text" : "password"}
-            autoComplete="current-password" required {...invalid("password", "password")}
+            autoComplete="current-password" placeholder="Tu contraseña" required {...invalid("password", "password")}
             className={`${inputClass} pr-12`} />
           <button type="button"
             onClick={() => {
