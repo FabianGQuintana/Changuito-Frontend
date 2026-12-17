@@ -239,3 +239,30 @@ Las fases 3 a 8 son independientes entre sí una vez cerrada la 1, así que se p
 - Agregar desde la búsqueda va a la lista rápida, no a una lista guardada.
 - Los resultados de productos salen ordenados por precio (búsqueda existente del catálogo), no por relevancia: "leche" puede mostrar primero un alfajor de dulce de leche.
 - Verificado en el navegador: atajo, flechas y Enter, ficha, agregar, ir a un comercio, 375 px. **No verificado:** `⌘K` en Mac, sesión iniciada, movimiento reducido y lector de pantalla.
+
+**Fase 7 · Cuenta, reportes y auth (hecha, en `feature/account-v3`, apilada sobre `feature/command-search`):**
+- Lista de reportes como notificaciones con filtro por estado; formularios de ingreso, registro y perfil sobre `Field`.
+- El cambio de tema con revelado circular ya existía (`ThemeToggle`): no hubo que hacerlo.
+- Verificado en el navegador a 375 px: reportes y perfil con una página de prueba temporal, error y foco en registro. **No verificado:** con sesión real (reportes reales, guardar perfil y su aviso), ingreso con credenciales erróneas.
+- Pendiente aparte: "¿Olvidaste tu contraseña?" sigue apuntando a `#`; no hay recuperación de contraseña.
+
+**Fase 8 · Admin (hecha, en `feature/admin-v3`, apilada sobre `feature/account-v3`):**
+- Tablas con orden por columna, sin dependencias nuevas; la paginación conserva el orden. Los toasts globales ya habían llegado al admin en la fase 0.
+- Los filtros siguen como chips: un control deslizante encimaba las etiquetas largas en celular.
+- No se ordenan "Precios" (productos), "Descripción", "Sucursal y dirección" ni "Horario hoy".
+- Verificado en el navegador con una tabla de prueba temporal (orden, paginado, filtro, 375 px). **No verificado:** las páginas reales del panel, que piden sesión de administrador.
+
+**Fase 10 · Control de calidad (en `feature/qa-v3`, apilada sobre `feature/admin-v3`):**
+
+JavaScript inicial por ruta, gzip, medido sobre `next start` (scripts del HTML):
+
+| Ruta | `main` | v3 antes de QA | v3 final |
+|---|---|---|---|
+| `/` | 194,4 KB | 197,6 KB | 197,6 KB |
+| `/comparar` | 208,5 KB | 289,2 KB | 210,5 KB |
+| `/mapa` | 194,6 KB | 239,9 KB | 210,6 KB |
+| `/login`, `/register` | 191,6 KB | 195,0 KB | 195,0 KB |
+
+- `/comparar` y `/mapa` se pasaban del presupuesto (+81 y +45 KB): se difirieron la hoja y los resultados.
+- axe-core sin infracciones en `/`, `/comparar` (lista, búsqueda, hoja y resultados), `/mapa` (con hoja), `/login`, `/register` y un comercio. Se corrigieron el nombre accesible de las filas del buscador y el orden de encabezados de los resultados. También "1 artículos".
+- **Pendiente:** Lighthouse, LCP, CLS e INP en Vercel; recorrido completo con teclado (solo se comprobó el foco visible y Escape); movimiento reducido en el navegador (solo se revisaron las reglas CSS); lector de pantalla; vistas con sesión y panel de administración.

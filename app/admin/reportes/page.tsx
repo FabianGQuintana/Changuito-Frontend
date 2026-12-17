@@ -13,6 +13,7 @@ import {
   matchesQuery,
   paginate,
   readListParams,
+  sortItems,
   REPORT_STATUS_LABEL,
   type RawSearchParams,
   type ReportStatus,
@@ -46,8 +47,17 @@ async function Reports({ searchParams }: { searchParams: Promise<RawSearchParams
   const params = readListParams(await searchParams);
   const all = await getAdminReports();
 
+  const filtered = all.filter(
+    (r) => (!params.f || r.status === params.f) && matchesQuery(params.q, r.productName, r.userName, r.retailName),
+  );
   const view = paginate(
-    all.filter((r) => (!params.f || r.status === params.f) && matchesQuery(params.q, r.productName, r.userName, r.retailName)),
+    sortItems(filtered, params, {
+      producto: (r) => r.productName,
+      comercio: (r) => r.retailName,
+      publicado: (r) => r.currentValue,
+      sugerido: (r) => r.newValue,
+      estado: (r) => REPORT_STATUS_LABEL[r.status],
+    }),
     params.page,
   );
 
@@ -58,7 +68,7 @@ async function Reports({ searchParams }: { searchParams: Promise<RawSearchParams
         <Toolbar placeholder="Buscar producto o usuario…" filterLabel="Estado" filters={FILTERS} />
         <DataTable
           caption="Reportes de precios enviados por los usuarios"
-          heads={["Producto", "Supermercado · sucursal", "Publicado", "Sugerido", "Descripción", "Estado", "Acciones"]}
+          heads={[{ label: "Producto", sort: "producto" }, { label: "Supermercado · sucursal", sort: "comercio" }, { label: "Publicado", sort: "publicado" }, { label: "Sugerido", sort: "sugerido" }, "Descripción", { label: "Estado", sort: "estado" }, "Acciones"]}
           empty={view.items.length === 0 ? <EmptyRows /> : undefined}
         >
           {view.items.map((r) => (

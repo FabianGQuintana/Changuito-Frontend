@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { compareAdHocAction } from "@/app/comparar/actions";
@@ -8,8 +9,6 @@ import { ActionBar } from "@/components/comparar/ActionBar";
 import { SavingsTicket } from "@/components/comparar/SavingsTicket";
 import { SaveDraftModal } from "@/components/comparar/SaveDraftModal";
 import { useDraft, writeDraft } from "@/components/comparar/useDraft";
-import { ComparisonResults } from "@/components/comparar/ComparisonResults";
-import { RadiusFilterBar } from "@/components/comparar/RadiusFilterBar";
 import { ReportPriceModal, type ReportTarget } from "@/components/comparar/ReportPriceModal";
 import { BasketItems } from "@/components/listas/BasketItems";
 import { PickerSlot } from "@/components/listas/PickerSlot";
@@ -35,6 +34,12 @@ import {
 } from "@/lib/comparacion";
 import { formatPrice, plural } from "@/lib/format";
 import type { ShoppingListItem } from "@/lib/listas";
+
+// Los resultados aparecen recién al comparar: se descargan en ese momento.
+const loadResults = () => import("@/components/comparar/ComparisonResults");
+const loadRadius = () => import("@/components/comparar/RadiusFilterBar");
+const ComparisonResults = dynamic(() => loadResults().then((m) => m.ComparisonResults), { ssr: false });
+const RadiusFilterBar = dynamic(() => loadRadius().then((m) => m.RadiusFilterBar), { ssr: false });
 
 type Step = "lista" | "comparar";
 type CompareMode = "comercio" | "producto";
@@ -168,6 +173,8 @@ export function GuestComparatorView({
 
   function openCompare() {
     if (entries.length === 0) return setIsland("compare", null);
+    void loadResults();
+    void loadRadius();
     setExpanded(cheapest?.retail.id ?? nearbyComparisons[0]?.retail.id ?? null);
     setStep("comparar");
   }

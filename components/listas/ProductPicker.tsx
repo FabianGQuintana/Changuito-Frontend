@@ -237,8 +237,8 @@ export function ProductPicker({
                 return (
                   <li key={p.id} className="flex items-center gap-3 rounded-control p-2 hover:bg-hundido/50">
                     <button type="button" onClick={(e) => openDetail(p, e.currentTarget.querySelector<HTMLElement>("[data-thumb]"))}
-                      aria-label={`Ver precios de ${p.name}`}
                       className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-control text-left outline-foco focus-visible:outline-2">
+                    <span className="sr-only">Ver precios de </span>
                     <span data-thumb><ProductThumb product={p} size="sm" /></span>
                     <span className="block min-w-0 flex-1">
                       <span className="block truncate text-meta font-semibold">{p.name}</span>

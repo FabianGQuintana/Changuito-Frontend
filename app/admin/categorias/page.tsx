@@ -8,7 +8,7 @@ import { Pagination } from "@/components/admin/Pagination";
 import { SectionSkeleton } from "@/components/admin/Skeletons";
 import { Toolbar } from "@/components/admin/Toolbar";
 import { cellClass, DataTable, EmptyRows, Panel, rowClass } from "@/components/admin/ui";
-import { matchesQuery, paginate, readListParams, type RawSearchParams } from "@/lib/admin";
+import { matchesQuery, paginate, readListParams, sortItems, type RawSearchParams } from "@/lib/admin";
 import { getAdminCategories, requireAdmin } from "@/lib/admin.server";
 
 export const metadata: Metadata = { title: "Categorías · Panel admin · Changuito" };
@@ -25,7 +25,13 @@ async function Categories({ searchParams }: { searchParams: Promise<RawSearchPar
   await requireAdmin();
   const params = readListParams(await searchParams);
   const all = await getAdminCategories();
-  const view = paginate(all.filter((c) => matchesQuery(params.q, c.name, c.description)), params.page);
+  const view = paginate(
+    sortItems(all.filter((c) => matchesQuery(params.q, c.name, c.description)), params, {
+      categoria: (c) => c.name,
+      productos: (c) => c.productsCount,
+    }),
+    params.page,
+  );
 
   return (
     <>
@@ -34,7 +40,7 @@ async function Categories({ searchParams }: { searchParams: Promise<RawSearchPar
         <Toolbar placeholder="Buscar categoría…" />
         <DataTable
           caption="Categorías de productos"
-          heads={["Categoría", "Descripción", "Productos", "Acciones"]}
+          heads={[{ label: "Categoría", sort: "categoria" }, "Descripción", { label: "Productos", sort: "productos" }, "Acciones"]}
           empty={view.items.length === 0 ? <EmptyRows /> : undefined}
         >
           {view.items.map((c) => (

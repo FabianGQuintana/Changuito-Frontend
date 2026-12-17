@@ -7,7 +7,7 @@ export function Pagination({ page, totalPages, total, basePath, params }: {
   totalPages: number;
   total: number;
   basePath: string;
-  params: { q?: string; f?: string };
+  params: { q?: string; f?: string; sort?: string; dir?: string };
 }) {
   if (total === 0) return null;
 
@@ -15,6 +15,8 @@ export function Pagination({ page, totalPages, total, basePath, params }: {
     const query = new URLSearchParams();
     if (params.q) query.set("q", params.q);
     if (params.f) query.set("f", params.f);
+    if (params.sort) query.set("sort", params.sort);
+    if (params.dir === "desc") query.set("dir", "desc");
     if (target > 1) query.set("page", String(target));
     const qs = query.toString();
     return qs ? `${basePath}?${qs}` : basePath;
