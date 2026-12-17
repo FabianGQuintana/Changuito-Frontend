@@ -6,7 +6,7 @@ import { fromBackendComparison, filterComparisonsByRadius } from "@/lib/comparac
 import { type BackendComparisonResult } from "@/lib/comparacion";
 import { type Product } from "@/lib/catalogo";
 import { type Retail } from "@/lib/comercios";
-import { CORRIENTES_CENTER } from "@/lib/comercios";
+import { DEFAULT_ORIGIN } from "@/lib/comercios";
 
 export function useComparison(
   comparison: BackendComparisonResult | null,
@@ -27,7 +27,7 @@ export function useComparison(
     [comparison, retails, knownProducts],
   );
   const { comparisons: nearbyComparisons } = useMemo(
-    () => filterComparisonsByRadius(derived.comparisons, CORRIENTES_CENTER, DEFAULT_RADIUS_KM),
+    () => filterComparisonsByRadius(derived.comparisons, DEFAULT_ORIGIN, DEFAULT_RADIUS_KM),
     [derived.comparisons],
   );
   const nearbyRetailIds = useMemo(

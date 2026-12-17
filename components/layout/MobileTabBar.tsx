@@ -7,13 +7,14 @@ import { AccountMenuItems, initialsOf, useMenuState } from "@/components/layout/
 import { privateLinks, publicLinks } from "@/components/layout/Navbar";
 import { useUser } from "@/components/providers/UserProvider";
 import { marcarIrArriba } from "@/lib/scroll-arriba";
-import { CompareIcon, HomeIcon, ListIcon, MapPinIcon, UserIcon } from "@/components/ui/Icons";
+import { CompareIcon, HomeIcon, ListIcon, MapPinIcon, PhoneIcon, UserIcon } from "@/components/ui/Icons";
 
 const ICONS: Record<string, ReactNode> = {
   "/": <HomeIcon size={22} />,
   "/comparar": <CompareIcon size={22} />,
   "/listas": <ListIcon size={22} />,
   "/mapa": <MapPinIcon size={22} />,
+  "/app": <PhoneIcon size={22} />,
 };
 
 /**
@@ -34,7 +35,8 @@ export function MobileTabBar() {
 
 function TabBar({ pathname }: { pathname: string }) {
   const user = useUser();
-  const links = user ? privateLinks : publicLinks;
+  // Con sesión no entra una sexta pestaña: "App" queda en el footer.
+  const links = user ? privateLinks.filter((link) => link.href !== "/app") : publicLinks;
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
 
   return (

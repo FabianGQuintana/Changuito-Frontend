@@ -11,7 +11,7 @@ import { AlertIcon, ArrowLeftIcon, PlusIcon } from "@/components/ui/Icons";
 import { useToast } from "@/components/ui/Toast";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import type { Product } from "@/lib/catalogo";
-import { CORRIENTES_CENTER, type Retail } from "@/lib/comercios";
+import { DEFAULT_ORIGIN, type Retail } from "@/lib/comercios";
 import {
   DEFAULT_RADIUS_KM,
   filterComparisonsByRadius,
@@ -33,7 +33,7 @@ export function CompareView({ list, comparison, products, retails }: {
   const [report, setReport] = useState<ReportTarget | null>(null);
   const showToast = useToast();
 
-  const origin = geo.coords ?? CORRIENTES_CENTER;
+  const origin = geo.coords ?? DEFAULT_ORIGIN;
   const { comparisons: allComparisons, prices, warnings } = useMemo(
     () => fromBackendComparison(comparison, retails, products),
     [comparison, retails, products],
@@ -111,7 +111,7 @@ export function CompareView({ list, comparison, products, retails }: {
             onClick={() => setRadiusKm(null)}
             className="btn btn-primario btn-sm"
           >
-            Ver toda la provincia
+            Ver sin límite de distancia
           </button>
         </div>
       ) : (

@@ -19,7 +19,7 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakart
 
 export const metadata: Metadata = {
   title: "Changuito",
-  description: "Compará precios de supermercados en Corrientes",
+  description: "Compará precios de supermercados y encontrá dónde te conviene comprar",
 };
 
 export default function RootLayout({

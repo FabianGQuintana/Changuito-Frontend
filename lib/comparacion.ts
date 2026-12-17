@@ -54,7 +54,7 @@ export type BackendComparisonResult = {
 
 export type RetailComparison = {
   retail: Retail;
-  /** Distancia en km desde el punto de referencia (ubicación del usuario o centro de Corrientes). */
+  /** Distancia en km desde el punto de referencia (ubicación del usuario o DEFAULT_ORIGIN). */
   distanceKm?: number | null;
   /** Suma de precio × cantidad de los productos que tienen precio en este comercio. */
   total: number;

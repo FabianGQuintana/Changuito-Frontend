@@ -6,7 +6,7 @@ import { getRetails } from "@/lib/comercios.server";
 
 export const metadata: Metadata = {
   title: "Comparar precios · Changuito",
-  description: "Armá tu lista y compará precios entre supermercados de Corrientes",
+  description: "Armá tu lista y compará precios entre supermercados cerca tuyo",
 };
 
 import ComparatorSection from "./ComparatorSection";

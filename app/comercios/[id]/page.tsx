@@ -43,7 +43,7 @@ async function Retail({ params }: { params: PageProps<"/comercios/[id]">["params
             <h2 id="info-titulo" className="font-titulo text-base font-extrabold">Información del comercio</h2>
             <div className="mt-3 flex flex-col gap-2.5 text-sm">
               <p className="flex items-start gap-2 text-tinta-suave">
-                <MapPinIcon size={16} className="mt-0.5 shrink-0 text-marca" /> {retailAddress(retail)}, {retail.zone}, Corrientes
+                <MapPinIcon size={16} className="mt-0.5 shrink-0 text-marca" /> {retailAddress(retail)}, {retail.zone}
               </p>
               {retail.url && (
                 <a href={retail.url} target="_blank" rel="noreferrer" className="flex items-start gap-2 font-medium text-marca hover:underline">
