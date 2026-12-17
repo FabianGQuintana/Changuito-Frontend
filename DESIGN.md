@@ -544,3 +544,11 @@ Se ven todas juntas en `/diseno` (solo en desarrollo).
 | `Freshness` | Propio | Fecha de un precio: último día, esta semana o más vieja |
 
 Base UI es MIT. Las primitivas no traen código copiado de otras librerías.
+
+### Isla Changuito (`components/ui/StatusIsland.tsx`)
+
+Cápsula bajo la barra que cuenta qué está haciendo la app. Se usa con `useStatusIsland()`: hay una fuente por tipo de aviso y, si coinciden, gana el arranque del servidor.
+
+- No reemplaza a los avisos (`Toast`): la isla es para procesos y resultados pasajeros; el toast, para confirmar o rechazar una acción.
+- Todo proceso se anuncia con demora (`delayMs`): si termina antes, no aparece nada.
+- Anima ancho y alto al cambiar de mensaje. Es, junto con `Disclosure`, una excepción a no animar propiedades de layout.

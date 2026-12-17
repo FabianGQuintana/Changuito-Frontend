@@ -207,3 +207,10 @@ Las fases 3 a 8 son independientes entre sí una vez cerrada la 1, así que se p
 - Lint (0 errores, 8 avisos previos) y build pasan. Verificado en el navegador: escritorio y 375 px, claro y oscuro (no cada componente en ambos), teclado en el slider y `Escape` en popover y hoja.
 - **No verificado:** arrastre táctil real (se probó con mouse desde la manija), movimiento reducido y lector de pantalla.
 - Todavía ninguna vista las usa: entran desde la fase 3.
+
+**Fase 2 · Isla Changuito (hecha, en `feature/status-island`, apilada sobre `feature/ui-primitives`):**
+- Avisa el arranque del servidor (si tarda más de 2,5 s), la comparación en curso (si tarda más de 0,9 s) y el comercio más barato con el ahorro.
+- Se hizo con CSS, sin `motion`.
+- `/api/wakeup` ahora responde cuando el backend contesta (204) o a los 55 s (503), en vez de responder al instante.
+- El aviso del comercio más barato solo está en el comparador sin sesión. `/comparar/[id]` y las listas quedan para las fases 3 y 4.
+- Verificado en desarrollo con un proxy que demoraba 7 s el backend. **No verificado:** arranque real de Render, movimiento reducido y lector de pantalla.

@@ -20,6 +20,7 @@ import {
   PlusIcon,
 } from "@/components/ui/Icons";
 import { Modal } from "@/components/ui/Modal";
+import { useStatusIsland } from "@/components/ui/StatusIsland";
 import { useToast } from "@/components/ui/Toast";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { bestPrices, type Category, type Product } from "@/lib/catalogo";
@@ -62,19 +63,23 @@ export function GuestComparatorView({
   const [report, setReport] = useState<ReportTarget | null>(null);
   const [authPrompt, setAuthPrompt] = useState<string | null>(null);
   const showToast = useToast();
+  const setIsland = useStatusIsland();
   const reqIdRef = useRef(0);
 
   // Recalcular comparación en el backend (POST /api/comparisons, público) cuando cambian los ítems
   useEffect(() => {
-    if (entries.length === 0) return;
+    if (entries.length === 0) return setIsland("compare", null);
 
     const reqId = ++reqIdRef.current;
     const payload = entries.map((e) => ({ productId: e.product.id, amount: e.amount }));
     const timer = setTimeout(async () => {
       setComparing(true);
+      // Solo se anuncia si tarda: cambiar una cantidad no tiene que abrir la isla cada vez.
+      setIsland("compare", { title: `Comparando precios en ${retails.length} comercios…`, busy: true }, { delayMs: 900 });
       const res = await compareAdHocAction(payload);
       if (reqId !== reqIdRef.current) return;
       setComparing(false);
+      setIsland("compare", null);
       if (res.ok) {
         setComparison(res.data);
       } else {
@@ -83,7 +88,10 @@ export function GuestComparatorView({
     }, 250);
 
     return () => clearTimeout(timer);
-  }, [entries, showToast]);
+  }, [entries, showToast, setIsland, retails.length]);
+
+  // Al salir de la vista no quedan avisos de comparación colgados.
+  useEffect(() => () => setIsland("compare", null), [setIsland]);
 
   const activeComparison = entries.length === 0 ? null : comparison;
   const activeComparing = entries.length > 0 && comparing;
@@ -117,6 +125,18 @@ export function GuestComparatorView({
   const comparableCount = nearbyComparisons.filter((c) => c.comparable).length;
   const totalUnits = entries.reduce((sum, e) => sum + e.amount, 0);
 
+  // Se anuncia cuando cambia cuál es el comercio más barato (por la lista o por el radio).
+  const winnerId = entries.length > 0 && !activeComparing && cheapest && cheapest.total > 0 ? cheapest.retail.id : null;
+  const announced = useRef<string | null>(null);
+  useEffect(() => {
+    if (!winnerId || !cheapest || announced.current === winnerId) return;
+    announced.current = winnerId;
+    setIsland("compare", {
+      title: `Más barato: ${cheapest.retail.name}`,
+      detail: savings > 0 ? `Ahorrás ${formatPrice(savings)}` : undefined,
+    }, { ttlMs: 4000 });
+  }, [winnerId, cheapest, savings, setIsland]);
+
   function addProduct(product: Product) {
     const exists = entries.some((e) => e.product.id === product.id);
     writeDraft((prev) =>
@@ -138,7 +158,7 @@ export function GuestComparatorView({
   }
 
   function openCompare() {
-    if (entries.length === 0) return;
+    if (entries.length === 0) return setIsland("compare", null);
     setExpanded(cheapest?.retail.id ?? nearbyComparisons[0]?.retail.id ?? null);
     setStep("comparar");
   }
