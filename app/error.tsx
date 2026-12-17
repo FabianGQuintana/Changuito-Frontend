@@ -46,9 +46,12 @@ export default function RootError({ reset }: { error: Error & { digest?: string 
             ? "El servidor se está despertando. Vamos a intentar de nuevo solos en unos segundos."
             : "El servidor no respondió. Revisá tu conexión y probá de nuevo."}
         </p>
-        <button type="button" onClick={() => { tries.current = 0; setWaiting(true); retry(); }} className="btn btn-primario mt-2">
-          Reintentar
-        </button>
+        <div className="mt-2 flex flex-wrap justify-center gap-2">
+          <button type="button" onClick={() => { tries.current = 0; setWaiting(true); retry(); }} className="btn btn-primario">
+            Reintentar
+          </button>
+          <a href="/" className="btn btn-secundario">Ir al inicio</a>
+        </div>
       </section>
     </main>
   );

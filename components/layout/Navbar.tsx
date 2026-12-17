@@ -23,13 +23,30 @@ export const publicLinks = [
   { href: "/mapa", label: "Mapa" },
 ];
 
+/** Cabecera mínima para las páginas de autenticación: solo el logo linkado al home y el toggle de tema. */
+function AuthHeader() {
+  return (
+    <header className="sticky top-3 z-40 px-3 sm:px-6">
+      <div className="nav-pill vidrio-denso mx-auto flex w-full max-w-[1120px] items-center justify-between rounded-full px-4 text-tinta sm:px-5">
+        <Link href="/" className="flex items-center gap-2">
+          <LogoMark size={24} animated />
+          <span className="font-titulo text-lg font-extrabold">Changuito</span>
+        </Link>
+        <ThemeToggle className="hover-tinte" />
+      </div>
+    </header>
+  );
+}
+
 export default function Navbar() {
   const pathname = usePathname();
   useIrArribaAlNavegar(pathname);
 
-  // En login y registro no mostramos la navegación (igual que en el prototipo).
   // El panel de administración tiene su propia barra lateral.
-  if (pathname === "/login" || pathname === "/register" || pathname.startsWith("/admin")) return null;
+  if (pathname.startsWith("/admin")) return null;
+
+  // En login y registro mostramos solo el logo + toggle de tema (sin navegación).
+  if (pathname === "/login" || pathname === "/register") return <AuthHeader />;
 
   return (
     <header style={{ viewTransitionName: "site-header" }} className="sticky top-3 z-40 px-3 sm:px-6">
