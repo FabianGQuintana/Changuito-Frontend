@@ -52,7 +52,7 @@ export function AdminSidebar({ pendingReports }: { pendingReports: number }) {
           return (
             <li key={link.href} className="shrink-0">
               <Link href={link.href} aria-current={active ? "page" : undefined}
-                className={`flex h-11 items-center justify-between gap-3 rounded-[10px] px-3 text-sm transition-colors ${
+                className={`flex h-11 items-center justify-between gap-3 rounded-control px-3 text-sm transition-colors ${
                   active ? "bg-verde font-bold text-white" : "font-medium text-sobre-tinta hover-sobre-marca"
                 }`}>
                 {link.label}
@@ -68,7 +68,7 @@ export function AdminSidebar({ pendingReports }: { pendingReports: number }) {
         })}
       </ul>
 
-      <Link href="/listas" className="mt-3 flex items-center gap-1.5 rounded-[10px] px-3 py-2.5 text-meta text-mostaza hover-sobre-marca">
+      <Link href="/listas" className="mt-3 flex items-center gap-1.5 rounded-control px-3 py-2.5 text-meta text-mostaza hover-sobre-marca">
         <ArrowLeftIcon size={15} /> Volver a la app
       </Link>
     </nav>

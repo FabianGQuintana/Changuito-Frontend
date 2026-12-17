@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import { AccountMenuItems, initialsOf, useMenuState } from "@/components/layout/AccountMenu";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { useUser } from "@/components/providers/UserProvider";
-import { ChevronDownIcon } from "@/components/ui/Icons";
+import { openSearch } from "@/components/busqueda/openSearch";
+import { ChevronDownIcon, SearchIcon } from "@/components/ui/Icons";
 import { LogoMark } from "@/components/brand/Logo";
 import { marcarIrArriba, useIrArribaAlNavegar } from "@/lib/scroll-arriba";
 
@@ -116,6 +117,10 @@ function NavActions({ pathname }: { pathname: string }) {
 
   return (
     <div className="flex items-center gap-1.5 justify-self-end">
+      <button type="button" onClick={openSearch} aria-label="Buscar productos y comercios" aria-keyshortcuts="Control+K Meta+K"
+        title="Buscar (Ctrl+K)" className="hover-tinte grid size-10 cursor-pointer place-items-center rounded-full">
+        <SearchIcon size={19} />
+      </button>
       <ThemeToggle className="hover-tinte" />
 
       {user ? (
@@ -153,7 +158,7 @@ function UserMenu({ pathname }: { pathname: string }) {
 
       {open && (
         <div id={menuId} role="menu" aria-label="Cuenta"
-          className="vidrio-denso absolute right-0 top-full z-50 mt-2 w-60 rounded-xl p-1.5">
+          className="vidrio-denso absolute right-0 top-full z-50 mt-2 w-60 rounded-control p-1.5">
           <AccountMenuItems user={user} pathname={pathname} />
         </div>
       )}

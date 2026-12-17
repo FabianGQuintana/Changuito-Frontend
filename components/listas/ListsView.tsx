@@ -6,7 +6,7 @@ import { createListAction, deleteListAction } from "@/app/listas/actions";
 import { Changuito } from "@/components/auth/Changuito";
 import { useUser } from "@/components/providers/UserProvider";
 import { Modal } from "@/components/ui/Modal";
-import { Toast, useToast } from "@/components/ui/Toast";
+import { useToast } from "@/components/ui/Toast";
 import { formatPrice, formatRelativeDate, validatePrice } from "@/lib/format";
 import type { ShoppingListSummary } from "@/lib/listas";
 import { ListIcon, PencilIcon, PlusIcon, SearchIcon, TrashIcon } from "@/components/ui/Icons";
@@ -20,7 +20,7 @@ export function ListsView({ initialLists }: { initialLists: ShoppingListSummary[
   const [creating, setCreating] = useState(false);
   const [toDelete, setToDelete] = useState<ShoppingListSummary | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
-  const [toast, setToast] = useToast();
+  const showToast = useToast();
 
   const q = query.trim().toLowerCase();
   const visible = lists.filter((l) => !q || l.nameList.toLowerCase().includes(q));
@@ -30,7 +30,7 @@ export function ListsView({ initialLists }: { initialLists: ShoppingListSummary[
     setCreating(false);
     setQuery("");
     setLists((prev) => [list, ...prev]);
-    setToast(`Lista «${list.nameList}» creada`);
+    showToast(`Lista «${list.nameList}» creada`);
   }
 
   async function confirmDelete() {
@@ -42,14 +42,14 @@ export function ListsView({ initialLists }: { initialLists: ShoppingListSummary[
     const result = await deleteListAction(id);
     if (!result.ok) {
       setRemovingId(null);
-      setToast(result.error);
+      showToast(result.error, "error");
       return;
     }
 
     setTimeout(() => {
       setLists((prev) => prev.filter((l) => l.id !== id));
       setRemovingId(null);
-      setToast(`Lista «${nameList}» eliminada`);
+      showToast(`Lista «${nameList}» eliminada`);
     }, REMOVE_MS);
   }
 
@@ -75,7 +75,7 @@ export function ListsView({ initialLists }: { initialLists: ShoppingListSummary[
           <SearchIcon size={18} className="absolute left-3.5 top-[15px] text-tinta-suave" />
           <input id="buscar-listas" type="search" value={query} onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar en mis listas…"
-            className="input h-12 rounded-xl pl-10.5 pr-3.5" />
+            className="input h-12 rounded-control pl-10.5 pr-3.5" />
         </div>
         <span className="text-sm text-tinta-suave" aria-live="polite">{countText}</span>
       </div>
@@ -111,7 +111,6 @@ export function ListsView({ initialLists }: { initialLists: ShoppingListSummary[
         </div>
       </Modal>
 
-      <Toast message={toast} />
     </>
   );
 }
@@ -247,7 +246,7 @@ function CreateListModal({ open, existing, onClose, onCreated }: {
           <input id={`${ids}-nombre`} value={name} onChange={(e) => setName(e.target.value)} maxLength={100}
             placeholder="Ej.: Cena familiar" autoFocus aria-invalid={!!errors.name || undefined}
             aria-describedby={errors.name ? `${ids}-nombre-error` : undefined}
-            className="input h-12 rounded-xl px-3.5" />
+            className="input h-12 rounded-control px-3.5" />
           {errors.name && <span id={`${ids}-nombre-error`} className="text-xs font-medium text-alerta">{errors.name}</span>}
         </div>
         <div className="flex flex-col gap-1.5">
@@ -255,7 +254,7 @@ function CreateListModal({ open, existing, onClose, onCreated }: {
           <input id={`${ids}-precio`} value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal"
             placeholder="$ 0" aria-invalid={!!errors.price || undefined}
             aria-describedby={errors.price ? `${ids}-precio-error` : `${ids}-precio-ayuda`}
-            className="input h-12 rounded-xl px-3.5" />
+            className="input h-12 rounded-control px-3.5" />
           {errors.price
             ? <span id={`${ids}-precio-error`} className="text-xs font-medium text-alerta">{errors.price}</span>
             : <span id={`${ids}-precio-ayuda`} className="text-xs text-tinta-suave">Cuánto esperás gastar. Te sirve para comparar.</span>}

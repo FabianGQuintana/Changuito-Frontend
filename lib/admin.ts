@@ -101,16 +101,39 @@ export type AdminUser = {
   listsCount: number;
 };
 
-// ---------- Parámetros de las listas (?q=…&f=…&page=…) ----------
+// ---------- Parámetros de las listas (?q=…&f=…&sort=…&dir=…&page=…) ----------
 
-export type ListParams = { q: string; f: string; page: number };
+export type ListParams = { q: string; f: string; page: number; sort: string; dir: "asc" | "desc" };
 
 export type RawSearchParams = Record<string, string | string[] | undefined>;
 
 export function readListParams(raw: RawSearchParams): ListParams {
   const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
   const page = Number.parseInt(first(raw.page), 10);
-  return { q: first(raw.q).trim(), f: first(raw.f).trim(), page: Number.isFinite(page) && page > 0 ? page : 1 };
+  return {
+    q: first(raw.q).trim(),
+    f: first(raw.f).trim(),
+    page: Number.isFinite(page) && page > 0 ? page : 1,
+    sort: first(raw.sort),
+    dir: first(raw.dir) === "desc" ? "desc" : "asc",
+  };
+}
+
+type SortValue = string | number | null | undefined;
+
+/** Ordena por la columna de la URL. Sin columna conocida deja el orden original; los vacíos van al final. */
+export function sortItems<T>(items: T[], { sort, dir }: ListParams, columns: Record<string, (item: T) => SortValue>): T[] {
+  const read = Object.hasOwn(columns, sort) ? columns[sort] : null;
+  if (!read) return items;
+  const sign = dir === "desc" ? -1 : 1;
+  const empty = (v: SortValue) => v === null || v === undefined || v === "";
+  return [...items].sort((a, b) => {
+    const x = read(a);
+    const y = read(b);
+    if (empty(x) || empty(y)) return Number(empty(x)) - Number(empty(y));
+    if (typeof x === "number" && typeof y === "number") return (x - y) * sign;
+    return String(x).localeCompare(String(y), "es", { numeric: true }) * sign;
+  });
 }
 
 /** Texto sin tildes ni mayúsculas, para buscar. */

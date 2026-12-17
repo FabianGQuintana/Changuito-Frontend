@@ -7,7 +7,7 @@ import { Pagination } from "@/components/admin/Pagination";
 import { SectionSkeleton } from "@/components/admin/Skeletons";
 import { Toolbar } from "@/components/admin/Toolbar";
 import { Badge, cellClass, DataTable, EmptyRows, Panel, rowClass } from "@/components/admin/ui";
-import { formatMonthYear, matchesQuery, paginate, readListParams, type RawSearchParams } from "@/lib/admin";
+import { formatMonthYear, matchesQuery, paginate, readListParams, sortItems, type RawSearchParams } from "@/lib/admin";
 import { getAdminUsers, requireAdmin } from "@/lib/admin.server";
 
 export const metadata: Metadata = { title: "Usuarios · Panel admin · Changuito" };
@@ -30,12 +30,19 @@ async function Users({ searchParams }: { searchParams: Promise<RawSearchParams> 
   const params = readListParams(await searchParams);
   const all = await getAdminUsers();
 
+  const filtered = all.filter(
+    (u) =>
+      (!params.f || (params.f === "admin") === u.isAdmin) &&
+      matchesQuery(params.q, `${u.name} ${u.lastName}`, u.email),
+  );
   const view = paginate(
-    all.filter(
-      (u) =>
-        (!params.f || (params.f === "admin") === u.isAdmin) &&
-        matchesQuery(params.q, `${u.name} ${u.lastName}`, u.email),
-    ),
+    sortItems(filtered, params, {
+      nombre: (u) => `${u.name} ${u.lastName}`,
+      correo: (u) => u.email,
+      rol: (u) => (u.isAdmin ? "Administrador" : "Usuario"),
+      alta: (u) => u.createdAt,
+      listas: (u) => u.listsCount,
+    }),
     params.page,
   );
 
@@ -46,7 +53,7 @@ async function Users({ searchParams }: { searchParams: Promise<RawSearchParams> 
         <Toolbar placeholder="Buscar por nombre o correo…" filterLabel="Rol" filters={FILTERS} />
         <DataTable
           caption="Usuarios registrados"
-          heads={["Nombre", "Correo", "Rol", "Alta", "Listas", "Acciones"]}
+          heads={[{ label: "Nombre", sort: "nombre" }, { label: "Correo", sort: "correo" }, { label: "Rol", sort: "rol" }, { label: "Alta", sort: "alta" }, { label: "Listas", sort: "listas" }, "Acciones"]}
           empty={view.items.length === 0 ? <EmptyRows /> : undefined}
         >
           {view.items.map((u) => {

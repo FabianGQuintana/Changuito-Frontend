@@ -87,13 +87,13 @@ export function ReportPriceModal({ target, onClose, onSent }: {
           <input id={`${ids}-precio`} value={value} inputMode="decimal" autoFocus placeholder="$ 0"
             onChange={(e) => { setValue(e.target.value); setError(null); }}
             aria-invalid={!!error || undefined} aria-describedby={error ? `${ids}-precio-error` : `${ids}-precio-ayuda`}
-            className="h-12 w-full rounded-xl border border-linea-fuerte px-3.5 outline-foco focus:outline-2 aria-invalid:border-naranja" />
+            className="h-12 w-full rounded-control border border-linea-fuerte px-3.5 outline-foco focus:outline-2 aria-invalid:border-naranja" />
         </Field>
         <Field id={`${ids}-comentario`} label="Comentario (opcional)" hint={`${description.length}/280 caracteres`}>
           <textarea id={`${ids}-comentario`} value={description} maxLength={280} rows={3}
             onChange={(e) => setDescription(e.target.value)} aria-describedby={`${ids}-comentario-ayuda`}
             placeholder="Ej.: había una promo 2x1 con tarjeta"
-            className="w-full resize-none rounded-xl border border-linea-fuerte px-3.5 py-3 outline-foco focus:outline-2" />
+            className="w-full resize-none rounded-control border border-linea-fuerte px-3.5 py-3 outline-foco focus:outline-2" />
         </Field>
         <ModalButtons onCancel={onClose} submitLabel={pending ? "Enviando…" : "Enviar reporte"} pending={pending} />
       </form>

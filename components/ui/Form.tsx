@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 
 /** Etiqueta + campo + error o ayuda. Los ids siguen el patrón `${id}-error` / `${id}-ayuda`. */
-export function Field({ id, label, error, hint, children }: {
-  id: string; label: string; error?: string | null; hint?: string; children: ReactNode;
+export function Field({ id, label, labelSize = "text-meta", error, hint, children }: {
+  id: string; label: string; labelSize?: "text-meta" | "text-sm"; error?: string | null; hint?: string; children: ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-meta font-semibold">{label}</label>
+      <label htmlFor={id} className={`${labelSize} font-semibold`}>{label}</label>
       {children}
       {error
         ? <span id={`${id}-error`} className="text-xs font-medium text-alerta">{error}</span>

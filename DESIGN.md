@@ -501,3 +501,93 @@ Un solo bucle de `requestAnimationFrame` escribe variables CSS (`--cp0…3`, `--
 - No animar propiedades de layout ni hacer animaciones infinitas fuera de Changuito.
 - No sumar un segundo color saturado para acciones: la mostaza y el naranja no son botones primarios.
 - No mover ni escalar nada en un hover (rediseño v2); eso se guarda para el estado de presión, y ahí solo es `scale(.98)`.
+
+## Sistema v3 (rediseño v3)
+
+### Dependencias
+
+| Paquete | Licencia | Para qué | Regla |
+|---|---|---|---|
+| `motion` | MIT | Salidas, layout animado y resortes | Solo en islas de cliente, con `LazyMotion` + `m`, cargadas con `next/dynamic`. La landing no lo descarga |
+| `@base-ui/react` | MIT | Teclado, foco y ARIA de las primitivas (desde la fase 1) | Sin estilos de la librería: se visten con nuestros tokens |
+
+### Resortes
+
+| Nombre | Valor | Uso |
+|---|---|---|
+| Aviso | `stiffness: 420, damping: 32` | Entradas cortas: toasts, hojas, popovers |
+
+Todo lo animado con `motion` va dentro de `<MotionConfig reducedMotion="user">`.
+
+### Avisos
+
+`useToast()` devuelve `showToast(mensaje, variante?)`. Variantes: `success` (por defecto, 3,2 s) y `error` (5,2 s, ícono de alerta y `role="alert"`). Hay como máximo 3 apilados. Un solo `ToastProvider` en el layout raíz; ninguna vista renderiza su propio aviso.
+
+### Radios
+
+Botones, campos y paneles internos usan `rounded-control`. No usar `rounded-lg` ni `rounded-xl`.
+
+### Primitivas (`components/ui/`)
+
+Se ven todas juntas en `/diseno` (solo en desarrollo).
+
+| Componente | Base | Para qué |
+|---|---|---|
+| `Slider` | Base UI Slider | Valor continuo (radio de búsqueda) |
+| `Tabs` | Base UI Tabs | Cambiar de contenido, con indicador deslizante |
+| `Segmented` | Base UI Toggle group | Elegir un orden o filtro entre pocas opciones |
+| `Popover` | Base UI Popover | Detalle de un dato: abre al tocar o al pasar el mouse. Reemplaza al tooltip |
+| `Disclosure` | Base UI Collapsible | Bloque desplegable. Es la única excepción a "no animar propiedades de layout": anima la altura |
+| `Sheet` | Base UI Drawer | Hoja inferior arrastrable en celular, panel lateral en escritorio |
+| `SlidingNumber` | Propio, CSS | Totales y ahorro que ruedan al cambiar |
+| `EmptyState` | Propio | Changuito, una frase y una acción |
+| `Freshness` | Propio | Fecha de un precio: último día, esta semana o más vieja |
+
+Base UI es MIT. Las primitivas no traen código copiado de otras librerías.
+
+### Isla Changuito (`components/ui/StatusIsland.tsx`)
+
+Cápsula bajo la barra que cuenta qué está haciendo la app. Se usa con `useStatusIsland()`: hay una fuente por tipo de aviso y, si coinciden, gana el arranque del servidor.
+
+- No reemplaza a los avisos (`Toast`): la isla es para procesos y resultados pasajeros; el toast, para confirmar o rechazar una acción.
+- Todo proceso se anuncia con demora (`delayMs`): si termina antes, no aparece nada.
+- Anima ancho y alto al cambiar de mensaje. Es, junto con `Disclosure`, una excepción a no animar propiedades de layout.
+
+### Comparador
+
+- `SavingsTicket`: el resultado es un ticket, el mismo lenguaje que la landing. Reemplaza al bloque verde.
+- `.borde-ganador`: borde que gira en la primera tarjeta más barata. Una sola por pantalla; quieto con movimiento reducido.
+- `useReorderAnimation`: las tarjetas se deslizan cuando cambia el orden (Web Animations API, solo `transform`).
+- `PricePopover`: todo precio comparado dice su fuente y su fecha, y desde ahí se reporta.
+- `ActionBar`: total y "Comparar" fijos abajo, solo cuando el botón principal salió de pantalla.
+- Un precio en `$0` o menor cuenta como "sin precio" en la comparación.
+
+### Listas
+
+- Quitar un producto no pide confirmación: el aviso ofrece "Deshacer" durante 7 s. `useToast()` acepta un tercer argumento `{ label, onClick }`.
+- `PickerSlot`: el buscador es una columna desde `lg` y una hoja antes.
+- `ProductDetail`: tocar un producto del buscador abre su precio en cada comercio. La miniatura se transforma en la de la ficha con View Transitions.
+
+### Mapa y comercios
+
+- Comercio elegido: tarjeta sobre el mapa desde `lg`; antes, una `Sheet` con los horarios.
+- Apertura: `Segmented` "Todos / Abiertos ahora". Las cadenas siguen como chips porque son demasiadas para un control segmentado.
+- El mapa va en un contenedor `isolate`, para que las capas de Leaflet no tapen hojas ni avisos.
+- `useMediaQuery(query, valorEnServidor)` en `components/ui/useIsDesktop.ts`.
+
+### Búsqueda global (`components/busqueda/`)
+
+`Ctrl+K` / `⌘K` o el botón de la barra. Base UI Dialog + Autocomplete en línea. Productos (desde el servidor) abren `ProductDetail`; comercios van a su página. No está en login, registro ni admin. Se descarga recién la primera vez que se abre.
+
+### Reportes y formularios
+
+- Mis reportes: filtro `Segmented` y cada reporte como `Disclosure` (estado a la vista, detalle al abrir).
+- Formularios: `Field` de `components/ui/Form.tsx` y `useFocusFirstError` para llevar el foco al primer campo inválido. El éxito se avisa con toast; el error queda junto al botón.
+
+### Tablas del admin
+
+Orden por columna en la URL (`?sort=…&dir=desc`): ascendente → descendente → orden original. `sortItems` en `lib/admin.ts`; la columna se marca ordenable con `{ label, sort }` en `DataTable`. Se ordena en el servidor, antes de paginar. No se sumó TanStack Table.
+
+### Carga diferida
+
+Lo que aparece recién al interactuar se descarga en ese momento: `Sheet` (panel en `SheetPanel.tsx`), la búsqueda global, los toasts y los resultados del comparador rápido. Presupuesto: +25 KB gz por ruta.

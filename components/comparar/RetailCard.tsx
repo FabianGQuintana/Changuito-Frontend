@@ -1,14 +1,17 @@
 "use client";
 
+import { Collapsible } from "@base-ui/react/collapsible";
 import Link from "next/link";
-import { useMemo, type CSSProperties } from "react";
+import { useMemo } from "react";
+import { PricePopover } from "@/components/comparar/PricePopover";
 import type { ReportTarget } from "@/components/comparar/ReportPriceModal";
-import { AlertIcon, ChevronDownIcon, ClockIcon, FlagIcon, MapPinIcon, NavigationIcon, StoreIcon, TrophyIcon } from "@/components/ui/Icons";
+import { AlertIcon, ChevronDownIcon, MapPinIcon, NavigationIcon, StoreIcon, TrophyIcon } from "@/components/ui/Icons";
+import { Freshness } from "@/components/ui/Freshness";
 import { ProductThumb } from "@/components/ui/ProductThumb";
 import type { Price, Product } from "@/lib/catalogo";
 import { directionsUrl, retailAddress } from "@/lib/comercios";
 import { linesForRetail, type RetailComparison } from "@/lib/comparacion";
-import { formatDateTime, formatDistance, formatPrice } from "@/lib/format";
+import { formatDistance, formatPrice } from "@/lib/format";
 import type { ShoppingListItem } from "@/lib/listas";
 
 export function RetailCard({ comparison: c, rank, items, prices, products, expanded, onToggle, onReport }: {
@@ -22,7 +25,6 @@ export function RetailCard({ comparison: c, rank, items, prices, products, expan
   onReport: (target: ReportTarget) => void;
 }) {
   const { retail } = c;
-  const lines = useMemo(() => (expanded ? linesForRetail(items, retail.id, prices, products) : []), [expanded, items, retail.id, prices, products]);
   const complete = c.availableCount === c.totalCount;
   const panelId = `detalle-${retail.id}`;
 
@@ -34,19 +36,19 @@ export function RetailCard({ comparison: c, rank, items, prices, products, expan
   else summary = "Es el más caro de la comparación";
 
   return (
-    <article className={`list-card overflow-hidden rounded-2xl border bg-papel transition-shadow ${
-      c.cheapest ? "border-marca/50 ring-1 ring-marca/15" : "border-linea-fuerte"} ${expanded ? "shadow-[0_10px_24px_rgba(8,90,46,.10)]" : ""}`}
-      style={{ "--i": rank - 1 } as CSSProperties}>
-      <button type="button" onClick={onToggle} aria-expanded={expanded} aria-controls={panelId} className="w-full text-left">
+    <Collapsible.Root open={expanded} onOpenChange={onToggle} render={<article />}
+      className={`relative overflow-hidden rounded-tarjeta border bg-papel transition-shadow ${
+        c.cheapest ? "border-transparent" : "border-linea-fuerte"} ${expanded ? "shadow-[0_10px_24px_rgba(8,90,46,.10)]" : ""}`}>
+      <Collapsible.Trigger className="w-full cursor-pointer text-left outline-foco focus-visible:outline-2 focus-visible:-outline-offset-2">
         <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
-          <span className={`grid size-10 shrink-0 place-items-center rounded-xl font-titulo text-sm font-extrabold ${
+          <span className={`grid size-10 shrink-0 place-items-center rounded-control font-titulo text-sm font-extrabold ${
             c.cheapest ? "bg-mostaza text-verde-oscuro" : "bg-hundido text-tinta-suave"}`}>
             {c.cheapest ? <TrophyIcon size={18} /> : rank}
           </span>
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="truncate font-titulo text-[17px] font-extrabold">{retail.name}</h3>
+              <h3 className="line-clamp-2 font-titulo text-[17px] font-extrabold">{retail.name}</h3>
               {c.cheapest && <span className="chip chip-marca">Más económico</span>}
               {c.distanceKm != null && (
                 <span className="chip chip-acento rounded-full tabular-nums">
@@ -62,10 +64,7 @@ export function RetailCard({ comparison: c, rank, items, prices, products, expan
                 {c.availableCount}/{c.totalCount} con precio
               </span>
               {retail.dataSource && <span className="rounded-md bg-hundido px-2 py-0.5 font-semibold text-tinta-suave">{retail.dataSource}</span>}
-              <span className="flex items-center gap-1 text-tinta-suave">
-                <ClockIcon size={12} />
-                <span suppressHydrationWarning>{c.updatedAt ? `Actualizado ${formatDateTime(c.updatedAt)}` : "Sin datos de actualización"}</span>
-              </span>
+              <Freshness iso={c.updatedAt} />
             </div>
           </div>
 
@@ -88,69 +87,89 @@ export function RetailCard({ comparison: c, rank, items, prices, products, expan
             <span className="flex items-center gap-1 font-semibold text-alerta"><AlertIcon size={14} /> {c.missing.length} sin precio</span>
           )}
         </div>
-      </button>
+      </Collapsible.Trigger>
 
-      {expanded && (
-        <div id={panelId} className="appear border-t border-linea-fuerte p-4 sm:p-5">
-          <div className="overflow-x-auto rounded-xl border border-linea-fuerte">
-            <table className="w-full min-w-[640px] text-sm">
-              <thead className="esqueleto text-left text-kicker uppercase tracking-wide text-tinta-suave">
-                <tr>
-                  <th scope="col" className="px-3 py-2.5 font-semibold">Producto</th>
-                  <th scope="col" className="px-3 py-2.5 text-center font-semibold">Cant.</th>
-                  <th scope="col" className="px-3 py-2.5 text-right font-semibold">Precio unit.</th>
-                  <th scope="col" className="px-3 py-2.5 text-right font-semibold">Subtotal</th>
-                  <th scope="col" className="px-3 py-2.5 font-semibold">Fuente</th>
-                  <th scope="col" className="px-3 py-2.5 text-right font-semibold"><span className="sr-only">Acciones</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {lines.map((line) => (
-                  <tr key={line.product.id} className={`border-t border-linea-fuerte/70 ${line.price ? "" : "bg-hundido/30"}`}>
-                    <td className="px-3 py-2">
-                      <div className="flex items-center gap-2.5">
-                        <ProductThumb product={line.product} size="sm" />
-                        <div className="min-w-0">
-                          <p className="truncate font-semibold">{line.product.name}</p>
-                          <p className="truncate text-kicker text-tinta-suave">{line.product.brand} · {line.product.unitOfMeasurement}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-3 py-2 text-center tabular-nums">{line.amount}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">
-                      {line.price ? formatPrice(line.price.value) : <span className="text-alerta">Sin precio</span>}
-                    </td>
-                    <td className="px-3 py-2 text-right font-bold tabular-nums">{line.subtotal !== null ? formatPrice(line.subtotal) : "—"}</td>
-                    <td className="px-3 py-2 text-xs text-tinta-suave">{line.price?.source ?? "—"}</td>
-                    <td className="px-3 py-2 text-right">
-                      {line.price && line.price.id && (
-                        <button type="button" onClick={() => onReport({ product: line.product, retail, price: line.price! })}
-                          className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-tinta-suave hover:bg-naranja/10 hover:text-alerta">
-                          <FlagIcon size={14} /> Reportar
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+      <Collapsible.Panel id={panelId}
+        className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none">
+        <RetailDetail comparison={c} items={items} prices={prices} products={products} onReport={onReport} />
+      </Collapsible.Panel>
+    </Collapsible.Root>
+  );
+}
 
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap gap-2">
-              <Link href={`/comercios/${retail.id}`}
-                className="flex h-10 items-center gap-1.5 rounded-lg border border-linea-fuerte bg-papel px-3 text-meta font-semibold hover:bg-hundido">
-                <StoreIcon size={15} /> Ver comercio y reseñas
-              </Link>
-              <a href={directionsUrl(retail)} target="_blank" rel="noreferrer"
-                className="flex h-10 items-center gap-1.5 rounded-lg border border-linea-fuerte bg-papel px-3 text-meta font-semibold hover:bg-hundido">
-                <NavigationIcon size={15} /> Cómo llegar
-              </a>
+function RetailDetail({ comparison: c, items, prices, products, onReport }: {
+  comparison: RetailComparison;
+  items: ShoppingListItem[];
+  prices: Price[];
+  products: Product[];
+  onReport: (target: ReportTarget) => void;
+}) {
+  const { retail } = c;
+  const lines = useMemo(() => linesForRetail(items, retail.id, prices, products), [items, retail.id, prices, products]);
+  const unitPrice = (line: (typeof lines)[number]) =>
+    line.price ? (
+      <PricePopover price={line.price} retailName={retail.name}
+        onReport={() => onReport({ product: line.product, retail, price: line.price! })} />
+    ) : (
+      <span className="text-alerta">Sin precio</span>
+    );
+  const link = "flex h-10 items-center gap-1.5 rounded-control border border-linea-fuerte bg-papel px-3 text-meta font-semibold hover:bg-hundido";
+
+  return (
+    <div className="border-t border-linea-fuerte p-4 sm:p-5">
+      <ul className="flex flex-col divide-y divide-linea-fuerte/70 rounded-control border border-linea-fuerte md:hidden">
+        {lines.map((line) => (
+          <li key={line.product.id} className="flex items-center gap-2.5 p-3">
+            <ProductThumb product={line.product} size="sm" />
+            <div className="min-w-0 flex-1">
+              <p className="line-clamp-2 text-meta font-semibold">{line.product.name}</p>
+              <div className="flex flex-wrap items-center gap-x-1 text-kicker text-tinta-suave">
+                <span className="tabular-nums">{line.amount} ×</span> {unitPrice(line)}
+              </div>
             </div>
-            <p className="text-sm font-bold tabular-nums">Total con precios disponibles: {formatPrice(c.total)}</p>
-          </div>
+            <p className="shrink-0 font-bold tabular-nums">{line.subtotal !== null ? formatPrice(line.subtotal) : "—"}</p>
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden overflow-x-auto rounded-control border border-linea-fuerte md:block">
+        <table className="w-full text-sm">
+          <thead className="bg-hundido text-left text-kicker uppercase tracking-wide text-tinta-suave">
+            <tr>
+              <th scope="col" className="px-3 py-2.5 font-semibold">Producto</th>
+              <th scope="col" className="px-3 py-2.5 text-center font-semibold">Cant.</th>
+              <th scope="col" className="px-3 py-2.5 text-right font-semibold">Precio unit.</th>
+              <th scope="col" className="px-3 py-2.5 text-right font-semibold">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            {lines.map((line) => (
+              <tr key={line.product.id} className={`border-t border-linea-fuerte/70 ${line.price ? "" : "bg-hundido/30"}`}>
+                <td className="px-3 py-2">
+                  <div className="flex items-center gap-2.5">
+                    <ProductThumb product={line.product} size="sm" />
+                    <div className="min-w-0">
+                      <p className="font-semibold">{line.product.name}</p>
+                      <p className="text-kicker text-tinta-suave">{line.product.brand} · {line.product.unitOfMeasurement}</p>
+                    </div>
+                  </div>
+                </td>
+                <td className="px-3 py-2 text-center tabular-nums">{line.amount}</td>
+                <td className="px-3 py-2 text-right">{unitPrice(line)}</td>
+                <td className="px-3 py-2 text-right font-bold tabular-nums">{line.subtotal !== null ? formatPrice(line.subtotal) : "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap gap-2">
+          <Link href={`/comercios/${retail.id}`} className={link}><StoreIcon size={15} /> Ver comercio y reseñas</Link>
+          <a href={directionsUrl(retail)} target="_blank" rel="noreferrer" className={link}><NavigationIcon size={15} /> Cómo llegar</a>
         </div>
-      )}
-    </article>
+        <p className="text-sm font-bold tabular-nums">Total con precios disponibles: {formatPrice(c.total)}</p>
+      </div>
+    </div>
   );
 }

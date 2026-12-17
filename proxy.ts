@@ -6,7 +6,8 @@ const AUTH_ROUTES = ["/login", "/register"];
 // Rutas públicas accesibles con o sin sesión (el backend expone catálogo, mapa y comparación ad-hoc con AllowAnonymous).
 // "/apple-icon" es el ícono que genera Next.js (app/apple-icon.tsx): no tiene punto en la URL,
 // así que sin esto el matcher de abajo lo trataba como ruta privada y lo mandaba a /login.
-const PUBLIC_EXACT = ["/", "/apple-icon"];
+// "/diseno" (catálogo de componentes) solo existe en desarrollo.
+const PUBLIC_EXACT = ["/", "/apple-icon", ...(process.env.NODE_ENV === "development" ? ["/diseno"] : [])];
 const PUBLIC_PREFIXES = ["/comparar", "/mapa", "/comercios", "/api/catalogo", "/api/wakeup"];
 const LOGIN = "/login";
 const HOME = "/listas";

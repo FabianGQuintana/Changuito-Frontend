@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SortHeader } from "@/components/admin/SortHeader";
 
 // Estilos compartidos del panel (misma paleta que el resto de Changuito)
 export const btnPrimary = "btn btn-primario";
@@ -42,7 +43,8 @@ export function Panel({ children }: { children: ReactNode }) {
 /** Tabla accesible con scroll horizontal en pantallas chicas. */
 export function DataTable({ caption, heads, children, empty }: {
   caption: string;
-  heads: string[];
+  /** Texto, o columna ordenable si trae `sort`. */
+  heads: (string | { label: string; sort: string })[];
   children: ReactNode;
   /** Se muestra cuando no hay filas. */
   empty?: ReactNode;
@@ -54,7 +56,9 @@ export function DataTable({ caption, heads, children, empty }: {
         <thead>
           <tr className="border-b border-linea-fuerte text-xs font-semibold text-tinta-suave">
             {heads.map((h) => (
-              <th key={h} scope="col" className="px-2 pb-2.5 font-semibold">{h}</th>
+              typeof h === "string"
+                ? <th key={h} scope="col" className="px-2 pb-2.5 font-semibold">{h}</th>
+                : <SortHeader key={h.sort} column={h.sort} label={h.label} />
             ))}
           </tr>
         </thead>

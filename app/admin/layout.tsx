@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { AdminMobileBar } from "@/components/admin/AdminMobileBar";
 import { AdminMobileHeader, AdminSidebar } from "@/components/admin/AdminSidebar";
-import { AdminToastProvider } from "@/components/admin/AdminToast";
 import { getPendingReportsCount, requireAdmin } from "@/lib/admin.server";
 
 export const metadata: Metadata = { title: "Panel de administración · Changuito" };
@@ -21,7 +20,7 @@ async function AdminFrame({ children }: { children: ReactNode }) {
   const pendingReports = await getPendingReportsCount();
 
   return (
-    <AdminToastProvider>
+    <>
       <div className="flex flex-1 flex-col md:flex-row">
         <AdminMobileHeader />
         <AdminSidebar pendingReports={pendingReports} />
@@ -29,6 +28,6 @@ async function AdminFrame({ children }: { children: ReactNode }) {
       </div>
       {/* En mobile las secciones van en una barra fija abajo, igual que en la app */}
       <AdminMobileBar pendingReports={pendingReports} />
-    </AdminToastProvider>
+    </>
   );
 }

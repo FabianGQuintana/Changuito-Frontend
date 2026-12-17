@@ -7,7 +7,7 @@ export function SectionSkeleton({ title }: { title: string }) {
         <h1 className="font-titulo text-[28px] font-extrabold leading-tight">{title}</h1>
       </div>
       <div role="status" aria-label="Cargando" className="tarjeta bg-papel flex flex-col gap-3 p-5">
-        <span className="esqueleto h-11 w-72 max-w-full rounded-[10px]" />
+        <span className="esqueleto h-11 w-72 max-w-full rounded-control" />
         {Array.from({ length: 6 }, (_, i) => <span key={i} className="esqueleto h-10 rounded" />)}
       </div>
     </div>

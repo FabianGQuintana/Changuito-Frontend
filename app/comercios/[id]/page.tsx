@@ -51,7 +51,7 @@ async function Retail({ params }: { params: PageProps<"/comercios/[id]">["params
                 </a>
               )}
               {retail.dataSource && (
-                <div className="rounded-xl bg-hundido/60 px-3 py-2.5">
+                <div className="rounded-control bg-hundido/60 px-3 py-2.5">
                   <p className="text-kicker uppercase tracking-wide text-tinta-suave">Fuente de precios</p>
                   <p className="mt-0.5 font-semibold">{retail.dataSource}</p>
                 </div>

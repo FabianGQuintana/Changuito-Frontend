@@ -24,7 +24,7 @@ export default function AdminProductsPage({ searchParams }: { searchParams: Prom
 async function Products({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   await requireAdmin();
   const params = readListParams(await searchParams);
-  const data = await getAdminProductsPage({ q: params.q, categoryId: params.f, page: params.page, size: ADMIN_PAGE_SIZE });
+  const data = await getAdminProductsPage({ ...params, categoryId: params.f, size: ADMIN_PAGE_SIZE });
   const categories = [...data.categories].sort((a, b) => a.name.localeCompare(b.name, "es"));
 
   return (
@@ -38,7 +38,7 @@ async function Products({ searchParams }: { searchParams: Promise<RawSearchParam
         />
         <DataTable
           caption="Productos del catálogo"
-          heads={["Producto", "Marca", "Categoría", "Unidad", "Precios", "Acciones"]}
+          heads={[{ label: "Producto", sort: "producto" }, { label: "Marca", sort: "marca" }, { label: "Categoría", sort: "categoria" }, { label: "Unidad", sort: "unidad" }, "Precios", "Acciones"]}
           empty={data.items.length === 0 ? <EmptyRows /> : undefined}
         >
           {data.items.map((p) => (

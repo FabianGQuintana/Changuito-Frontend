@@ -3,7 +3,7 @@
 import { useId, useState, useTransition } from "react";
 import { Modal } from "@/components/ui/Modal";
 import type { ActionResult } from "@/lib/admin";
-import { useAdminToast } from "./AdminToast";
+import { useToast } from "@/components/ui/Toast";
 import { btnRowDanger, btnRowOk, btnSecondary } from "./ui";
 
 /** Botón con confirmación (por defecto "Eliminar"; el borrado en el backend es lógico y no pierde historial). */
@@ -24,7 +24,7 @@ export function ConfirmButton({ label = "Eliminar", title, description, confirmL
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const toast = useAdminToast();
+  const toast = useToast();
   const titleId = useId();
 
   function confirm() {
@@ -35,7 +35,7 @@ export function ConfirmButton({ label = "Eliminar", title, description, confirmL
         if (result.message) toast(result.message);
       } else {
         setError(result.error);
-        toast(result.error);
+        toast(result.error, "error");
       }
     });
   }

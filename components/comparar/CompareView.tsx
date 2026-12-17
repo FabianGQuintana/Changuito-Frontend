@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { Changuito } from "@/components/auth/Changuito";
-import { PriceMatrix } from "@/components/comparar/PriceMatrix";
+import { ComparisonResults, type CompareMode } from "@/components/comparar/ComparisonResults";
 import { RadiusFilterBar } from "@/components/comparar/RadiusFilterBar";
 import { ReportPriceModal, type ReportTarget } from "@/components/comparar/ReportPriceModal";
-import { RetailCard } from "@/components/comparar/RetailCard";
-import { AlertIcon, ArrowLeftIcon, ArrowRightIcon, MapPinIcon, PlusIcon, TrendDownIcon } from "@/components/ui/Icons";
-import { Toast, useToast } from "@/components/ui/Toast";
+import { SavingsTicket } from "@/components/comparar/SavingsTicket";
+import { AlertIcon, ArrowLeftIcon, PlusIcon } from "@/components/ui/Icons";
+import { useToast } from "@/components/ui/Toast";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import type { Product } from "@/lib/catalogo";
 import { CORRIENTES_CENTER, type Retail } from "@/lib/comercios";
@@ -18,10 +18,8 @@ import {
   fromBackendComparison,
   type BackendComparisonResult,
 } from "@/lib/comparacion";
-import { formatPrice, formatRelativeDate, plural } from "@/lib/format";
+import { formatRelativeDate, plural } from "@/lib/format";
 import type { ShoppingListDetail } from "@/lib/listas";
-
-type Mode = "comercio" | "producto";
 
 export function CompareView({ list, comparison, products, retails }: {
   list: ShoppingListDetail;
@@ -30,10 +28,10 @@ export function CompareView({ list, comparison, products, retails }: {
   retails: Retail[];
 }) {
   const geo = useGeolocation();
-  const [mode, setMode] = useState<Mode>("comercio");
+  const [mode, setMode] = useState<CompareMode>("comercio");
   const [radiusKm, setRadiusKm] = useState<number | null>(DEFAULT_RADIUS_KM);
   const [report, setReport] = useState<ReportTarget | null>(null);
-  const [toast, showToast] = useToast();
+  const showToast = useToast();
 
   const origin = geo.coords ?? CORRIENTES_CENTER;
   const { comparisons: allComparisons, prices, warnings } = useMemo(
@@ -47,7 +45,6 @@ export function CompareView({ list, comparison, products, retails }: {
   const cheapest = comparisons.find((c) => c.cheapest) ?? null;
   const mostExpensive = comparisons.filter((c) => c.comparable).reduce<typeof cheapest>((acc, c) => (!acc || c.total > acc.total ? c : acc), null);
   const savings = cheapest && mostExpensive ? mostExpensive.total - cheapest.total : 0;
-  const partial = !!cheapest && cheapest.availableCount < cheapest.totalCount;
   const [expanded, setExpanded] = useState<string | null>(cheapest?.retail.id ?? null);
 
   const backLink = (
@@ -88,14 +85,6 @@ export function CompareView({ list, comparison, products, retails }: {
               <span suppressHydrationWarning>{formatRelativeDate(list.lastModifiedAt)}</span>
             </p>
           </div>
-          <div role="tablist" aria-label="Tipo de comparación" className="flex rounded-xl border border-linea-fuerte bg-papel p-1">
-            {([["comercio", "Por comercio"], ["producto", "Producto por producto"]] as const).map(([value, label]) => (
-              <button key={value} type="button" role="tab" aria-selected={mode === value} onClick={() => setMode(value)}
-                className={`h-10 rounded-lg px-3.5 text-sm font-semibold transition-colors ${mode === value ? "bg-tinte-marca text-marca" : "text-tinta-suave hover:text-marca"}`}>
-                {label}
-              </button>
-            ))}
-          </div>
         </div>
       </div>
 
@@ -111,36 +100,7 @@ export function CompareView({ list, comparison, products, retails }: {
       />
 
       {cheapest ? (
-        <section aria-label="Mejor opción" className="appear relative overflow-hidden rounded-2xl bg-verde p-5 text-white sm:p-6 [animation-delay:60ms]">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.12] [background-image:radial-gradient(circle_at_1px_1px,#fff_1px,transparent_0)] [background-size:18px_18px]" />
-          <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-mostaza text-verde-oscuro"><TrendDownIcon size={22} /></span>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mostaza">
-                  {partial ? "Mejor opción con los precios disponibles" : "Mejor opción"}
-                </p>
-                <p className="mt-1 font-titulo text-xl font-extrabold">{cheapest.retail.name}</p>
-                <p className="mt-1 text-sm text-white/80">
-                  {savings > 0
-                    ? <>Ahorrás <strong className="tabular-nums text-mostaza">{formatPrice(savings)}</strong> frente a {mostExpensive?.retail.name}, el más caro.</>
-                    : "Es la opción más conveniente entre los comercios comparados."}
-                  {partial && ` Tiene precio para ${cheapest.availableCount} de ${cheapest.totalCount} productos.`}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3 sm:flex-col sm:items-end">
-              <div className="sm:text-right">
-                <p className="font-titulo text-[30px] font-extrabold leading-none tabular-nums">{formatPrice(cheapest.total)}</p>
-                <p className="text-xs text-white/70">total estimado</p>
-              </div>
-              <Link href={`/comercios/${cheapest.retail.id}`}
-                className="flex h-10 items-center gap-1.5 rounded-lg border border-white/30 px-3 text-xs font-semibold hover-sobre-marca">
-                Ver comercio <ArrowRightIcon size={14} />
-              </Link>
-            </div>
-          </div>
-        </section>
+        <SavingsTicket cheapest={cheapest} mostExpensive={mostExpensive} savings={savings} />
       ) : allComparisons.length > 0 && radiusKm !== null ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-linea bg-tinte-acento px-4 py-3 text-sm">
           <span>
@@ -171,33 +131,16 @@ export function CompareView({ list, comparison, products, retails }: {
         </ul>
       )}
 
-      {mode === "comercio" ? (
-        <div key="comercio" role="tabpanel" aria-label="Por comercio" className="appear flex flex-col gap-3">
-          <p className="text-sm text-tinta-suave">Ordenados de más económico a más caro según el total de tu lista. Tocá uno para ver el detalle.</p>
-          {comparisons.map((c, i) => (
-            <RetailCard key={c.retail.id} comparison={c} rank={i + 1} items={list.items} prices={prices} products={products}
-              expanded={expanded === c.retail.id}
-              onToggle={() => setExpanded(expanded === c.retail.id ? null : c.retail.id)}
-              onReport={setReport} />
-          ))}
-        </div>
-      ) : (
-        <div key="producto" role="tabpanel" aria-label="Producto por producto" className="appear flex flex-col gap-4">
-          <PriceMatrix items={list.items} retails={comparisons.map((c) => c.retail)} prices={prices} products={products} onReport={setReport} />
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-linea-fuerte bg-papel px-4 py-3">
-            <p className="text-sm text-tinta-suave">El total de cada comercio suma solo los productos que tienen precio.</p>
-            <Link href="/mapa" className="flex h-10 items-center gap-1.5 text-sm font-semibold text-marca hover:underline">
-              <MapPinIcon size={16} /> Ver comercios en el mapa
-            </Link>
-          </div>
-        </div>
-      )}
+      <p className="text-sm text-tinta-suave">Ordenados por cobertura y total más económico.</p>
+      <Suspense fallback={null}>
+        <ComparisonResults mode={mode} onModeChange={setMode} comparisons={comparisons} items={list.items} prices={prices} products={products}
+          expanded={expanded} onToggle={(id) => setExpanded(expanded === id ? null : id)} onRequestReport={(target) => setReport(target)} />
+      </Suspense>
 
       <p className="text-xs text-tinta-suave">Fuentes: SEPA, API y carga manual. Los productos discontinuados se excluyen automáticamente.</p>
 
       <ReportPriceModal target={report} onClose={() => setReport(null)}
         onSent={() => { setReport(null); showToast("¡Gracias! Tu reporte quedó pendiente de revisión"); }} />
-      <Toast message={toast} />
     </>
   );
 }

@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, useActionState, type ReactNode } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { initialFormState, type FormState } from "@/lib/admin";
-import { useAdminToast } from "./AdminToast";
+import { useToast } from "@/components/ui/Toast";
 import { btnPrimary, btnRowEdit, btnSecondary, inputClass } from "./ui";
 
 const FormErrorsContext = createContext<Record<string, string>>({});
@@ -54,7 +54,7 @@ function DialogForm({ action, title, titleId, submitLabel, hidden, onClose, chil
   children: ReactNode;
 }) {
   const [state, formAction, pending] = useActionState(action, initialFormState);
-  const toast = useAdminToast();
+  const toast = useToast();
   const handled = useRef<FormState | null>(null);
 
   useEffect(() => {
@@ -158,7 +158,7 @@ export function ReadOnlyField({ label, value, span }: { label: string; value: st
   return (
     <div className={`flex flex-col gap-1.5 ${span ? "sm:col-span-2" : ""}`}>
       <span className="text-meta font-semibold">{label}</span>
-      <p className="flex min-h-11 items-center rounded-[10px] bg-hundido/60 px-3 text-sm">{value}</p>
+      <p className="flex min-h-11 items-center rounded-control bg-hundido/60 px-3 text-sm">{value}</p>
     </div>
   );
 }

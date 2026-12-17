@@ -30,7 +30,7 @@ function ListsSkeleton() {
         <span className="esqueleto h-5 w-28 rounded" />
         <span className="esqueleto h-9 w-80 rounded" />
       </div>
-      <span className="esqueleto h-12 w-full max-w-[480px] rounded-xl" />
+      <span className="esqueleto h-12 w-full max-w-[480px] rounded-control" />
       <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
         {Array.from({ length: 4 }, (_, i) => <span key={i} className="esqueleto h-[220px] rounded-2xl" />)}
       </div>

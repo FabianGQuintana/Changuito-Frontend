@@ -91,7 +91,7 @@ export function FeatureBento() {
         <Tile href="/listas" className="bg-papel md:col-span-2">
           <ul aria-hidden="true" className="mb-5 flex flex-col gap-2">
             {["Leche entera 1 L", "Yerba mate 1 kg", "Pan lactal"].map((item, i) => (
-              <li key={item} className="flex items-center gap-2.5 rounded-xl bg-hundido px-3 py-2 text-[13px] font-medium">
+              <li key={item} className="flex items-center gap-2.5 rounded-control bg-hundido px-3 py-2 text-[13px] font-medium">
                 <span className={`grid size-4 place-items-center rounded-full ${i < 2 ? "bg-marca-relleno text-white" : "border-2 border-linea-vacio"}`}>
                   {i < 2 && <CheckIcon size={10} strokeWidth={3.5} />}
                 </span>
@@ -116,7 +116,7 @@ export function FeatureBento() {
 
         {/* De dónde salen los precios: informativo, sin link */}
         <Tile className="bg-tinte-acento md:col-span-2">
-          <span className="mb-5 grid size-11 place-items-center rounded-xl bg-papel text-texto-chip-acento"><TagIcon size={20} /></span>
+          <span className="mb-5 grid size-11 place-items-center rounded-control bg-papel text-texto-chip-acento"><TagIcon size={20} /></span>
           <div className="flex flex-col gap-2">
             <h3 className="font-titulo text-xl font-extrabold">¿De dónde salen los precios?</h3>
             <p className="text-sm leading-relaxed text-tinta-suave">

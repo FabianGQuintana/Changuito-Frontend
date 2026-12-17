@@ -16,6 +16,7 @@ import {
   priceSourceGroup,
   priceSourceLabel,
   readListParams,
+  sortItems,
   type RawSearchParams,
 } from "@/lib/admin";
 import { getAdminPrices, getAdminRetails, requireAdmin } from "@/lib/admin.server";
@@ -41,12 +42,20 @@ async function Prices({ searchParams }: { searchParams: Promise<RawSearchParams>
   const params = readListParams(await searchParams);
   const [prices, retails] = await Promise.all([getAdminPrices(), getAdminRetails()]);
 
+  const filtered = prices.filter(
+    (p) =>
+      (!params.f || priceSourceGroup(p.source) === params.f) &&
+      matchesQuery(params.q, p.productName, p.retailName),
+  );
   const view = paginate(
-    prices.filter(
-      (p) =>
-        (!params.f || priceSourceGroup(p.source) === params.f) &&
-        matchesQuery(params.q, p.productName, p.retailName),
-    ),
+    sortItems(filtered, params, {
+      producto: (p) => p.productName,
+      comercio: (p) => p.retailName,
+      valor: (p) => p.value,
+      cantidad: (p) => p.quantity,
+      fuente: (p) => priceSourceLabel(p.source),
+      actualizado: (p) => p.updatedAt,
+    }),
     params.page,
   );
 
@@ -61,8 +70,8 @@ async function Prices({ searchParams }: { searchParams: Promise<RawSearchParams>
       <Panel>
         <Toolbar placeholder="Buscar producto o comercio…" filterLabel="Fuente del precio" filters={FILTERS} />
         <DataTable
-          caption="Precios cargados, del más reciente al más antiguo"
-          heads={["Producto", "Supermercado · sucursal", "Valor", "Cantidad", "Fuente", "Actualizado", "Acciones"]}
+          caption="Precios cargados"
+          heads={[{ label: "Producto", sort: "producto" }, { label: "Supermercado · sucursal", sort: "comercio" }, { label: "Valor", sort: "valor" }, { label: "Cantidad", sort: "cantidad" }, { label: "Fuente", sort: "fuente" }, { label: "Actualizado", sort: "actualizado" }, "Acciones"]}
           empty={view.items.length === 0 ? <EmptyRows /> : undefined}
         >
           {view.items.map((p) => (
