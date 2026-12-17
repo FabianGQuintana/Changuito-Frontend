@@ -67,7 +67,7 @@ export default function RegisterForm({ onMascotChange }: { onMascotChange?: (sta
       <Field id="registerPassword" label="Contraseña" labelSize="text-sm" error={state.errors.password} hint="Mínimo 8 caracteres, con mayúscula, minúscula y número.">
         <div className="relative" onFocus={() => setPasswordFocused(true)} onBlur={handlePasswordBlur}>
           <input ref={passwordRef} id="registerPassword" name="password" type={showPassword ? "text" : "password"}
-            autoComplete="new-password" required minLength={8} aria-describedby="registerPassword-ayuda" {...invalid("password", "registerPassword")}
+            autoComplete="new-password" placeholder="Creá una contraseña" required minLength={8} aria-describedby="registerPassword-ayuda" {...invalid("password", "registerPassword")}
             className={`${inputClass} pr-12`} />
           <button type="button"
             onClick={() => {
