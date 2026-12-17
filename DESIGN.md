@@ -561,3 +561,9 @@ Cápsula bajo la barra que cuenta qué está haciendo la app. Se usa con `useSta
 - `PricePopover`: todo precio comparado dice su fuente y su fecha, y desde ahí se reporta.
 - `ActionBar`: total y "Comparar" fijos abajo, solo cuando el botón principal salió de pantalla.
 - Un precio en `$0` o menor cuenta como "sin precio" en la comparación.
+
+### Listas
+
+- Quitar un producto no pide confirmación: el aviso ofrece "Deshacer" durante 7 s. `useToast()` acepta un tercer argumento `{ label, onClick }`.
+- `PickerSlot`: el buscador es una columna desde `lg` y una hoja antes.
+- `ProductDetail`: tocar un producto del buscador abre su precio en cada comercio. La miniatura se transforma en la de la ficha con View Transitions.

@@ -4,8 +4,9 @@ import dynamic from "next/dynamic";
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 
 export type ToastVariant = "success" | "error";
-export type ShowToast = (message: string, variant?: ToastVariant) => void;
-export type ToastItem = { id: number; message: string; variant: ToastVariant };
+export type ToastAction = { label: string; onClick: () => void };
+export type ShowToast = (message: string, variant?: ToastVariant, action?: ToastAction) => void;
+export type ToastItem = { id: number; message: string; variant: ToastVariant; action?: ToastAction };
 
 const MAX_VISIBLE = 3;
 const ToastStack = dynamic(() => import("@/components/ui/ToastStack"), { ssr: false });
@@ -21,10 +22,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [used, setUsed] = useState(false);
   const nextId = useRef(0);
 
-  const show = useCallback<ShowToast>((message, variant = "success") => {
+  const show = useCallback<ShowToast>((message, variant = "success", action) => {
     const id = ++nextId.current;
     setUsed(true);
-    setToasts((prev) => [...prev, { id, message, variant }].slice(-MAX_VISIBLE));
+    setToasts((prev) => [...prev, { id, message, variant, action }].slice(-MAX_VISIBLE));
   }, []);
 
   const dismiss = useCallback((id: number) => {

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { ViewTransition, useEffect, useMemo, useRef, useState } from "react";
 import { BasketItems } from "@/components/listas/BasketItems";
+import { ActionBar } from "@/components/comparar/ActionBar";
+import { PickerSlot } from "@/components/listas/PickerSlot";
 import { BasketSummary } from "@/components/listas/BasketSummary";
 import { RenameModal, ReferencePriceModal } from "@/components/listas/ListModals";
 import { ReferenceBudget } from "@/components/listas/ReferenceBudget";
@@ -74,6 +76,8 @@ export function ListDetailView({
   const showToast = useToast();
   const [editing, setEditing] = useState<"name" | "price" | "clear" | null>(null);
   const [clearing, setClearing] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const actionsRef = useRef<HTMLDivElement>(null);
 
   // Cada refresco de comparación lleva un id: las respuestas viejas se descartan.
   const comparisonRequestId = useRef(0);
@@ -232,8 +236,26 @@ export function ListDetailView({
       return;
     }
 
-    showToast(`${productById.get(productId)?.name ?? "Producto"} salió de la lista`);
+    showToast(`${productById.get(productId)?.name ?? "Producto"} salió de la lista`, "success", {
+      label: "Deshacer",
+      onClick: () => void restoreProduct(productId, item.amount),
+    });
     void refreshComparison(previousItems.length > 1);
+  }
+
+  async function restoreProduct(productId: string, amount: number) {
+    const result = await addListItemAction(list.id, productId, amount);
+    if (!result.ok) {
+      showToast(result.error, "error");
+      return;
+    }
+    const saved = result.data;
+    if (!saved) return;
+    setList((prev) => {
+      const items = [...prev.items.filter((i) => i.productId !== productId), saved];
+      return { ...prev, items, itemsCount: items.length, lastModifiedAt: new Date().toISOString() };
+    });
+    void refreshComparison(true);
   }
 
   async function clearList() {
@@ -282,6 +304,7 @@ export function ListDetailView({
               {" · "}{plural(list.items.length, "producto", "productos")} · {plural(totalUnits, "artículo", "artículos")}
             </p>
           </div>
+          <div ref={actionsRef}>
           {list.items.length > 0 ? (
             <Link href={`/listas/${list.id}/comparar`} transitionTypes={["nav-forward"]}
               className="btn btn-primario btn-lg">
@@ -293,8 +316,14 @@ export function ListDetailView({
               Comparar precios <ArrowRightIcon size={18} />
             </span>
           )}
+          </div>
         </div>
       </div>
+
+      {list.items.length > 0 && (
+        <ActionBar anchor={actionsRef} productCount={list.items.length} href={`/listas/${list.id}/comparar`}
+          total={estimate.cheapest ? formatPrice(estimate.cheapest.total) : "Sin precios"} />
+      )}
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-5">
@@ -320,10 +349,11 @@ export function ListDetailView({
             onAmountChange={changeAmount}
             onRemove={removeProduct}
             onClear={() => setEditing("clear")}
+            onAdd={() => setAdding(true)}
           />
         </div>
 
-        <div className="flex flex-col gap-4 lg:sticky lg:top-6">
+        <PickerSlot open={adding} onOpenChange={setAdding}>
           <ProductPicker
             initialProducts={initialProducts}
             totalProducts={totalProducts}
@@ -338,7 +368,7 @@ export function ListDetailView({
             <strong className="block text-sm text-marca">Tip de Changuito</strong>
             El &quot;mejor precio&quot; es el más bajo publicado entre todos los comercios. En la comparación ves el total en cada uno.
           </p>
-        </div>
+        </PickerSlot>
       </div>
 
       <RenameModal open={editing === "name"} current={list.nameList} onClose={() => setEditing(null)}

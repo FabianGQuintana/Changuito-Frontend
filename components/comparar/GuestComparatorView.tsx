@@ -12,6 +12,7 @@ import { ComparisonResults } from "@/components/comparar/ComparisonResults";
 import { RadiusFilterBar } from "@/components/comparar/RadiusFilterBar";
 import { ReportPriceModal, type ReportTarget } from "@/components/comparar/ReportPriceModal";
 import { BasketItems } from "@/components/listas/BasketItems";
+import { PickerSlot } from "@/components/listas/PickerSlot";
 import { BasketSummary } from "@/components/listas/BasketSummary";
 import { ProductPicker } from "@/components/listas/ProductPicker";
 import {
@@ -67,6 +68,7 @@ export function GuestComparatorView({
   const setIsland = useStatusIsland();
   const reqIdRef = useRef(0);
   const actionsRef = useRef<HTMLDivElement>(null);
+  const [adding, setAdding] = useState(false);
 
   // Recalcular comparación en el backend (POST /api/comparisons, público) cuando cambian los ítems
   useEffect(() => {
@@ -154,9 +156,14 @@ export function GuestComparatorView({
   }
 
   function removeProduct(productId: string) {
-    const found = entries.find((e) => e.product.id === productId);
+    const index = entries.findIndex((e) => e.product.id === productId);
+    const found = entries[index];
     writeDraft((prev) => prev.filter((e) => e.product.id !== productId));
-    if (found) showToast(`${found.product.name} salió de la lista`);
+    if (!found) return;
+    // Vuelve a su lugar, salvo que ya se haya agregado de nuevo.
+    const restore = () => writeDraft((prev) =>
+      prev.some((e) => e.product.id === productId) ? prev : [...prev.slice(0, index), found, ...prev.slice(index)]);
+    showToast(`${found.product.name} salió de la lista`, "success", { label: "Deshacer", onClick: restore });
   }
 
   function openCompare() {
@@ -256,10 +263,11 @@ export function GuestComparatorView({
               onAmountChange={changeAmount}
               onRemove={removeProduct}
               onClear={() => setClearOpen(true)}
+              onAdd={() => setAdding(true)}
             />
           </div>
 
-          <div className="flex flex-col gap-4 lg:sticky lg:top-6">
+          <PickerSlot open={adding} onOpenChange={setAdding}>
             <ProductPicker
               initialProducts={initialProducts}
               totalProducts={totalProducts}
@@ -276,7 +284,7 @@ export function GuestComparatorView({
                 ? "Podés armar y comparar sin cuenta. Registrate para guardar listas, crear categorías personales, dejar reseñas o reportar precios."
                 : "Podés armar y comparar sin cuenta. Registrate para guardar listas, dejar reseñas o reportar precios."}
             </p>
-          </div>
+          </PickerSlot>
         </div>
       ) : entries.length === 0 ? (
         <div className="appear flex flex-col items-center gap-2.5 rounded-2xl border border-dashed border-linea-vacio bg-papel px-6 py-10 text-center">

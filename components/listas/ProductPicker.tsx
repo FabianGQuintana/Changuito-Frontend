@@ -3,6 +3,7 @@
 import type { ShowToast } from "@/components/ui/Toast";
 import Link from "next/link";
 import { useId, useState, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import {
   addProductToCustomCategoryAction,
   createCustomCategoryAction,
@@ -17,6 +18,7 @@ import { categoryIcon, type Category, type CustomCategory, type Product } from "
 import { formatPrice } from "@/lib/format";
 import type { ShoppingListItem } from "@/lib/listas";
 import { useProductSearch } from "@/components/listas/useProductSearch";
+import { PRODUCT_MORPH, ProductDetail } from "@/components/listas/ProductDetail";
 
 export function ProductPicker({
   initialProducts,
@@ -57,6 +59,21 @@ export function ProductPicker({
   const [custom, setCustom] = useState<CustomCategory[]>(initialCustomCategories);
   const [customId, setCustomId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const [detail, setDetail] = useState<Product | null>(null);
+  // El buscador puede estar dos veces en el documento (columna y hoja): los ids no se repiten.
+  const ids = useId();
+
+  /** La miniatura tocada se transforma en la de la ficha, donde el navegador lo permite. */
+  function openDetail(product: Product, thumb: HTMLElement | null) {
+    if (!thumb || !document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return setDetail(product);
+    }
+    thumb.style.viewTransitionName = PRODUCT_MORPH;
+    document.startViewTransition(() => {
+      thumb.style.viewTransitionName = "";
+      flushSync(() => setDetail(product));
+    });
+  }
 
   const activeCustom = allowCustomCategories ? (custom.find((c) => c.id === customId) ?? null) : null;
   const amounts = new Map(items.map((i) => [i.productId, i.amount]));
@@ -110,16 +127,17 @@ export function ProductPicker({
       active ? "border-marca/30 bg-tinte-marca text-marca" : "border-linea-fuerte bg-papel text-tinta-suave hover:border-marca hover:text-marca"}`;
 
   return (
-    <section aria-labelledby="agregar-titulo" className="appear tarjeta flex flex-col p-0 [animation-delay:180ms]">
+    <section aria-labelledby={`${ids}-titulo`} className="appear tarjeta flex flex-col p-0 [animation-delay:180ms]">
       <div className="border-b border-linea-fuerte p-4">
-        <div className="flex items-center justify-between">
-          <h2 id="agregar-titulo" className="font-titulo text-base font-extrabold">Agregar productos</h2>
+        {/* En la hoja (menos de lg) el título ya lo pone la hoja. */}
+        <div className="flex items-center justify-between max-lg:sr-only">
+          <h2 id={`${ids}-titulo`} className="font-titulo text-base font-extrabold">Agregar productos</h2>
           <span className="rounded-full bg-hundido px-2 py-0.5 text-xs font-semibold text-tinta-suave">{items.length} en la lista</span>
         </div>
-        <div className="relative mt-3">
-          <label htmlFor="buscar-producto" className="sr-only">Buscar productos para agregar</label>
+        <div className="relative lg:mt-3">
+          <label htmlFor={`${ids}-buscar`} className="sr-only">Buscar productos para agregar</label>
           <SearchIcon size={18} className="absolute left-3.5 top-[15px] text-tinta-suave" />
-          <input id="buscar-producto" type="search" value={search} onChange={(e) => setSearch(e.target.value)}
+          <input id={`${ids}-buscar`} type="search" value={search} onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar producto o marca (ej.: yerba, leche, arroz)…"
             className="input h-12 rounded-control pl-10.5 pr-3.5" />
         </div>
@@ -182,8 +200,8 @@ export function ProductPicker({
       </div>
 
       <div className="flex items-center justify-between gap-2 border-b border-linea-fuerte px-4 py-2">
-        <p id="orden-precio" className="whitespace-nowrap text-kicker font-semibold uppercase tracking-wide text-tinta-suave">Precio</p>
-        <div role="group" aria-labelledby="orden-precio" className="flex gap-0.5 rounded-full bg-hundido/70 p-0.5">
+        <p id={`${ids}-orden`} className="whitespace-nowrap text-kicker font-semibold uppercase tracking-wide text-tinta-suave">Precio</p>
+        <div role="group" aria-labelledby={`${ids}-orden`} className="flex gap-0.5 rounded-full bg-hundido/70 p-0.5">
           {([["asc", "Más bajo", "Ordenar del precio más bajo al más alto"], ["desc", "Más alto", "Ordenar del precio más alto al más bajo"]] as const).map(([value, label, title]) => (
             <button key={value} type="button" aria-pressed={sort === value} onClick={() => setSort(value)} title={title}
               className={`flex h-7 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-kicker font-semibold transition-colors ${
@@ -196,7 +214,7 @@ export function ProductPicker({
         </div>
       </div>
 
-      <div className="max-h-[26rem] overflow-y-auto p-2">
+      <div className="p-2 lg:max-h-[26rem] lg:overflow-y-auto">
         {isLoading ? (
           <div className="flex flex-col gap-2 p-2" aria-busy="true">
             {Array.from({ length: 5 }, (_, i) => (
@@ -218,16 +236,20 @@ export function ProductPicker({
                 const price = p.bestPrice ?? best[p.id];
                 return (
                   <li key={p.id} className="flex items-center gap-3 rounded-control p-2 hover:bg-hundido/50">
-                    <ProductThumb product={p} size="sm" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-meta font-semibold">{p.name}</p>
-                      <p className="truncate text-kicker text-tinta-suave">{p.brand} · {p.unitOfMeasurement}</p>
-                      <p className="text-etiqueta tabular-nums">
+                    <button type="button" onClick={(e) => openDetail(p, e.currentTarget.querySelector<HTMLElement>("[data-thumb]"))}
+                      aria-label={`Ver precios de ${p.name}`}
+                      className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-control text-left outline-foco focus-visible:outline-2">
+                    <span data-thumb><ProductThumb product={p} size="sm" /></span>
+                    <span className="block min-w-0 flex-1">
+                      <span className="block truncate text-meta font-semibold">{p.name}</span>
+                      <span className="block truncate text-kicker text-tinta-suave">{p.brand} · {p.unitOfMeasurement}</span>
+                      <span className="block text-etiqueta tabular-nums">
                         {price !== undefined
                           ? <span className="font-bold text-marca">desde {formatPrice(price)}</span>
                           : <span className="text-tinta-suave">Sin precio cercano</span>}
-                      </p>
-                    </div>
+                      </span>
+                    </span>
+                    </button>
                     {activeCustom && (
                       <button type="button" onClick={() => toggleInCustom(p.id)} aria-pressed={starred}
                         aria-label={starred ? `Quitar ${p.name} de ${activeCustom.name}` : `Guardar ${p.name} en ${activeCustom.name}`}
@@ -267,6 +289,8 @@ export function ProductPicker({
           </button>
         </div>
       )}
+
+      <ProductDetail product={detail} onClose={() => setDetail(null)} onAdd={onAdd} />
 
       {allowCustomCategories && (
         <NewCustomCategoryModal open={creating} existing={custom} onClose={() => setCreating(false)}

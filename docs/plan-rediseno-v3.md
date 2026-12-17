@@ -223,3 +223,8 @@ Las fases 3 a 8 son independientes entre sí una vez cerrada la 1, así que se p
 - El ticket reemplaza al bloque verde. Para compararlos, el anterior está en `main`.
 - La barra fija del detalle de lista queda para la fase 4.
 - Verificado en el navegador: comparador rápido (escritorio claro y 375 px oscuro) y lista guardada con una página de prueba temporal. **No verificado:** lista guardada con sesión real, reporte desde el popover con sesión, movimiento reducido y lector de pantalla.
+
+**Fase 4 · Listas (hecha, en `feature/lists-v3`, apilada sobre `feature/compare-v3`):**
+- "Deshacer" al quitar, barra fija con total en el detalle de lista, buscador en hoja por debajo de `lg` y ficha de producto. Vale para las listas guardadas y para el comparador rápido.
+- La ficha pide `POST /api/comparisons` con un solo producto: muestra toda la provincia, sin filtro de radio. El historial de precios no entra (no hay datos en el backend).
+- Verificado en el navegador a 375 px con el comparador rápido (hoja, ficha, deshacer) y el detalle de lista con una página de prueba temporal. **No verificado:** quitar y deshacer en una lista guardada con sesión real, "Mis categorías" dentro de la hoja, movimiento reducido y lector de pantalla.

@@ -1,16 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type RefObject } from "react";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 import { SlidingNumber } from "@/components/ui/SlidingNumber";
 import { plural } from "@/lib/format";
 
 /** Total y "Comparar" a mano cuando el botón principal (`anchor`) salió de pantalla. En celular va sobre la barra de pestañas. */
-export function ActionBar({ anchor, productCount, total, onCompare }: {
+export function ActionBar({ anchor, productCount, total, href, onCompare }: {
   anchor: RefObject<HTMLElement | null>;
   productCount: number;
   total: string;
-  onCompare: () => void;
+  /** O navega (href) o ejecuta una acción en la misma vista (onCompare). */
+  href?: string;
+  onCompare?: () => void;
 }) {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -29,9 +32,15 @@ export function ActionBar({ anchor, productCount, total, onCompare }: {
         <span className="block text-kicker text-tinta-suave">{plural(productCount, "producto", "productos")}</span>
         <span className="font-titulo text-lg font-extrabold"><SlidingNumber value={total} /></span>
       </p>
-      <button type="button" onClick={onCompare} className="btn btn-primario shrink-0 gap-2">
-        Comparar <ArrowRightIcon size={16} />
-      </button>
+      {href ? (
+        <Link href={href} transitionTypes={["nav-forward"]} className="btn btn-primario shrink-0 gap-2">
+          Comparar <ArrowRightIcon size={16} />
+        </Link>
+      ) : (
+        <button type="button" onClick={onCompare} className="btn btn-primario shrink-0 gap-2">
+          Comparar <ArrowRightIcon size={16} />
+        </button>
+      )}
     </div>
   );
 }

@@ -5,18 +5,20 @@ import type { ReactNode } from "react";
 import { useIsDesktop } from "@/components/ui/useIsDesktop";
 
 /** Panel secundario: hoja que sube desde abajo en celular (se cierra arrastrando) y lateral en escritorio. */
-export function Sheet({ open, onOpenChange, title, description, children }: {
+export function Sheet({ open, onOpenChange, title, description, keepMounted, children }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: string;
+  /** Conserva el estado del contenido (búsqueda, filtros) al cerrar. */
+  keepMounted?: boolean;
   children: ReactNode;
 }) {
   const desktop = useIsDesktop();
 
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange} swipeDirection={desktop ? "right" : "down"}>
-      <Drawer.Portal>
+      <Drawer.Portal keepMounted={keepMounted}>
         <Drawer.Backdrop className="fixed inset-0 z-50 bg-black/40 opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0 data-swiping:duration-0 motion-reduce:transition-none" />
         <Drawer.Viewport className={`fixed inset-0 z-50 flex ${desktop ? "justify-end" : "items-end"}`}>
           <Drawer.Popup

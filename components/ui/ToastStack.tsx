@@ -7,6 +7,8 @@ import { AlertIcon, CheckIcon } from "@/components/ui/Icons";
 import type { ToastItem, ToastVariant } from "@/components/ui/Toast";
 
 const DURATION_MS: Record<ToastVariant, number> = { success: 3200, error: 5200 };
+/** Con botón ("Deshacer") hace falta más tiempo para llegar a tocarlo. */
+const ACTION_DURATION_MS = 7000;
 
 /** Pila animada de avisos. Se descarga aparte (con motion) recién cuando aparece el primero. */
 export default function ToastStack({ toasts, onDone }: { toasts: ToastItem[]; onDone: (id: number) => void }) {
@@ -27,9 +29,9 @@ function ToastCard({ toast, onDone }: { toast: ToastItem; onDone: (id: number) =
   const error = toast.variant === "error";
 
   useEffect(() => {
-    const timer = setTimeout(() => onDone(toast.id), DURATION_MS[toast.variant]);
+    const timer = setTimeout(() => onDone(toast.id), toast.action ? ACTION_DURATION_MS : DURATION_MS[toast.variant]);
     return () => clearTimeout(timer);
-  }, [toast.id, toast.variant, onDone]);
+  }, [toast.id, toast.variant, toast.action, onDone]);
 
   return (
     <m.div
@@ -44,6 +46,12 @@ function ToastCard({ toast, onDone }: { toast: ToastItem; onDone: (id: number) =
         ? <AlertIcon size={18} strokeWidth={2.4} className="shrink-0 text-naranja" />
         : <CheckIcon size={18} strokeWidth={2.4} className="shrink-0 text-mostaza" />}
       {toast.message}
+      {toast.action && (
+        <button type="button" onClick={() => { toast.action?.onClick(); onDone(toast.id); }}
+          className="pointer-events-auto -my-2 h-9 shrink-0 cursor-pointer rounded-chip px-2 font-bold text-mostaza underline underline-offset-4">
+          {toast.action.label}
+        </button>
+      )}
     </m.div>
   );
 }
