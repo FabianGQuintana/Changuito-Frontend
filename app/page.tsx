@@ -41,7 +41,8 @@ export default function HomePage() {
     <PageTransition>
     <main className="flex w-full flex-col pb-14">
       {/* Hero */}
-      <section className="relative overflow-hidden px-6 pb-16 pt-12 sm:px-10 sm:pb-24 sm:pt-16">
+      {/* Desde lg llena la primera pantalla (menos la navbar, 3.5rem) con el contenido al medio */}
+      <section className="relative overflow-hidden px-6 pb-16 pt-12 sm:px-10 sm:pb-24 sm:pt-16 lg:flex lg:min-h-[calc(100svh-3.5rem)] lg:flex-col lg:justify-center lg:py-10">
         <div aria-hidden="true" className="hero-brillo pointer-events-none absolute" />
         <div className="relative mx-auto grid w-full max-w-[1160px] grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
           <div className="flex flex-col items-start gap-5">
