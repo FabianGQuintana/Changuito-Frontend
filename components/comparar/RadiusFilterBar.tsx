@@ -1,7 +1,8 @@
 "use client";
 
-import { LocateIcon, MapPinIcon } from "@/components/ui/Icons";
-import { RADIUS_OPTIONS } from "@/lib/comparacion";
+import { LocateIcon } from "@/components/ui/Icons";
+import { Slider } from "@/components/ui/Slider";
+import { DEFAULT_RADIUS_KM, MAX_RADIUS_KM } from "@/lib/comparacion";
 
 export function RadiusFilterBar({
   radiusKm,
@@ -22,53 +23,33 @@ export function RadiusFilterBar({
   shownCount: number;
   hiddenCount: number;
 }) {
-  return (
-    <div className="vidrio entrada-vidrio sticky top-[76px] z-30 flex flex-col gap-2.5 rounded-2xl p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="flex items-center gap-1.5 text-xs font-semibold text-tinta-suave">
-            <MapPinIcon size={15} className="text-marca" /> Radio de búsqueda:
-          </span>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Radio de distancia">
-            {RADIUS_OPTIONS.map((option) => {
-              const active = radiusKm === option;
-              const label = option === null ? "Toda la provincia" : `${option} km`;
-              return (
-                <button
-                  key={label}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => onRadiusChange(option)}
-                  className={`h-9 rounded-full border px-3 text-xs font-semibold transition-colors ${
-                    active
-                      ? "border-marca/30 bg-tinte-marca text-marca"
-                      : "border-linea-fuerte bg-papel text-tinta-suave hover:border-marca hover:text-marca"
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+  const everywhere = radiusKm === null;
+  const chip = (active: boolean) =>
+    `flex h-9 items-center gap-1.5 rounded-control border px-3 text-xs font-semibold transition-colors ${
+      active ? "border-marca/30 bg-tinte-marca text-marca" : "border-linea-fuerte bg-papel text-tinta-suave hover:border-marca hover:text-marca"
+    }`;
 
-        <button
-          type="button"
-          onClick={onRequestLocation}
-          disabled={requestingLocation}
-          className={`flex h-9 items-center gap-1.5 rounded-control border px-3 text-xs font-semibold transition-colors disabled:cursor-wait disabled:opacity-70 ${
-            usingUserLocation
-              ? "border-marca/30 bg-marca/10 text-marca"
-              : "border-linea-fuerte bg-papel text-tinta-suave hover:border-marca hover:text-marca"
-          }`}
-        >
-          <LocateIcon size={14} />
-          {requestingLocation
-            ? "Buscando ubicación…"
-            : usingUserLocation
-              ? "Actualizar ubicación"
-              : "Usar mi ubicación"}
+  return (
+    <div className="vidrio entrada-vidrio z-30 flex flex-col gap-2.5 rounded-tarjeta p-4 md:sticky md:top-[76px]">
+      <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:gap-5">
+      <div className="min-w-0 flex-1">
+      <Slider label="Radio de búsqueda" value={radiusKm ?? MAX_RADIUS_KM} onValueChange={onRadiusChange}
+        min={1} max={MAX_RADIUS_KM} marks={[1, 5, DEFAULT_RADIUS_KM, MAX_RADIUS_KM]}
+        formatMark={(km) => `${km} km`}
+        format={(km) => (everywhere && km === MAX_RADIUS_KM ? "Toda la provincia" : `${km} km`)} />
+      </div>
+
+      <div className="flex shrink-0 flex-wrap gap-2">
+        <button type="button" aria-pressed={everywhere} onClick={() => onRadiusChange(everywhere ? DEFAULT_RADIUS_KM : null)}
+          className={chip(everywhere)}>
+          Toda la provincia
         </button>
+        <button type="button" onClick={onRequestLocation} disabled={requestingLocation}
+          className={`${chip(usingUserLocation)} disabled:cursor-wait disabled:opacity-70`}>
+          <LocateIcon size={14} />
+          {requestingLocation ? "Buscando ubicación…" : usingUserLocation ? "Actualizar ubicación" : "Usar mi ubicación"}
+        </button>
+      </div>
       </div>
 
       <p className="text-xs text-tinta-suave">
@@ -83,9 +64,7 @@ export function RadiusFilterBar({
       </p>
 
       {locationMessage && (
-        <p role="status" className="rounded-control bg-tinte-acento px-3 py-1.5 text-xs text-tinta">
-          {locationMessage}
-        </p>
+        <p role="status" className="rounded-control bg-tinte-acento px-3 py-1.5 text-xs text-tinta">{locationMessage}</p>
       )}
     </div>
   );

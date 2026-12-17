@@ -552,3 +552,12 @@ Cápsula bajo la barra que cuenta qué está haciendo la app. Se usa con `useSta
 - No reemplaza a los avisos (`Toast`): la isla es para procesos y resultados pasajeros; el toast, para confirmar o rechazar una acción.
 - Todo proceso se anuncia con demora (`delayMs`): si termina antes, no aparece nada.
 - Anima ancho y alto al cambiar de mensaje. Es, junto con `Disclosure`, una excepción a no animar propiedades de layout.
+
+### Comparador
+
+- `SavingsTicket`: el resultado es un ticket, el mismo lenguaje que la landing. Reemplaza al bloque verde.
+- `.borde-ganador`: borde que gira en la primera tarjeta más barata. Una sola por pantalla; quieto con movimiento reducido.
+- `useReorderAnimation`: las tarjetas se deslizan cuando cambia el orden (Web Animations API, solo `transform`).
+- `PricePopover`: todo precio comparado dice su fuente y su fecha, y desde ahí se reporta.
+- `ActionBar`: total y "Comparar" fijos abajo, solo cuando el botón principal salió de pantalla.
+- Un precio en `$0` o menor cuenta como "sin precio" en la comparación.

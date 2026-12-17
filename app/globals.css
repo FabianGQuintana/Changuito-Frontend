@@ -667,6 +667,17 @@ html { scroll-timeline: --pagina block; }
 .list-card > article:hover { border-color: color-mix(in srgb, var(--marca) 40%, transparent); }
 .list-card-out { animation: card-out .26s ease-in forwards; }
 
+/* Borde que recorre la tarjeta del comercio más barato. Solo gira (transform). */
+.borde-ganador { position: relative; overflow: hidden; border-radius: var(--radius-tarjeta); padding: 2px; }
+.borde-ganador::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 200%; aspect-ratio: 1; translate: -50% -50%;
+  background: conic-gradient(var(--marca), var(--color-mostaza), var(--marca) 30%, var(--marca));
+  animation: girar-borde 6s linear infinite;
+}
+.borde-ganador > * { position: relative; border-radius: calc(var(--radius-tarjeta) - 2px); }
+@keyframes girar-borde { to { rotate: 1turn; } }
+@media (prefers-reduced-motion: reduce) { .borde-ganador::before { animation: none; } }
+
 /* Modal: el fondo se oscurece y la tarjeta aparece con un pequeño salto */
 .modal::backdrop { background: var(--velo-modal); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: fade-in var(--dur-corto) ease both; }
 /* backwards (no both): con la animación de opacidad activa el vidrio del modal no desenfoca */

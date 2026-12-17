@@ -3,7 +3,7 @@
 import { Slider as Base } from "@base-ui/react/slider";
 
 /** Control deslizante de un valor, con etiqueta, valor legible y marcas opcionales. */
-export function Slider({ label, value, onValueChange, min, max, step = 1, format = String, marks }: {
+export function Slider({ label, value, onValueChange, min, max, step = 1, format = String, formatMark = format, marks }: {
   label: string;
   value: number;
   onValueChange: (value: number) => void;
@@ -11,6 +11,7 @@ export function Slider({ label, value, onValueChange, min, max, step = 1, format
   max: number;
   step?: number;
   format?: (value: number) => string;
+  formatMark?: (value: number) => string;
   marks?: number[];
 }) {
   return (
@@ -33,7 +34,7 @@ export function Slider({ label, value, onValueChange, min, max, step = 1, format
             const pct = ((mark - min) / (max - min)) * 100;
             return (
               <span key={mark} className="absolute whitespace-nowrap" style={{ left: `${pct}%`, translate: `-${pct}% 0` }}>
-                {format(mark)}
+                {formatMark(mark)}
               </span>
             );
           })}

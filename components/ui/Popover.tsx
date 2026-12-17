@@ -3,6 +3,8 @@
 import { Popover as Base } from "@base-ui/react/popover";
 import type { ReactNode } from "react";
 
+export const PopoverClose = Base.Close;
+
 /** Detalle corto junto a un dato. Abre al tocar y, con mouse, también al pasar por encima. */
 export function Popover({ trigger, triggerLabel, title, children, triggerClassName }: {
   trigger: ReactNode;

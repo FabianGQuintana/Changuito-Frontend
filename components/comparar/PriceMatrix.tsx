@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PricePopover } from "@/components/comparar/PricePopover";
 import type { ReportTarget } from "@/components/comparar/ReportPriceModal";
 import { FlagIcon, InfoIcon, StoreIcon } from "@/components/ui/Icons";
 import { ProductThumb } from "@/components/ui/ProductThumb";
@@ -34,7 +35,6 @@ export function PriceMatrix(props: PriceMatrixProps) {
 /** Desktop: tabla producto × comercio con scroll. El precio más bajo de cada fila va en verde. */
 function PriceTable({ items, retails, prices, products, onReport }: PriceMatrixProps) {
   const index = priceIndex(prices);
-  const canReport = prices.some((p) => Boolean(p.id));
   const productById = new Map(products.map((p) => [p.id, p]));
   const rows = items.flatMap((item) => {
     const product = productById.get(item.productId);
@@ -49,7 +49,7 @@ function PriceTable({ items, retails, prices, products, onReport }: PriceMatrixP
       <div className="flex flex-wrap items-center gap-3 text-xs text-tinta-suave">
         <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-marca/15 ring-1 ring-marca/40" /> Precio más bajo de la fila</span>
         <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-hundido" /> Sin precio publicado</span>
-        {canReport && <span className="ml-auto flex items-center gap-1"><InfoIcon size={14} /> Tocá un precio para reportarlo</span>}
+        <span className="ml-auto flex items-center gap-1"><InfoIcon size={14} /> Tocá un precio para ver su fuente</span>
       </div>
 
       <div className="tarjeta overflow-hidden bg-papel p-0">
@@ -86,18 +86,8 @@ function PriceTable({ items, retails, prices, products, onReport }: PriceMatrixP
                     return (
                       <td key={retails[i].id} className={`border-b border-linea-fuerte/70 px-2 py-2 text-center ${cheapest ? "bg-tinte-marca" : "group-hover:bg-fila-hover"}`}>
                         {price ? (
-                          price.id ? (
-                            <button type="button" onClick={() => onReport({ product, retail: retails[i], price })}
-                              aria-label={`${formatPrice(price.value)} en ${retails[i].name}${cheapest ? ", el más barato" : ""}. Reportar precio`}
-                              className={`inline-flex h-9 items-center gap-1 rounded-control px-2 tabular-nums hover:bg-resalte ${cheapest ? "font-bold text-marca" : "font-medium"}`}>
-                              {formatPrice(price.value)}
-                              <FlagIcon size={12} className="opacity-0 transition-opacity group-hover:opacity-50" />
-                            </button>
-                          ) : (
-                            <span className={`inline-flex h-9 items-center px-2 tabular-nums ${cheapest ? "font-bold text-marca" : "font-medium"}`}>
-                              {formatPrice(price.value)}
-                            </span>
-                          )
+                          <PricePopover price={price} retailName={retails[i].name} className={cheapest ? "font-bold text-marca" : "font-medium"}
+                            onReport={() => onReport({ product, retail: retails[i], price })} />
                         ) : (
                           <span className="text-xs italic text-alerta">Sin precio</span>
                         )}
@@ -259,7 +249,7 @@ function ProductCard({ item, product, offers, onReport }: Row & { onReport: (tar
                 </p>
               </div>
               <div className="shrink-0 text-right">
-                <p className="font-titulo text-[15px] font-extrabold tabular-nums">{formatPrice(price.value)}</p>
+                <p className="font-titulo text-[15px] font-extrabold"><PricePopover price={price} retailName={retail.name} /></p>
                 <p className={`text-xs tabular-nums ${cheapest ? "font-semibold text-marca" : "text-tinta-suave"}`}>
                   {cheapest ? "el más barato" : `+${formatPrice(price.value - (min ?? price.value))}`}
                 </p>

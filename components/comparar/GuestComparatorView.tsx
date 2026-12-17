@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { compareAdHocAction } from "@/app/comparar/actions";
 import { Changuito } from "@/components/auth/Changuito";
-import { BestOptionBanner } from "@/components/comparar/BestOptionBanner";
+import { ActionBar } from "@/components/comparar/ActionBar";
+import { SavingsTicket } from "@/components/comparar/SavingsTicket";
 import { SaveDraftModal } from "@/components/comparar/SaveDraftModal";
 import { useDraft, writeDraft } from "@/components/comparar/useDraft";
 import { ComparisonResults } from "@/components/comparar/ComparisonResults";
@@ -65,6 +66,7 @@ export function GuestComparatorView({
   const showToast = useToast();
   const setIsland = useStatusIsland();
   const reqIdRef = useRef(0);
+  const actionsRef = useRef<HTMLDivElement>(null);
 
   // Recalcular comparación en el backend (POST /api/comparisons, público) cuando cambian los ítems
   useEffect(() => {
@@ -179,7 +181,7 @@ export function GuestComparatorView({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div ref={actionsRef} className="flex flex-wrap items-center gap-2.5">
             {entries.length > 0 && (
               <button
                 type="button"
@@ -220,8 +222,13 @@ export function GuestComparatorView({
         </div>
       </div>
 
+      {step === "lista" && entries.length > 0 && (
+        <ActionBar anchor={actionsRef} productCount={entries.length} onCompare={openCompare}
+          total={activeComparing ? "Calculando…" : cheapest ? formatPrice(cheapest.total) : "Sin precios"} />
+      )}
+
       {step === "lista" ? (
-        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+        <div className="grid pb-24 grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
           <div className="flex min-w-0 flex-col gap-5">
             <BasketSummary
               label="Resumen de tu changuito"
@@ -289,22 +296,6 @@ export function GuestComparatorView({
             <p className="text-sm text-tinta-suave" aria-live="polite">
               {activeComparing ? "Actualizando precios…" : "Ordenados por cobertura y total más económico."}
             </p>
-            <div role="tablist" aria-label="Tipo de comparación" className="flex rounded-control border border-linea-fuerte bg-papel p-1">
-              {([["comercio", "Por comercio"], ["producto", "Producto por producto"]] as const).map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === value}
-                  onClick={() => setMode(value)}
-                  className={`h-10 rounded-control px-3.5 text-sm font-semibold transition-colors ${
-                    mode === value ? "bg-tinte-marca text-marca" : "text-tinta-suave hover:text-marca"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
           </div>
 
           <RadiusFilterBar
@@ -319,7 +310,7 @@ export function GuestComparatorView({
           />
 
           {cheapest ? (
-            <BestOptionBanner cheapest={cheapest} mostExpensive={mostExpensive} savings={savings} />
+            <SavingsTicket cheapest={cheapest} mostExpensive={mostExpensive} savings={savings} />
           ) : derived.comparisons.length > 0 && radiusKm !== null ? (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-linea bg-tinte-acento px-4 py-3 text-sm">
               <span>
@@ -356,6 +347,7 @@ export function GuestComparatorView({
           <Suspense fallback={null}>
             <ComparisonResults
               mode={mode}
+              onModeChange={setMode}
               comparisons={nearbyComparisons}
               items={items}
               prices={nearbyPrices}

@@ -214,3 +214,12 @@ Las fases 3 a 8 son independientes entre sí una vez cerrada la 1, así que se p
 - `/api/wakeup` ahora responde cuando el backend contesta (204) o a los 55 s (503), en vez de responder al instante.
 - El aviso del comercio más barato solo está en el comparador sin sesión. `/comparar/[id]` y las listas quedan para las fases 3 y 4.
 - Verificado en desarrollo con un proxy que demoraba 7 s el backend. **No verificado:** arranque real de Render, movimiento reducido y lector de pantalla.
+
+**Fase 3 · Comparador (hecha, en `feature/compare-v3`, apilada sobre `feature/status-island`):**
+- Radio con slider de 1 a 15 km y botón "Toda la provincia" (desaparecen los chips de 5, 10 y 25 km).
+- Ticket de ahorro, borde en el ganador, reordenamiento animado, pestañas, popover de fuente en cada precio, detalle desplegable (tarjetas en celular) y barra de acción fija en el comparador rápido.
+- El ranking se anima sin `motion`: su animación de layout superaba el presupuesto de peso.
+- Los precios en `$0` ya no entran en el total ni en el ranking. El buscador de productos sigue mostrando "desde $ 0".
+- El ticket reemplaza al bloque verde. Para compararlos, el anterior está en `main`.
+- La barra fija del detalle de lista queda para la fase 4.
+- Verificado en el navegador: comparador rápido (escritorio claro y 375 px oscuro) y lista guardada con una página de prueba temporal. **No verificado:** lista guardada con sesión real, reporte desde el popover con sesión, movimiento reducido y lector de pantalla.

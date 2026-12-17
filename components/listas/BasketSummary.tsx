@@ -31,13 +31,13 @@ export function BasketSummary({ label, kicker, units, productCount, total, total
           <span className="grid size-11 place-items-center rounded-2xl bg-white/10 text-mostaza"><BasketIcon size={22} /></span>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-control bg-white/[0.08] p-3.5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="min-w-0 rounded-control bg-white/[0.08] p-3.5">
             <p className="text-xs uppercase tracking-wide text-white/65">Mejor total estimado</p>
             <p className="mt-1 font-titulo text-xl font-extrabold tabular-nums">{total}</p>
             <p className="truncate text-xs text-white/70">{totalHint}</p>
           </div>
-          <div className="rounded-control bg-white/[0.08] p-3.5">
+          <div className="min-w-0 rounded-control bg-white/[0.08] p-3.5">
             <p className="text-xs uppercase tracking-wide text-white/65">Ahorro estimado</p>
             <p className="mt-1 font-titulo text-xl font-extrabold tabular-nums text-mostaza">{formatPrice(savings)}</p>
             <p className="text-xs text-white/70">comparando {plural(retailsCount, "comercio", "comercios")}</p>

@@ -36,7 +36,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       {/* La región viva existe desde el principio para que el lector de pantalla anuncie el primer aviso. */}
       <div aria-live="polite"
-        className="pointer-events-none fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[1000] flex flex-col items-center gap-2 md:bottom-6">
+        className="pointer-events-none fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[1000] flex flex-col items-center gap-2 md:bottom-6 [body:has([data-action-bar])_&]:bottom-[calc(9rem+env(safe-area-inset-bottom))] md:[body:has([data-action-bar])_&]:bottom-24">
         {used && <ToastStack toasts={toasts} onDone={dismiss} />}
       </div>
     </ToastContext>
