@@ -567,3 +567,10 @@ Cápsula bajo la barra que cuenta qué está haciendo la app. Se usa con `useSta
 - Quitar un producto no pide confirmación: el aviso ofrece "Deshacer" durante 7 s. `useToast()` acepta un tercer argumento `{ label, onClick }`.
 - `PickerSlot`: el buscador es una columna desde `lg` y una hoja antes.
 - `ProductDetail`: tocar un producto del buscador abre su precio en cada comercio. La miniatura se transforma en la de la ficha con View Transitions.
+
+### Mapa y comercios
+
+- Comercio elegido: tarjeta sobre el mapa desde `lg`; antes, una `Sheet` con los horarios.
+- Apertura: `Segmented` "Todos / Abiertos ahora". Las cadenas siguen como chips porque son demasiadas para un control segmentado.
+- El mapa va en un contenedor `isolate`, para que las capas de Leaflet no tapen hojas ni avisos.
+- `useMediaQuery(query, valorEnServidor)` en `components/ui/useIsDesktop.ts`.

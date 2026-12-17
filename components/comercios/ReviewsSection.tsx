@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense, useId, useState, type CSSProperties, type FormEvent } from "react";
 import { createReviewAction } from "@/app/comercios/actions";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { MessageIcon, StarIcon } from "@/components/ui/Icons";
 import { StarPicker, Stars } from "@/components/ui/Stars";
 import { useToast } from "@/components/ui/Toast";
@@ -60,8 +61,8 @@ export function ReviewsSection({ retail, initialReviews }: { retail: Retail; ini
 
         <ul className="mt-5 flex flex-col gap-3">
           {reviews.length === 0 ? (
-            <li className="rounded-control border border-dashed border-linea-fuerte px-4 py-8 text-center text-sm text-tinta-suave">
-              Todavía no hay reseñas de este comercio. ¡Podés ser el primero!
+            <li className="rounded-control border border-dashed border-linea-fuerte">
+              <EmptyState title="Todavía no hay reseñas" description="Si ya compraste acá, contá cómo te fue: podés ser el primero." />
             </li>
           ) : reviews.map((review, i) => (
             <li key={review.id} className="list-card rounded-control border border-linea-fuerte p-4" style={{ "--i": Math.min(i, 6) } as CSSProperties}>

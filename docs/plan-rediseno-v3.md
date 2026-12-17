@@ -228,3 +228,7 @@ Las fases 3 a 8 son independientes entre sí una vez cerrada la 1, así que se p
 - "Deshacer" al quitar, barra fija con total en el detalle de lista, buscador en hoja por debajo de `lg` y ficha de producto. Vale para las listas guardadas y para el comparador rápido.
 - La ficha pide `POST /api/comparisons` con un solo producto: muestra toda la provincia, sin filtro de radio. El historial de precios no entra (no hay datos en el backend).
 - Verificado en el navegador a 375 px con el comparador rápido (hoja, ficha, deshacer) y el detalle de lista con una página de prueba temporal. **No verificado:** quitar y deshacer en una lista guardada con sesión real, "Mis categorías" dentro de la hoja, movimiento reducido y lector de pantalla.
+
+**Fase 5 · Mapa y comercios (hecha, en `feature/map-v3`, apilada sobre `feature/lists-v3`):**
+- Hoja del comercio elegido en pantallas angostas, filtro de apertura segmentado y estados vacíos con el Changuito en el mapa y en las reseñas.
+- Verificado en el navegador: 375 px claro (hoja, filtro, sin resultados) y escritorio oscuro (tarjeta, reseñas vacías). **No verificado:** tocar un marcador del mapa (se eligió desde la lista), arrastre táctil, movimiento reducido y lector de pantalla.
