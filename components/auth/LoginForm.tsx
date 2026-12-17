@@ -7,6 +7,8 @@ import { loginAction } from "@/app/(auth)/login/actions";
 import { initialLoginState, type LoginField } from "@/lib/definitions";
 import type { ChanguitoState } from "./Changuito";
 import { EyeIcon } from "@/components/ui/Icons";
+import { Field } from "@/components/ui/Form";
+import { useFocusFirstError } from "@/components/ui/useFocusFirstError";
 
 const inputClass =
   "input h-12 rounded-control px-3.5";
@@ -20,6 +22,7 @@ export default function LoginForm({ onMascotChange }: { onMascotChange?: (state:
   const passwordRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const [state, formAction, isPending] = useActionState(loginAction, initialLoginState);
+  const formRef = useFocusFirstError(state);
 
   const mascotState: ChanguitoState = state.ok
     ? "happy"
@@ -41,27 +44,20 @@ export default function LoginForm({ onMascotChange }: { onMascotChange?: (state:
     return () => clearTimeout(timer);
   }, [state, router]);
 
-  const fieldError = (field: LoginField) =>
-    state.errors[field] ? (
-      <span id={`login-${field}-error`} className="text-xs font-medium text-alerta">{state.errors[field]}</span>
-    ) : null;
-  const invalid = (field: LoginField) =>
-    state.errors[field] ? { "aria-invalid": true, "aria-describedby": `login-${field}-error` } : {};
+  const invalid = (field: LoginField, id: string) =>
+    state.errors[field] ? { "aria-invalid": true, "aria-describedby": `${id}-error` } : {};
 
   return (
-    <form className="flex flex-col gap-4" action={formAction}>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="email" className="text-sm font-semibold">Correo electrónico</label>
+    <form ref={formRef} className="flex flex-col gap-4" action={formAction}>
+      <Field id="email" label="Correo electrónico" labelSize="text-sm" error={state.errors.email}>
         <input id="email" name="email" type="email" autoComplete="email" placeholder="nombre@correo.com"
-          required defaultValue={state.values.email} {...invalid("email")} className={inputClass} />
-        {fieldError("email")}
-      </div>
+          required defaultValue={state.values.email} {...invalid("email", "email")} className={inputClass} />
+      </Field>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="password" className="text-sm font-semibold">Contraseña</label>
+      <Field id="password" label="Contraseña" labelSize="text-sm" error={state.errors.password}>
         <div className="relative" onFocus={() => setPasswordFocused(true)} onBlur={handlePasswordBlur}>
           <input ref={passwordRef} id="password" name="password" type={showPassword ? "text" : "password"}
-            autoComplete="current-password" required {...invalid("password")}
+            autoComplete="current-password" required {...invalid("password", "password")}
             className={`${inputClass} pr-12`} />
           <button type="button"
             onClick={() => {
@@ -74,8 +70,7 @@ export default function LoginForm({ onMascotChange }: { onMascotChange?: (state:
             <EyeIcon size={20} className="text-marca" />
           </button>
         </div>
-        {fieldError("password")}
-      </div>
+      </Field>
 
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
         <label className="flex cursor-pointer items-center gap-2">

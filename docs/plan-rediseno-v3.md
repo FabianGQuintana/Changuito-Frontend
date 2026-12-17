@@ -239,3 +239,9 @@ Las fases 3 a 8 son independientes entre sí una vez cerrada la 1, así que se p
 - Agregar desde la búsqueda va a la lista rápida, no a una lista guardada.
 - Los resultados de productos salen ordenados por precio (búsqueda existente del catálogo), no por relevancia: "leche" puede mostrar primero un alfajor de dulce de leche.
 - Verificado en el navegador: atajo, flechas y Enter, ficha, agregar, ir a un comercio, 375 px. **No verificado:** `⌘K` en Mac, sesión iniciada, movimiento reducido y lector de pantalla.
+
+**Fase 7 · Cuenta, reportes y auth (hecha, en `feature/account-v3`, apilada sobre `feature/command-search`):**
+- Lista de reportes como notificaciones con filtro por estado; formularios de ingreso, registro y perfil sobre `Field`.
+- El cambio de tema con revelado circular ya existía (`ThemeToggle`): no hubo que hacerlo.
+- Verificado en el navegador a 375 px: reportes y perfil con una página de prueba temporal, error y foco en registro. **No verificado:** con sesión real (reportes reales, guardar perfil y su aviso), ingreso con credenciales erróneas.
+- Pendiente aparte: "¿Olvidaste tu contraseña?" sigue apuntando a `#`; no hay recuperación de contraseña.
