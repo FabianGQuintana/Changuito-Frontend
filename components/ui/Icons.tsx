@@ -28,6 +28,7 @@ import {
   Search,
   ShieldCheck,
   ShoppingBasket,
+  Smartphone,
   Sparkles,
   Star,
   Store,
@@ -93,6 +94,7 @@ export const ShieldIcon = wrap(ShieldCheck);
 export const HomeIcon = wrap(Home);
 export const CompareIcon = wrap(BarChart3);
 export const ListIcon = wrap(List);
+export const PhoneIcon = wrap(Smartphone);
 export const MoonIcon = wrap(Moon);
 export const SunIcon = wrap(Sun);
 

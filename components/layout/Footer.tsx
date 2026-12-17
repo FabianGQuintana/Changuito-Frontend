@@ -8,6 +8,7 @@ const EXPLORE = [
   { href: "/", label: "Inicio" },
   { href: "/comparar", label: "Comparar precios" },
   { href: "/mapa", label: "Mapa de comercios" },
+  { href: "/app", label: "App para iOS y Android" },
 ];
 
 const GUEST = [

@@ -598,4 +598,4 @@ La app habla de supermercados en general, no de una ciudad. La zona con precios 
 
 ### Íconos
 
-Solo `lucide-react`, a través de `components/ui/Icons.tsx` (o `CategoryIcon` para los rubros). Nada de emojis ni íconos dibujados a mano; los SVG propios quedan para el logo, la mascota y las ilustraciones de la landing.
+Solo `lucide-react`, a través de `components/ui/Icons.tsx` (o `CategoryIcon` para los rubros). Nada de emojis ni íconos dibujados a mano; los SVG propios quedan para el logo, la mascota, las ilustraciones de la landing y los logos de plataformas (`components/brand/PlatformLogos.tsx`, solo en `/app`). Las insignias oficiales de las tiendas se usan recién cuando la app esté publicada.
