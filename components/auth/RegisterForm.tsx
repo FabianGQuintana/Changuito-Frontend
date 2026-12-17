@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, type FocusEvent } from "react";
-import { useRouter } from "next/navigation";
 import { registerAction } from "@/app/(auth)/register/actions";
 import { initialRegisterState, type RegisterField } from "@/lib/definitions";
 import type { ChanguitoState } from "./Changuito";
@@ -17,7 +16,6 @@ export default function RegisterForm({ onMascotChange }: { onMascotChange?: (sta
   const [showPassword, setShowPassword] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
   const passwordRef = useRef<HTMLInputElement>(null);
-  const router = useRouter();
   const [state, formAction, isPending] = useActionState(registerAction, initialRegisterState);
 
   const mascotState: ChanguitoState = state.ok
@@ -36,9 +34,9 @@ export default function RegisterForm({ onMascotChange }: { onMascotChange?: (sta
 
   useEffect(() => {
     if (!state.ok || !state.redirectTo) return;
-    const timer = setTimeout(() => router.replace(state.redirectTo!), CELEBRATION_MS);
+    const timer = setTimeout(() => window.location.replace(state.redirectTo!), CELEBRATION_MS);
     return () => clearTimeout(timer);
-  }, [state, router]);
+  }, [state]);
 
   const fieldError = (field: RegisterField) =>
     state.errors[field] ? (
