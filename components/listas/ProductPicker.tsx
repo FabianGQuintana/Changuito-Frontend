@@ -14,7 +14,8 @@ import { Field, ModalButtons } from "@/components/ui/Form";
 import { CheckIcon, ChevronDownIcon, CloseIcon, PlusIcon, SearchIcon, SparklesIcon, StarIcon, TrashIcon } from "@/components/ui/Icons";
 import { Modal } from "@/components/ui/Modal";
 import { ProductThumb } from "@/components/ui/ProductThumb";
-import { categoryIcon, type Category, type CustomCategory, type Product } from "@/lib/catalogo";
+import { type Category, type CustomCategory, type Product } from "@/lib/catalogo";
+import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { formatPrice } from "@/lib/format";
 import type { ShoppingListItem } from "@/lib/listas";
 import { useProductSearch } from "@/components/listas/useProductSearch";
@@ -151,7 +152,7 @@ export function ProductPicker({
               <button type="button" aria-pressed={!categoryId} onClick={() => setCategoryId(null)} className={chip(!categoryId)}>Todas</button>
               {categories.map((c) => (
                 <button key={c.id} type="button" aria-pressed={categoryId === c.id} onClick={() => setCategoryId(c.id)} className={chip(categoryId === c.id)}>
-                  <span aria-hidden="true">{categoryIcon(c.name)}</span> {c.name}
+                  <CategoryIcon name={c.name} size={13} /> {c.name}
                 </button>
               ))}
             </div>

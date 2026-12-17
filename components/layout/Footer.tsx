@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { LogoMark } from "@/components/brand/Logo";
 import { useUser } from "@/components/providers/UserProvider";
-import { COVERAGE } from "@/lib/comercios";
 
 const EXPLORE = [
   { href: "/", label: "Inicio" },
@@ -41,10 +40,6 @@ export default function Footer() {
             <p className="max-w-sm text-sm leading-relaxed text-tinta-suave">
               Armá tu lista, compará precios entre supermercados y elegí dónde te conviene comprar.
             </p>
-            <span className="inline-flex items-center gap-2 rounded-full border border-linea-fuerte py-1 pl-2.5 pr-3 text-[13px] font-medium text-tinta-suave">
-              <span aria-hidden="true" className="size-2 rounded-full bg-marca" />
-              Precios disponibles hoy en {COVERAGE.name}
-            </span>
           </div>
 
           {columns.map((column) => (
