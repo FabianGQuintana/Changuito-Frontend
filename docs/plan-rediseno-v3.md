@@ -199,3 +199,11 @@ Las fases 3 a 8 son independientes entre sí una vez cerrada la 1, así que se p
 - Lint (0 errores, 8 avisos previos) y build pasan. Verificado en el navegador: comparador rápido (lista y comparación, mobile), avisos apilados y de error, y el detalle de lista con una página de prueba temporal.
 - **No verificado:** detalle de lista con sesión real, panel admin, listas, reseñas y modales de guardar/renombrar. No había backend local con sesión.
 - **Visto de paso, sin tocar:** muchos productos figuran con precio `$0` en la API de producción, y eso ensucia el "mejor total" y el ahorro.
+
+**Fase 1 · Primitivas (hecha, en `feature/ui-primitives`, apilada sobre `feature/ui-foundations`):**
+- Nueve componentes en `components/ui/` (tabla en `DESIGN.md`) y catálogo en `/diseno`, solo en desarrollo.
+- Cambios frente al plan: ninguna primitiva necesitó `motion`. `Sheet` usa el Drawer de Base UI (con arrastre incluido), `SlidingNumber` es CSS propio, el tooltip quedó dentro de `Popover` y `Disclosure` anima la altura con CSS.
+- El chunk de los avisos sigue en 35 KB gzip. Se revisa en la fase 3, cuando el ranking animado use `motion` y se pueda medir el peso compartido.
+- Lint (0 errores, 8 avisos previos) y build pasan. Verificado en el navegador: escritorio y 375 px, claro y oscuro (no cada componente en ambos), teclado en el slider y `Escape` en popover y hoja.
+- **No verificado:** arrastre táctil real (se probó con mouse desde la manija), movimiento reducido y lector de pantalla.
+- Todavía ninguna vista las usa: entran desde la fase 3.

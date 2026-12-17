@@ -526,3 +526,21 @@ Todo lo animado con `motion` va dentro de `<MotionConfig reducedMotion="user">`.
 ### Radios
 
 Botones, campos y paneles internos usan `rounded-control`. No usar `rounded-lg` ni `rounded-xl`.
+
+### Primitivas (`components/ui/`)
+
+Se ven todas juntas en `/diseno` (solo en desarrollo).
+
+| Componente | Base | Para qué |
+|---|---|---|
+| `Slider` | Base UI Slider | Valor continuo (radio de búsqueda) |
+| `Tabs` | Base UI Tabs | Cambiar de contenido, con indicador deslizante |
+| `Segmented` | Base UI Toggle group | Elegir un orden o filtro entre pocas opciones |
+| `Popover` | Base UI Popover | Detalle de un dato: abre al tocar o al pasar el mouse. Reemplaza al tooltip |
+| `Disclosure` | Base UI Collapsible | Bloque desplegable. Es la única excepción a "no animar propiedades de layout": anima la altura |
+| `Sheet` | Base UI Drawer | Hoja inferior arrastrable en celular, panel lateral en escritorio |
+| `SlidingNumber` | Propio, CSS | Totales y ahorro que ruedan al cambiar |
+| `EmptyState` | Propio | Changuito, una frase y una acción |
+| `Freshness` | Propio | Fecha de un precio: último día, esta semana o más vieja |
+
+Base UI es MIT. Las primitivas no traen código copiado de otras librerías.
