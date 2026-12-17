@@ -232,3 +232,10 @@ Las fases 3 a 8 son independientes entre sí una vez cerrada la 1, así que se p
 **Fase 5 · Mapa y comercios (hecha, en `feature/map-v3`, apilada sobre `feature/lists-v3`):**
 - Hoja del comercio elegido en pantallas angostas, filtro de apertura segmentado y estados vacíos con el Changuito en el mapa y en las reseñas.
 - Verificado en el navegador: 375 px claro (hoja, filtro, sin resultados) y escritorio oscuro (tarjeta, reseñas vacías). **No verificado:** tocar un marcador del mapa (se eligió desde la lista), arrastre táctil, movimiento reducido y lector de pantalla.
+
+**Fase 6 · Búsqueda global (hecha, en `feature/command-search`, apilada sobre `feature/map-v3`):**
+- `Ctrl+K` / `⌘K` y botón en la barra superior. En celular se usa ese mismo botón: no se sumó una sexta pestaña a la barra de abajo.
+- Nuevo endpoint `GET /api/catalogo/comercios` (público).
+- Agregar desde la búsqueda va a la lista rápida, no a una lista guardada.
+- Los resultados de productos salen ordenados por precio (búsqueda existente del catálogo), no por relevancia: "leche" puede mostrar primero un alfajor de dulce de leche.
+- Verificado en el navegador: atajo, flechas y Enter, ficha, agregar, ir a un comercio, 375 px. **No verificado:** `⌘K` en Mac, sesión iniciada, movimiento reducido y lector de pantalla.

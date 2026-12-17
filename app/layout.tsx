@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { SearchHost } from "@/components/busqueda/SearchHost";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { HideOnAdmin } from "@/components/layout/HideOnAdmin";
@@ -38,6 +39,9 @@ export default function RootLayout({
             <Navbar />
           </Suspense>
           <div className="flex flex-1 flex-col">{children}</div>
+          <Suspense fallback={null}>
+            <SearchHost />
+          </Suspense>
           <Suspense fallback={null}>
             <HideOnAdmin><Footer /></HideOnAdmin>
           </Suspense>

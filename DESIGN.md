@@ -574,3 +574,7 @@ Cápsula bajo la barra que cuenta qué está haciendo la app. Se usa con `useSta
 - Apertura: `Segmented` "Todos / Abiertos ahora". Las cadenas siguen como chips porque son demasiadas para un control segmentado.
 - El mapa va en un contenedor `isolate`, para que las capas de Leaflet no tapen hojas ni avisos.
 - `useMediaQuery(query, valorEnServidor)` en `components/ui/useIsDesktop.ts`.
+
+### Búsqueda global (`components/busqueda/`)
+
+`Ctrl+K` / `⌘K` o el botón de la barra. Base UI Dialog + Autocomplete en línea. Productos (desde el servidor) abren `ProductDetail`; comercios van a su página. No está en login, registro ni admin. Se descarga recién la primera vez que se abre.
