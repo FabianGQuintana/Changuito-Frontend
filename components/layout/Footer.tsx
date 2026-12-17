@@ -5,7 +5,6 @@ export default function Footer() {
         <span>
           <strong className="font-titulo text-marca">Changuito</strong> · Comparador de precios de Corrientes
         </span>
-        <span>Bootcamp 2026 · Proyecto final</span>
       </div>
     </footer>
   );
