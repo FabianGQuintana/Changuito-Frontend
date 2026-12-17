@@ -587,3 +587,7 @@ Cápsula bajo la barra que cuenta qué está haciendo la app. Se usa con `useSta
 ### Tablas del admin
 
 Orden por columna en la URL (`?sort=…&dir=desc`): ascendente → descendente → orden original. `sortItems` en `lib/admin.ts`; la columna se marca ordenable con `{ label, sort }` en `DataTable`. Se ordena en el servidor, antes de paginar. No se sumó TanStack Table.
+
+### Carga diferida
+
+Lo que aparece recién al interactuar se descarga en ese momento: `Sheet` (panel en `SheetPanel.tsx`), la búsqueda global, los toasts y los resultados del comparador rápido. Presupuesto: +25 KB gz por ruta.

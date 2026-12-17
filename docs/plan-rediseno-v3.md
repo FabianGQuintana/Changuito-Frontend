@@ -251,3 +251,18 @@ Las fases 3 a 8 son independientes entre sí una vez cerrada la 1, así que se p
 - Los filtros siguen como chips: un control deslizante encimaba las etiquetas largas en celular.
 - No se ordenan "Precios" (productos), "Descripción", "Sucursal y dirección" ni "Horario hoy".
 - Verificado en el navegador con una tabla de prueba temporal (orden, paginado, filtro, 375 px). **No verificado:** las páginas reales del panel, que piden sesión de administrador.
+
+**Fase 10 · Control de calidad (en `feature/qa-v3`, apilada sobre `feature/admin-v3`):**
+
+JavaScript inicial por ruta, gzip, medido sobre `next start` (scripts del HTML):
+
+| Ruta | `main` | v3 antes de QA | v3 final |
+|---|---|---|---|
+| `/` | 194,4 KB | 197,6 KB | 197,6 KB |
+| `/comparar` | 208,5 KB | 289,2 KB | 210,5 KB |
+| `/mapa` | 194,6 KB | 239,9 KB | 210,6 KB |
+| `/login`, `/register` | 191,6 KB | 195,0 KB | 195,0 KB |
+
+- `/comparar` y `/mapa` se pasaban del presupuesto (+81 y +45 KB): se difirieron la hoja y los resultados.
+- axe-core sin infracciones en `/`, `/comparar` (lista, búsqueda, hoja y resultados), `/mapa` (con hoja), `/login`, `/register` y un comercio. Se corrigieron el nombre accesible de las filas del buscador y el orden de encabezados de los resultados. También "1 artículos".
+- **Pendiente:** Lighthouse, LCP, CLS e INP en Vercel; recorrido completo con teclado (solo se comprobó el foco visible y Escape); movimiento reducido en el navegador (solo se revisaron las reglas CSS); lector de pantalla; vistas con sesión y panel de administración.

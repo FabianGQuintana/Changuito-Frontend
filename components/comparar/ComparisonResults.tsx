@@ -82,6 +82,7 @@ function RetailRanking({ comparisons, items, prices, products, expanded, onToggl
 
   return (
     <div ref={container} className="appear relative flex flex-col gap-3">
+      <h2 className="sr-only">Comercios comparados</h2>
       {comparisons.map((c, i) => (
         <div key={c.retail.id} ref={register(c.retail.id)} className={c.retail.id === winnerId ? "borde-ganador" : ""}>
           <RetailCard comparison={c} rank={i + 1} items={items} prices={prices} products={products}
