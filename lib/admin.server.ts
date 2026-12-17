@@ -5,6 +5,8 @@ import { ApiError, apiFetch } from "./api";
 import {
   formatWhen,
   matchesQuery,
+  sortItems,
+  type ListParams,
   parseApiDate,
   parseReportStatus,
   todayWeekday,
@@ -172,14 +174,23 @@ export async function getAdminPrices(): Promise<AdminPrice[]> {
 }
 
 /** Productos filtrados y paginados. El catálogo puede tener ~47.000 productos, por eso se pagina en el servidor. */
-export async function getAdminProductsPage(options: { q: string; categoryId: string; page: number; size: number }) {
+export async function getAdminProductsPage(options: ListParams & { categoryId: string; size: number }) {
   const [products, categories] = await Promise.all([getProducts(), getCategories()]);
   const categoryName = new Map(categories.map((c) => [c.id, c.name]));
 
-  const filtered = products.filter(
-    (p) =>
-      (!options.categoryId || p.categoryId === options.categoryId) &&
-      matchesQuery(options.q, p.name, p.brand),
+  const filtered = sortItems(
+    products.filter(
+      (p) =>
+        (!options.categoryId || p.categoryId === options.categoryId) &&
+        matchesQuery(options.q, p.name, p.brand),
+    ),
+    options,
+    {
+      producto: (p) => p.name,
+      marca: (p) => p.brand,
+      categoria: (p) => p.categoryName ?? categoryName.get(p.categoryId),
+      unidad: (p) => p.unitOfMeasurement,
+    },
   );
   const totalPages = Math.max(1, Math.ceil(filtered.length / options.size));
   const page = Math.min(options.page, totalPages);

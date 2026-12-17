@@ -583,3 +583,7 @@ Cápsula bajo la barra que cuenta qué está haciendo la app. Se usa con `useSta
 
 - Mis reportes: filtro `Segmented` y cada reporte como `Disclosure` (estado a la vista, detalle al abrir).
 - Formularios: `Field` de `components/ui/Form.tsx` y `useFocusFirstError` para llevar el foco al primer campo inválido. El éxito se avisa con toast; el error queda junto al botón.
+
+### Tablas del admin
+
+Orden por columna en la URL (`?sort=…&dir=desc`): ascendente → descendente → orden original. `sortItems` en `lib/admin.ts`; la columna se marca ordenable con `{ label, sort }` en `DataTable`. Se ordena en el servidor, antes de paginar. No se sumó TanStack Table.

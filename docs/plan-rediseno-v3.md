@@ -245,3 +245,9 @@ Las fases 3 a 8 son independientes entre sí una vez cerrada la 1, así que se p
 - El cambio de tema con revelado circular ya existía (`ThemeToggle`): no hubo que hacerlo.
 - Verificado en el navegador a 375 px: reportes y perfil con una página de prueba temporal, error y foco en registro. **No verificado:** con sesión real (reportes reales, guardar perfil y su aviso), ingreso con credenciales erróneas.
 - Pendiente aparte: "¿Olvidaste tu contraseña?" sigue apuntando a `#`; no hay recuperación de contraseña.
+
+**Fase 8 · Admin (hecha, en `feature/admin-v3`, apilada sobre `feature/account-v3`):**
+- Tablas con orden por columna, sin dependencias nuevas; la paginación conserva el orden. Los toasts globales ya habían llegado al admin en la fase 0.
+- Los filtros siguen como chips: un control deslizante encimaba las etiquetas largas en celular.
+- No se ordenan "Precios" (productos), "Descripción", "Sucursal y dirección" ni "Horario hoy".
+- Verificado en el navegador con una tabla de prueba temporal (orden, paginado, filtro, 375 px). **No verificado:** las páginas reales del panel, que piden sesión de administrador.

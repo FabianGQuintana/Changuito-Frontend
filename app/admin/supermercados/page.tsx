@@ -8,7 +8,7 @@ import { Pagination } from "@/components/admin/Pagination";
 import { SectionSkeleton } from "@/components/admin/Skeletons";
 import { Toolbar } from "@/components/admin/Toolbar";
 import { cellClass, DataTable, EmptyRows, Panel, Pill, rowClass } from "@/components/admin/ui";
-import { dataSourceLabel, matchesQuery, paginate, readListParams, type RawSearchParams } from "@/lib/admin";
+import { dataSourceLabel, matchesQuery, paginate, readListParams, sortItems, type RawSearchParams } from "@/lib/admin";
 import { getAdminRetails, requireAdmin } from "@/lib/admin.server";
 
 export const metadata: Metadata = { title: "Supermercados · Panel admin · Changuito" };
@@ -28,12 +28,17 @@ async function Retails({ searchParams }: { searchParams: Promise<RawSearchParams
 
   // Los filtros salen de las fuentes que realmente existen (Carga manual, API, Web scraping, SEPA…)
   const sources = [...new Set(all.map((r) => r.dataSource.toLowerCase()).filter(Boolean))].sort();
+  const filtered = all.filter(
+    (r) =>
+      (!params.f || r.dataSource.toLowerCase() === params.f) &&
+      matchesQuery(params.q, r.name, r.chain, r.zone, r.street),
+  );
   const view = paginate(
-    all.filter(
-      (r) =>
-        (!params.f || r.dataSource.toLowerCase() === params.f) &&
-        matchesQuery(params.q, r.name, r.chain, r.zone, r.street),
-    ),
+    sortItems(filtered, params, {
+      nombre: (r) => r.chain || r.name,
+      zona: (r) => r.zone,
+      fuente: (r) => dataSourceLabel(r.dataSource),
+    }),
     params.page,
   );
 
@@ -48,7 +53,7 @@ async function Retails({ searchParams }: { searchParams: Promise<RawSearchParams
         />
         <DataTable
           caption="Supermercados y sucursales"
-          heads={["Supermercado", "Sucursal y dirección", "Zona", "Fuente de datos", "Horario hoy", "Acciones"]}
+          heads={[{ label: "Supermercado", sort: "nombre" }, "Sucursal y dirección", { label: "Zona", sort: "zona" }, { label: "Fuente de datos", sort: "fuente" }, "Horario hoy", "Acciones"]}
           empty={view.items.length === 0 ? <EmptyRows /> : undefined}
         >
           {view.items.map((r) => (
