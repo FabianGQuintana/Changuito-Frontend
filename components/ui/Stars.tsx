@@ -23,7 +23,7 @@ export function StarPicker({ value, onChange }: { value: number; onChange: (valu
         <button key={star} type="button" role="radio" aria-checked={value === star}
           aria-label={`${star} ${star === 1 ? "estrella" : "estrellas"}`}
           onMouseEnter={() => setHover(star)} onMouseLeave={() => setHover(0)} onClick={() => onChange(star)}
-          className="hover-tinte grid size-10 place-items-center rounded-lg">
+          className="hover-tinte grid size-10 place-items-center rounded-control">
           <StarIcon size={28} filled={star <= active} />
         </button>
       ))}

@@ -51,7 +51,7 @@ export function AdminMobileBar({ pendingReports }: { pendingReports: number }) {
 function Bar({ pathname, pendingReports }: { pathname: string; pendingReports: number }) {
   const user = useUser();
   const itemClass = (active: boolean) =>
-    `flex h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm transition-colors ${
+    `flex h-11 w-full items-center gap-2.5 rounded-control px-3 text-left text-sm transition-colors ${
       active ? "bg-marca/10 font-bold text-marca" : "font-medium text-tinta hover:bg-hundido"}`;
 
   return (

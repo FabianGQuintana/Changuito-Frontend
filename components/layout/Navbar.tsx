@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import { AccountMenuItems, initialsOf, useMenuState } from "@/components/layout/AccountMenu";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { useUser } from "@/components/providers/UserProvider";
-import { ChevronDownIcon } from "@/components/ui/Icons";
+import { openSearch } from "@/components/busqueda/openSearch";
+import { ChevronDownIcon, SearchIcon } from "@/components/ui/Icons";
 import { LogoMark } from "@/components/brand/Logo";
 import { marcarIrArriba, useIrArribaAlNavegar } from "@/lib/scroll-arriba";
 
@@ -23,13 +24,30 @@ export const publicLinks = [
   { href: "/mapa", label: "Mapa" },
 ];
 
+/** Cabecera mínima para las páginas de autenticación: solo el logo linkado al home y el toggle de tema. */
+function AuthHeader() {
+  return (
+    <header className="sticky top-3 z-40 px-3 sm:px-6">
+      <div className="nav-pill vidrio-denso mx-auto flex w-full max-w-[1120px] items-center justify-between rounded-full px-4 text-tinta sm:px-5">
+        <Link href="/" className="flex items-center gap-2">
+          <LogoMark size={24} animated />
+          <span className="font-titulo text-lg font-extrabold">Changuito</span>
+        </Link>
+        <ThemeToggle className="hover-tinte" />
+      </div>
+    </header>
+  );
+}
+
 export default function Navbar() {
   const pathname = usePathname();
   useIrArribaAlNavegar(pathname);
 
-  // En login y registro no mostramos la navegación (igual que en el prototipo).
   // El panel de administración tiene su propia barra lateral.
-  if (pathname === "/login" || pathname === "/register" || pathname.startsWith("/admin")) return null;
+  if (pathname.startsWith("/admin")) return null;
+
+  // En login y registro mostramos solo el logo + toggle de tema (sin navegación).
+  if (pathname === "/login" || pathname === "/register") return <AuthHeader />;
 
   return (
     <header style={{ viewTransitionName: "site-header" }} className="sticky top-3 z-40 px-3 sm:px-6">
@@ -99,6 +117,10 @@ function NavActions({ pathname }: { pathname: string }) {
 
   return (
     <div className="flex items-center gap-1.5 justify-self-end">
+      <button type="button" onClick={openSearch} aria-label="Buscar productos y comercios" aria-keyshortcuts="Control+K Meta+K"
+        title="Buscar (Ctrl+K)" className="hover-tinte grid size-10 cursor-pointer place-items-center rounded-full">
+        <SearchIcon size={19} />
+      </button>
       <ThemeToggle className="hover-tinte" />
 
       {user ? (
@@ -136,7 +158,7 @@ function UserMenu({ pathname }: { pathname: string }) {
 
       {open && (
         <div id={menuId} role="menu" aria-label="Cuenta"
-          className="vidrio-denso absolute right-0 top-full z-50 mt-2 w-60 rounded-xl p-1.5">
+          className="vidrio-denso absolute right-0 top-full z-50 mt-2 w-60 rounded-control p-1.5">
           <AccountMenuItems user={user} pathname={pathname} />
         </div>
       )}

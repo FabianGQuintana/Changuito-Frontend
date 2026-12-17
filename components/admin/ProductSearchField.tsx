@@ -46,7 +46,7 @@ export function ProductSearchField({ name = "productId", label = "Producto" }: {
       <input type="hidden" name={name} value={selected?.id ?? ""} />
 
       {selected ? (
-        <div className="flex min-h-11 items-center justify-between gap-3 rounded-[10px] border border-linea-fuerte bg-hundido/60 px-3 py-2 text-sm">
+        <div className="flex min-h-11 items-center justify-between gap-3 rounded-control border border-linea-fuerte bg-hundido/60 px-3 py-2 text-sm">
           <span><strong>{selected.name}</strong> <span className="text-tinta-suave">· {selected.brand}</span></span>
           <button type="button" onClick={() => { setSelected(null); setText(""); }} className="text-meta font-semibold text-marca underline">Cambiar</button>
         </div>
@@ -56,13 +56,13 @@ export function ProductSearchField({ name = "productId", label = "Producto" }: {
             id={id} type="search" value={text} onChange={(e) => setText(e.target.value)}
             placeholder="Escribí al menos 2 letras del producto o la marca…" autoComplete="off"
             aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : `${id}-estado`}
-            className="h-11 w-full rounded-[10px] border border-linea-fuerte bg-papel px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foco aria-[invalid=true]:border-naranja-texto"
+            className="h-11 w-full rounded-control border border-linea-fuerte bg-papel px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foco aria-[invalid=true]:border-naranja-texto"
           />
           <div id={`${id}-estado`} role="status" className="sr-only">
             {loading ? "Buscando…" : visible.length ? `${visible.length} resultados` : ""}
           </div>
           {visible.length > 0 && (
-            <ul className="max-h-52 overflow-y-auto rounded-[10px] border border-linea-fuerte bg-papel text-sm">
+            <ul className="max-h-52 overflow-y-auto rounded-control border border-linea-fuerte bg-papel text-sm">
               {visible.map((p) => (
                 <li key={p.id}>
                   <button type="button" onClick={() => setSelected(p)}

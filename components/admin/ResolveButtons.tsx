@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import type { ActionResult } from "@/lib/admin";
-import { useAdminToast } from "./AdminToast";
+import { useToast } from "@/components/ui/Toast";
 import { btnRowDanger, btnRowOk } from "./ui";
 
 /** Aprobar / Rechazar un reporte pendiente con un comentario opcional. Al aprobar, el backend crea un precio nuevo. */
@@ -12,7 +12,7 @@ export function ResolveButtons({ resolve }: {
   const [pending, startTransition] = useTransition();
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const toast = useAdminToast();
+  const toast = useToast();
 
   function run(accept: boolean) {
     setError(null);

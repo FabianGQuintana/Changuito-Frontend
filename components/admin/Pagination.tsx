@@ -21,7 +21,7 @@ export function Pagination({ page, totalPages, total, basePath, params }: {
   };
 
   const link = "btn btn-secundario btn-sm gap-1.5 text-marca";
-  const off = "inline-flex h-9 items-center gap-1.5 rounded-lg border border-linea-fuerte px-3 text-meta font-semibold text-tinta-suave/60";
+  const off = "inline-flex h-9 items-center gap-1.5 rounded-control border border-linea-fuerte px-3 text-meta font-semibold text-tinta-suave/60";
 
   return (
     <nav aria-label="Paginación" className="flex flex-wrap items-center justify-between gap-3 text-sm text-tinta-suave">

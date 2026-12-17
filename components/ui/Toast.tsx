@@ -1,27 +1,45 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { CheckIcon } from "@/components/ui/Icons";
+import dynamic from "next/dynamic";
+import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 
-/** Mensaje corto que aparece abajo y se va solo. Devuelve [mensaje, mostrar]. */
-export function useToast(duration = 3200) {
-  const [message, setMessage] = useState<string | null>(null);
+export type ToastVariant = "success" | "error";
+export type ToastAction = { label: string; onClick: () => void };
+export type ShowToast = (message: string, variant?: ToastVariant, action?: ToastAction) => void;
+export type ToastItem = { id: number; message: string; variant: ToastVariant; action?: ToastAction };
 
-  useEffect(() => {
-    if (!message) return;
-    const timer = setTimeout(() => setMessage(null), duration);
-    return () => clearTimeout(timer);
-  }, [message, duration]);
+const MAX_VISIBLE = 3;
+const ToastStack = dynamic(() => import("@/components/ui/ToastStack"), { ssr: false });
+const ToastContext = createContext<ShowToast>(() => {});
 
-  return [message, setMessage] as const;
+export function useToast(): ShowToast {
+  return useContext(ToastContext);
 }
 
-export function Toast({ message }: { message: string | null }) {
-  if (!message) return null;
+/** Avisos apilados abajo, compartidos por toda la app (sobreviven aunque desaparezca quien los disparó). */
+export function ToastProvider({ children }: { children: ReactNode }) {
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [used, setUsed] = useState(false);
+  const nextId = useRef(0);
+
+  const show = useCallback<ShowToast>((message, variant = "success", action) => {
+    const id = ++nextId.current;
+    setUsed(true);
+    setToasts((prev) => [...prev, { id, message, variant, action }].slice(-MAX_VISIBLE));
+  }, []);
+
+  const dismiss = useCallback((id: number) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
   return (
-    <div role="status" className="toast vidrio-tinta fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-1/2 z-[1000] flex w-max max-w-[calc(100vw-2rem)] items-center gap-2.5 rounded-xl px-4.5 py-3.5 text-sm text-white md:bottom-6 md:max-w-md">
-      <CheckIcon size={18} strokeWidth={2.4} className="shrink-0 text-mostaza" />
-      {message}
-    </div>
+    <ToastContext value={show}>
+      {children}
+      {/* La región viva existe desde el principio para que el lector de pantalla anuncie el primer aviso. */}
+      <div aria-live="polite"
+        className="pointer-events-none fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[1000] flex flex-col items-center gap-2 md:bottom-6 [body:has([data-action-bar])_&]:bottom-[calc(9rem+env(safe-area-inset-bottom))] md:[body:has([data-action-bar])_&]:bottom-24">
+        {used && <ToastStack toasts={toasts} onDone={dismiss} />}
+      </div>
+    </ToastContext>
   );
 }

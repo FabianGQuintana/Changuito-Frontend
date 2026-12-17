@@ -51,7 +51,7 @@ export function ScheduleFields({ initial }: {
       <p className="text-xs text-tinta-suave">
         Se guardan solo los días que modifiques. Los horarios importados de SEPA se conservan.
       </p>
-      <div className="mt-1 flex flex-col divide-y divide-linea-fuerte rounded-[10px] border border-linea-fuerte px-3 ">
+      <div className="mt-1 flex flex-col divide-y divide-linea-fuerte rounded-control border border-linea-fuerte px-3 ">
         {WEEK_ORDER.map((day) => (
           <ScheduleRow
             key={day}

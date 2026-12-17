@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { ViewTransition, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { ViewTransition, useEffect, useMemo, useRef, useState } from "react";
+import { BasketItems } from "@/components/listas/BasketItems";
+import { ActionBar } from "@/components/comparar/ActionBar";
+import { PickerSlot } from "@/components/listas/PickerSlot";
+import { BasketSummary } from "@/components/listas/BasketSummary";
+import { RenameModal, ReferencePriceModal } from "@/components/listas/ListModals";
+import { ReferenceBudget } from "@/components/listas/ReferenceBudget";
 import { useComparison } from "@/components/listas/useComparison";
 import {
   addListItemAction,
@@ -13,13 +19,10 @@ import {
 } from "@/app/listas/actions";
 import { Changuito } from "@/components/auth/Changuito";
 import { ProductPicker } from "@/components/listas/ProductPicker";
-import { ArrowLeftIcon, ArrowRightIcon, BasketIcon, PencilIcon, TrashIcon, WalletIcon } from "@/components/ui/Icons";
-import { Field, ModalButtons } from "@/components/ui/Form";
+import { ArrowLeftIcon, ArrowRightIcon, PencilIcon } from "@/components/ui/Icons";
 import { Modal } from "@/components/ui/Modal";
-import { ProductThumb } from "@/components/ui/ProductThumb";
-import { QuantityStepper } from "@/components/ui/QuantityStepper";
-import { Toast, useToast } from "@/components/ui/Toast";
-import { formatPrice, formatRelativeDate, parsePrice, plural, validatePrice } from "@/lib/format";
+import { useToast } from "@/components/ui/Toast";
+import { formatPrice, formatRelativeDate, plural } from "@/lib/format";
 import type { BackendComparisonResult } from "@/lib/comparacion";
 import type { Product } from "@/lib/catalogo";
 import type { Category } from "@/lib/catalogo";
@@ -70,9 +73,11 @@ export function ListDetailView({
     }
     return merged;
   });
-  const [toast, showToast] = useToast();
+  const showToast = useToast();
   const [editing, setEditing] = useState<"name" | "price" | "clear" | null>(null);
   const [clearing, setClearing] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const actionsRef = useRef<HTMLDivElement>(null);
 
   // Cada refresco de comparación lleva un id: las respuestas viejas se descartan.
   const comparisonRequestId = useRef(0);
@@ -136,7 +141,7 @@ export function ListDetailView({
 
     const result = await addListItemAction(list.id, productId, 1);
     if (!result.ok) {
-      showToast(result.error);
+      showToast(result.error, "error");
       return;
     }
 
@@ -194,7 +199,7 @@ export function ListDetailView({
             items: prev.items.map((i) =>
               i.id === currentEntry.itemId ? { ...i, amount: currentEntry.confirmed } : i),
           }));
-          showToast(result.error);
+          showToast(result.error, "error");
           return;
         }
 
@@ -227,12 +232,30 @@ export function ListDetailView({
     const result = await deleteListItemAction(list.id, item.id);
     if (!result.ok) {
       setList((prev) => ({ ...prev, items: previousItems, itemsCount: previousItems.length }));
-      showToast(result.error);
+      showToast(result.error, "error");
       return;
     }
 
-    showToast(`${productById.get(productId)?.name ?? "Producto"} salió de la lista`);
+    showToast(`${productById.get(productId)?.name ?? "Producto"} salió de la lista`, "success", {
+      label: "Deshacer",
+      onClick: () => void restoreProduct(productId, item.amount),
+    });
     void refreshComparison(previousItems.length > 1);
+  }
+
+  async function restoreProduct(productId: string, amount: number) {
+    const result = await addListItemAction(list.id, productId, amount);
+    if (!result.ok) {
+      showToast(result.error, "error");
+      return;
+    }
+    const saved = result.data;
+    if (!saved) return;
+    setList((prev) => {
+      const items = [...prev.items.filter((i) => i.productId !== productId), saved];
+      return { ...prev, items, itemsCount: items.length, lastModifiedAt: new Date().toISOString() };
+    });
+    void refreshComparison(true);
   }
 
   async function clearList() {
@@ -244,7 +267,7 @@ export function ListDetailView({
 
     if (!result.ok) {
       setEditing(null);
-      showToast(result.error);
+      showToast(result.error, "error");
       return;
     }
 
@@ -254,9 +277,10 @@ export function ListDetailView({
     showToast("Lista vaciada");
   }
 
-  const reference = list.referencePrice;
-  const spent = estimate.cheapest?.total ?? 0;
-  const over = reference > 0 && spent > reference;
+  const basket = list.items.flatMap((item) => {
+    const product = productById.get(item.productId);
+    return product ? [{ product, amount: item.amount }] : [];
+  });
 
   return (
     <>
@@ -280,6 +304,7 @@ export function ListDetailView({
               {" · "}{plural(list.items.length, "producto", "productos")} · {plural(totalUnits, "artículo", "artículos")}
             </p>
           </div>
+          <div ref={actionsRef}>
           {list.items.length > 0 ? (
             <Link href={`/listas/${list.id}/comparar`} transitionTypes={["nav-forward"]}
               className="btn btn-primario btn-lg">
@@ -291,130 +316,44 @@ export function ListDetailView({
               Comparar precios <ArrowRightIcon size={18} />
             </span>
           )}
+          </div>
         </div>
       </div>
 
+      {list.items.length > 0 && (
+        <ActionBar anchor={actionsRef} productCount={list.items.length} href={`/listas/${list.id}/comparar`}
+          total={estimate.cheapest ? formatPrice(estimate.cheapest.total) : "Sin precios"} />
+      )}
+
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-5">
-          {/* Resumen */}
-          <section aria-label="Resumen de la lista"
-            className="appear relative overflow-hidden rounded-2xl bg-verde p-6 text-white [animation-delay:60ms]">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.12] [background-image:radial-gradient(circle_at_1px_1px,#fff_1px,transparent_0)] [background-size:18px_18px]" />
-            <div className="relative flex flex-col gap-5">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mostaza">Resumen del changuito</p>
-                  <p className="mt-2 flex items-baseline gap-2">
-                    <span className="font-titulo text-[40px] font-extrabold leading-none tabular-nums">{totalUnits}</span>
-                    <span className="text-sm text-white/75">artículos en {plural(list.items.length, "producto", "productos")}</span>
-                  </p>
-                </div>
-                <span className="grid size-11 place-items-center rounded-2xl bg-white/10 text-mostaza"><BasketIcon size={22} /></span>
-              </div>
+          <BasketSummary
+            label="Resumen de la lista"
+            kicker="Resumen del changuito"
+            units={totalUnits}
+            productCount={list.items.length}
+            total={estimate.cheapest ? formatPrice(estimate.cheapest.total) : "Sin precios"}
+            totalHint={estimate.cheapest ? `en ${estimate.cheapest.retail.name}` : "Agregá productos para estimar"}
+            savings={estimate.savings}
+            retailsCount={estimate.retailsCount}
+          >
+            <ReferenceBudget reference={list.referencePrice} spent={estimate.cheapest?.total ?? 0} onEdit={() => setEditing("price")} />
+          </BasketSummary>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-xl bg-white/[0.08] p-3.5">
-                  <p className="text-xs uppercase tracking-wide text-white/65">Mejor total estimado</p>
-                  <p className="mt-1 font-titulo text-xl font-extrabold tabular-nums">
-                    {estimate.cheapest ? formatPrice(estimate.cheapest.total) : "Sin precios"}
-                  </p>
-                  <p className="truncate text-xs text-white/70">
-                    {estimate.cheapest ? `en ${estimate.cheapest.retail.name}` : "Agregá productos para estimar"}
-                  </p>
-                </div>
-                <div className="rounded-xl bg-white/[0.08] p-3.5">
-                  <p className="text-xs uppercase tracking-wide text-white/65">Ahorro estimado</p>
-                  <p className="mt-1 font-titulo text-xl font-extrabold tabular-nums text-mostaza">{formatPrice(estimate.savings)}</p>
-                  <p className="text-xs text-white/70">comparando {plural(estimate.retailsCount, "comercio", "comercios")}</p>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-3 rounded-xl border border-white/15 bg-white/[0.05] p-3.5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <span className="grid size-9 place-items-center rounded-lg bg-white/10 text-mostaza"><WalletIcon size={18} /></span>
-                    <div>
-                      <p className="text-xs uppercase tracking-wide text-white/65">Precio de referencia</p>
-                      <p className="text-sm font-semibold tabular-nums">{formatPrice(reference)}</p>
-                    </div>
-                  </div>
-                  <button type="button" onClick={() => setEditing("price")}
-                    className="flex h-10 items-center gap-1.5 rounded-lg border border-white/25 px-3 text-xs font-semibold text-white hover-sobre-marca">
-                    <PencilIcon size={14} /> Editar
-                  </button>
-                </div>
-                {reference > 0 && spent > 0 && (
-                  <div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-white/15">
-                      <div className={`bar-grow h-full rounded-full ${over ? "bg-naranja" : "bg-mostaza"}`}
-                        style={{ width: `${Math.min(100, (spent / reference) * 100)}%` }} />
-                    </div>
-                    <p className="mt-1.5 text-xs text-white/80">
-                      {over ? `Te pasás ${formatPrice(spent - reference)} de tu referencia` : `Te quedan ${formatPrice(reference - spent)} de margen`}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </section>
-
-          {/* Productos */}
-          <section aria-labelledby="productos-titulo" className="appear tarjeta overflow-hidden p-0 [animation-delay:120ms]">
-            <div className="flex items-center justify-between gap-3 border-b border-linea-fuerte px-4 py-3.5">
-              <h2 id="productos-titulo" className="flex items-center gap-2 font-titulo text-base font-extrabold">
-                Productos en la lista
-                <span className="rounded-full bg-hundido px-2 py-0.5 text-xs font-semibold text-tinta-suave">{list.items.length}</span>
-              </h2>
-              {list.items.length > 0 && (
-                <button type="button" onClick={() => setEditing("clear")}
-                  className="flex h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-tinta-suave hover:text-alerta">
-                  <TrashIcon size={15} /> Vaciar lista
-                </button>
-              )}
-            </div>
-
-            {list.items.length === 0 ? (
-              <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
-                <Changuito state="idle" className="h-auto w-28" />
-                <p className="font-bold">Tu changuito está vacío</p>
-                <p className="text-sm text-tinta-suave">Buscá productos en el panel y después compará precios.</p>
-              </div>
-            ) : (
-              <ul>
-                {list.items.map((item) => {
-                  const product = productById.get(item.productId);
-                  if (!product) return null;
-                  const price = best[product.id];
-                  return (
-                    <li key={item.id} className="row-in group flex flex-wrap items-center gap-3 border-b border-linea-fuerte/70 px-4 py-3 last:border-0 hover:bg-hundido/40 sm:flex-nowrap sm:gap-4">
-                      <ProductThumb product={product} />
-                      <div className="min-w-0 flex-1 basis-[calc(100%-4.5rem)] sm:basis-auto">
-                        <p className="truncate text-sm font-semibold">{product.name}</p>
-                        <p className="truncate text-xs text-tinta-suave">{product.brand} · {product.unitOfMeasurement}</p>
-                        <p className="mt-0.5 text-xs text-marca sm:hidden">{price ? `desde ${formatPrice(price)}` : "Sin precio"}</p>
-                      </div>
-                      <div className="hidden w-24 text-right sm:block">
-                        <p className="text-sm font-medium tabular-nums">{price ? formatPrice(price) : "—"}</p>
-                        <p className="text-kicker text-tinta-suave">mejor precio</p>
-                      </div>
-                      <div className="ml-15 sm:ml-0"><QuantityStepper value={item.amount} onChange={(v) => changeAmount(product.id, v)} label={`Cantidad de ${product.name}`} /></div>
-                      <div className="ml-auto text-right sm:ml-0 sm:w-24">
-                        <p className="text-sm font-bold tabular-nums">{price ? formatPrice(price * item.amount) : "—"}</p>
-                        <p className="text-kicker text-tinta-suave">subtotal</p>
-                      </div>
-                      <button type="button" onClick={() => removeProduct(product.id)} aria-label={`Quitar ${product.name}`}
-                        className="btn btn-fantasma size-10 p-0 text-alerta hover:!bg-hundido md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
-                        <TrashIcon size={17} />
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
+          <BasketItems
+            title="Productos en la lista"
+            titleId="productos-titulo"
+            emptyHint="Buscá productos en el panel y después compará precios."
+            entries={basket}
+            best={best}
+            onAmountChange={changeAmount}
+            onRemove={removeProduct}
+            onClear={() => setEditing("clear")}
+            onAdd={() => setAdding(true)}
+          />
         </div>
 
-        <div className="flex flex-col gap-4 lg:sticky lg:top-6">
+        <PickerSlot open={adding} onOpenChange={setAdding}>
           <ProductPicker
             initialProducts={initialProducts}
             totalProducts={totalProducts}
@@ -429,7 +368,7 @@ export function ListDetailView({
             <strong className="block text-sm text-marca">Tip de Changuito</strong>
             El &quot;mejor precio&quot; es el más bajo publicado entre todos los comercios. En la comparación ves el total en cada uno.
           </p>
-        </div>
+        </PickerSlot>
       </div>
 
       <RenameModal open={editing === "name"} current={list.nameList} onClose={() => setEditing(null)}
@@ -468,88 +407,6 @@ export function ListDetailView({
         </div>
       </Modal>
 
-      <Toast message={toast} />
     </>
-  );
-}
-
-function RenameModal({ open, current, onClose, onSave }: {
-  open: boolean; current: string; onClose: () => void; onSave: (name: string) => Promise<string | null>;
-}) {
-  const ids = useId();
-  const [value, setValue] = useState(current);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
-  const [wasOpen, setWasOpen] = useState(open);
-  if (open !== wasOpen) {
-    setWasOpen(open);
-    if (open) { setValue(current); setError(null); setPending(false); }
-  }
-
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    if (pending) return;
-    const name = value.trim();
-    if (!name) return setError("Ingresá un nombre.");
-    if (name.length > 100) return setError("Máximo 100 caracteres.");
-    setPending(true);
-    const err = await onSave(name);
-    setPending(false);
-    if (err) setError(err);
-  }
-
-  return (
-    <Modal open={open} onClose={onClose} labelledBy={`${ids}-titulo`}>
-      <h2 id={`${ids}-titulo`} className="font-titulo text-[22px] font-extrabold">Nombre de la lista</h2>
-      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        <Field id={`${ids}-nombre`} label="Nombre" error={error}>
-          <input id={`${ids}-nombre`} value={value} maxLength={100} autoFocus
-            onChange={(e) => { setValue(e.target.value); setError(null); }}
-            aria-invalid={!!error || undefined} aria-describedby={error ? `${ids}-nombre-error` : undefined}
-            className="input h-12 rounded-xl px-3.5" />
-        </Field>
-        <ModalButtons onCancel={onClose} submitLabel={pending ? "Guardando…" : "Guardar"} pending={pending} />
-      </form>
-    </Modal>
-  );
-}
-
-function ReferencePriceModal({ open, current, onClose, onSave }: {
-  open: boolean; current: number; onClose: () => void; onSave: (price: number) => Promise<string | null>;
-}) {
-  const ids = useId();
-  const [value, setValue] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
-  const [wasOpen, setWasOpen] = useState(open);
-  if (open !== wasOpen) {
-    setWasOpen(open);
-    if (open) { setValue(String(current)); setError(null); setPending(false); }
-  }
-
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    if (pending) return;
-    const parsed = validatePrice(value, { allowZero: true, requiredMessage: "Ingresá un precio de referencia." });
-    if (parsed.error || parsed.value === null) return setError(parsed.error ?? "Ingresá un precio de referencia.");
-    setPending(true);
-    const err = await onSave(parsed.value);
-    setPending(false);
-    if (err) setError(err);
-  }
-
-  return (
-    <Modal open={open} onClose={onClose} labelledBy={`${ids}-titulo`}>
-      <h2 id={`${ids}-titulo`} className="font-titulo text-[22px] font-extrabold">Precio de referencia</h2>
-      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        <Field id={`${ids}-precio`} label="Monto en pesos" error={error} hint="Cuánto esperás gastar. Te sirve para comparar.">
-          <input id={`${ids}-precio`} value={value} inputMode="decimal" autoFocus placeholder="$ 0"
-            onChange={(e) => { setValue(e.target.value); setError(null); }}
-            aria-invalid={!!error || undefined} aria-describedby={error ? `${ids}-precio-error` : `${ids}-precio-ayuda`}
-            className="input h-12 rounded-xl px-3.5" />
-        </Field>
-        <ModalButtons onCancel={onClose} submitLabel={pending ? "Guardando…" : "Guardar"} pending={pending} />
-      </form>
-    </Modal>
   );
 }

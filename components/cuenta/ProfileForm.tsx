@@ -5,7 +5,7 @@ import { updateProfileAction } from "@/app/mi-cuenta/actions";
 import type { ProfileField, ProfileState } from "@/lib/definitions";
 
 export const inputClass =
-  "input h-12 rounded-xl px-3.5";
+  "input h-12 rounded-control px-3.5";
 
 /** Datos personales: nombre, apellido y correo. */
 export default function ProfileForm({ initial }: { initial: ProfileState["values"] }) {

@@ -7,7 +7,7 @@ import { distanceKm, hasValidCoords, retailCoords, type Retail } from "./comerci
 import type { ShoppingListItem } from "./listas";
 
 export const DEFAULT_RADIUS_KM = 10;
-export const RADIUS_OPTIONS: readonly (number | null)[] = [5, 10, 25, null];
+export const MAX_RADIUS_KM = 15;
 
 export type BackendComparisonItem = {
   productId: string;
@@ -103,6 +103,9 @@ export function fromBackendComparison(
   const prices: Price[] = [];
 
   const rows = result.retails.map((dto) => {
+    // Un precio en $0 es un dato roto: cuenta como producto sin precio.
+    const priced = dto.items.filter((item) => Number(item.unitPrice) > 0);
+    const unpriced = dto.items.filter((item) => !(Number(item.unitPrice) > 0));
     const existingRetail = retailById.get(dto.retailId);
     const retail: Retail = existingRetail ?? {
       id: dto.retailId,
@@ -121,7 +124,7 @@ export function fromBackendComparison(
     };
 
     let updatedAt: string | null = null;
-    for (const item of dto.items) {
+    for (const item of priced) {
       if (!updatedAt || item.priceDate > updatedAt) updatedAt = item.priceDate;
       prices.push({
         id: item.priceId ?? "",
@@ -134,7 +137,7 @@ export function fromBackendComparison(
       });
     }
 
-    const missing: Product[] = dto.missing.map((m) =>
+    const missing: Product[] = [...dto.missing, ...unpriced].map((m) =>
       productById.get(m.productId) ?? {
         id: m.productId,
         name: m.productName,
@@ -148,7 +151,7 @@ export function fromBackendComparison(
     return {
       retail,
       total: Number(dto.total),
-      availableCount: dto.foundProducts,
+      availableCount: dto.foundProducts - unpriced.length,
       totalCount: dto.totalProducts,
       missing,
       updatedAt,

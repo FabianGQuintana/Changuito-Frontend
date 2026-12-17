@@ -8,11 +8,8 @@ export default function NotFound() {
       <p className="max-w-md text-tinta-suave">
         Puede que la dirección esté mal escrita o que la página ya no exista.
       </p>
-      <Link
-        href="/listas"
-        className="btn btn-primario btn-lg"
-      >
-        Volver a mis listas
+      <Link href="/" className="btn btn-primario btn-lg">
+        Ir al inicio
       </Link>
     </main>
   );

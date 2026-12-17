@@ -1,14 +1,13 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, type FocusEvent } from "react";
-import { useRouter } from "next/navigation";
 import { registerAction } from "@/app/(auth)/register/actions";
 import { initialRegisterState, type RegisterField } from "@/lib/definitions";
 import type { ChanguitoState } from "./Changuito";
 import { EyeIcon } from "@/components/ui/Icons";
 
 const inputClass =
-  "input h-12 rounded-xl px-3.5";
+  "input h-12 rounded-control px-3.5";
 
 // Tiempo para que se vea la celebración de Changuito antes de cambiar de pantalla
 const CELEBRATION_MS = 1100;
@@ -17,7 +16,6 @@ export default function RegisterForm({ onMascotChange }: { onMascotChange?: (sta
   const [showPassword, setShowPassword] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
   const passwordRef = useRef<HTMLInputElement>(null);
-  const router = useRouter();
   const [state, formAction, isPending] = useActionState(registerAction, initialRegisterState);
 
   const mascotState: ChanguitoState = state.ok
@@ -36,9 +34,9 @@ export default function RegisterForm({ onMascotChange }: { onMascotChange?: (sta
 
   useEffect(() => {
     if (!state.ok || !state.redirectTo) return;
-    const timer = setTimeout(() => router.replace(state.redirectTo!), CELEBRATION_MS);
+    const timer = setTimeout(() => window.location.replace(state.redirectTo!), CELEBRATION_MS);
     return () => clearTimeout(timer);
-  }, [state, router]);
+  }, [state]);
 
   const fieldError = (field: RegisterField) =>
     state.errors[field] ? (
@@ -86,7 +84,7 @@ export default function RegisterForm({ onMascotChange }: { onMascotChange?: (sta
             }}
             onMouseDown={(e) => e.preventDefault()}
             aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-            className="absolute right-0.5 top-0.5 flex h-11 w-11 items-center justify-center rounded-lg hover:bg-hundido">
+            className="absolute right-0.5 top-0.5 flex h-11 w-11 items-center justify-center rounded-control hover:bg-hundido">
             <EyeIcon size={20} className="text-marca" />
           </button>
         </div>
