@@ -3,7 +3,7 @@
 
 export const ADMIN_PAGE_SIZE = 15;
 
-/** Zona horaria de Corrientes: así se muestran las fechas aunque el servidor corra en UTC. */
+/** Zona horaria de Argentina (todo el país usa la misma): así se muestran las fechas aunque el servidor corra en UTC. */
 const TIME_ZONE = "America/Argentina/Buenos_Aires";
 
 // ---------- Estados de formularios y acciones ----------
@@ -179,7 +179,7 @@ export function formatMonthYear(iso: string): string {
   return new Intl.DateTimeFormat("es-AR", { timeZone: TIME_ZONE, month: "short", year: "numeric" }).format(parseApiDate(iso));
 }
 
-/** Día de la semana de hoy (0 = domingo) en Corrientes. */
+/** Día de la semana de hoy (0 = domingo) en Argentina. */
 export function todayWeekday(): number {
   const name = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, weekday: "short" }).format(new Date());
   return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(name);

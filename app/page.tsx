@@ -15,13 +15,14 @@ import {
   TrendDownIcon,
 } from "@/components/ui/Icons";
 import { getCategories, getProductsCount } from "@/lib/catalogo.server";
+import { COVERAGE } from "@/lib/comercios";
 import { getRetails } from "@/lib/comercios.server";
 import { getOptionalUser } from "@/lib/user";
 
 export const metadata: Metadata = {
-  title: "Changuito · Compará precios de supermercados en Corrientes",
+  title: "Changuito · Compará precios de supermercados",
   description:
-    "Armá tu lista de compras, compará precios entre supermercados de Corrientes y encontrá el comercio más cercano.",
+    "Armá tu lista de compras, compará precios entre supermercados y encontrá el comercio más cercano.",
 };
 
 // Etiquetas que flotan alrededor del changuito del hero: dicen qué hace la app, sin números inventados
@@ -48,14 +49,14 @@ export default function HomePage() {
         <div className="relative mx-auto grid w-full max-w-[1160px] grid-cols-1 items-center gap-10 lg:max-w-[1440px] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
           <div className="flex flex-col items-start gap-5 lg:gap-[clamp(1.25rem,2.6svh,2rem)]">
             <span className="inline-flex w-fit items-center gap-2 rounded-full border border-linea bg-papel py-1 pl-1 pr-3 text-[13px] font-medium text-tinta-suave lg:text-base">
-              <span className="rounded-full bg-tinte-marca px-2 py-0.5 text-xs font-bold text-marca lg:px-2.5 lg:text-sm">Corrientes</span>
-              Comparador de precios de supermercados
+              <span className="rounded-full bg-tinte-marca px-2 py-0.5 whitespace-nowrap text-xs font-bold text-marca lg:px-2.5 lg:text-sm">Hoy en {COVERAGE.name}</span>
+              <span>Comparador de precios<span className="max-sm:hidden"> de supermercados</span></span>
             </span>
             <h1 className="font-titulo text-[44px] font-extrabold leading-[1.02] sm:text-7xl lg:text-[clamp(4rem,min(7.2vw,12.5svh),8rem)] lg:leading-[0.98]" style={{ letterSpacing: "-0.03em" }}>
               Armá tu lista.<br />Compará. <br className="hidden lg:block" /><span className="text-marca">Ahorrá.</span>
             </h1>
             <p className="max-w-md text-base leading-relaxed text-tinta-suave sm:text-lg lg:max-w-xl lg:text-[clamp(1.125rem,1.5vw,1.5rem)]">
-              Descubrí en qué supermercado de Corrientes te sale más barata tu compra completa,
+              Descubrí en qué supermercado te sale más barata tu compra completa,
               antes de salir de casa.
             </p>
 
@@ -115,7 +116,7 @@ export default function HomePage() {
             ¿Lista la próxima compra?
           </h2>
           <p className="mx-auto mt-3 max-w-md text-crema/80 sm:text-lg">
-            Armá tu changuito, compará entre los supermercados de Corrientes y elegí dónde te conviene hoy.
+            Armá tu changuito, compará entre los supermercados cerca tuyo y elegí dónde te conviene hoy.
           </p>
           <div className="mt-8 flex justify-center">
             <Link href="/comparar" className="btn btn-acento btn-cta btn-lg">
@@ -166,7 +167,7 @@ async function LiveStats() {
       getCategories(),
     ]);
     stats = [
-      { label: "comercios de Corrientes", value: retails.length },
+      { label: "comercios con precios", value: retails.length },
       { label: "productos en el catálogo", value: productsTotal },
       { label: "categorías para buscar", value: categories.length },
     ];

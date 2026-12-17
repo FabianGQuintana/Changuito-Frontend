@@ -591,3 +591,7 @@ Orden por columna en la URL (`?sort=…&dir=desc`): ascendente → descendente �
 ### Carga diferida
 
 Lo que aparece recién al interactuar se descarga en ese momento: `Sheet` (panel en `SheetPanel.tsx`), la búsqueda global, los toasts y los resultados del comparador rápido. Presupuesto: +25 KB gz por ruta.
+
+### Cobertura
+
+La app habla de supermercados en general, no de una ciudad. La zona con precios cargados vive en `COVERAGE` (`lib/comercios.ts`): su nombre aparece en la etiqueta "Hoy en …" del Hero y en "Distancias desde el centro de …", y su centro es el punto de partida sin ubicación del usuario. Si el usuario está a más de 50 km del comercio más cercano, el mapa avisa que todavía no hay comercios cerca. Sumar zonas depende del backend (filtro `Import:Sepa:Provinces`) y de cargar precios por zona en vez de todos juntos.

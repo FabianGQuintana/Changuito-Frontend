@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { ApiError, apiFetch, getToken } from "./api";
 import type { Category, CustomCategory, Price, Product } from "./catalogo";
-import { CORRIENTES_CENTER, distanceKm, hasValidCoords, retailCoords } from "./comercios";
+import { DEFAULT_ORIGIN, distanceKm, hasValidCoords, retailCoords } from "./comercios";
 import { getRetails } from "./comercios.server";
 import { DEFAULT_RADIUS_KM } from "./comparacion";
 
@@ -190,7 +190,7 @@ async function fetchBestPrices(): Promise<BestPricesCache> {
   // Mismo criterio que el comparador: comercios con coordenadas dentro del radio por defecto
   const nearby = new Set(
     retails
-      .filter((r) => hasValidCoords(r) && distanceKm(CORRIENTES_CENTER, retailCoords(r)) <= DEFAULT_RADIUS_KM)
+      .filter((r) => hasValidCoords(r) && distanceKm(DEFAULT_ORIGIN, retailCoords(r)) <= DEFAULT_RADIUS_KM)
       .map((r) => r.id),
   );
   const useAll = nearby.size === 0;

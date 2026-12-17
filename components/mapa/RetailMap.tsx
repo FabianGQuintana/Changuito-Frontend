@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Coords } from "@/hooks/useGeolocation";
-import { CORRIENTES_CENTER, hasValidCoords, retailAddress, retailCoords, type Retail } from "@/lib/comercios";
+import { DEFAULT_ORIGIN, hasValidCoords, retailAddress, retailCoords, type Retail } from "@/lib/comercios";
 import { formatDistance } from "@/lib/format";
 
 // Mapa con Leaflet + OpenStreetMap. Se importa con next/dynamic (ssr: false) desde MapView.
@@ -46,7 +46,7 @@ export default function RetailMap({ retails, distances, selectedId, onSelect, us
   useEffect(() => {
     if (!containerRef.current) return;
     const map = L.map(containerRef.current, { zoomControl: false, scrollWheelZoom: true })
-      .setView([CORRIENTES_CENTER.lat, CORRIENTES_CENTER.lng], 13);
+      .setView([DEFAULT_ORIGIN.lat, DEFAULT_ORIGIN.lng], 13);
     L.control.zoom({ position: "topright", zoomInTitle: "Acercar", zoomOutTitle: "Alejar" }).addTo(map);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -110,7 +110,7 @@ export default function RetailMap({ retails, distances, selectedId, onSelect, us
 
   return (
     <div className="relative size-full">
-      <div ref={containerRef} className="size-full" role="application" aria-label="Mapa de supermercados de Corrientes" />
+      <div ref={containerRef} className="size-full" role="application" aria-label="Mapa de supermercados" />
       <div className="pointer-events-none absolute left-2 top-2 z-[400] flex max-w-[calc(100%-4.5rem)] items-center gap-2 whitespace-nowrap rounded-full sm:left-3 sm:top-3 border border-linea-fuerte bg-papel/95 px-3 py-1.5 text-kicker text-tinta-suave shadow-sm">
         <span className="size-2.5 rounded-full bg-naranja" /> {user ? "Tu ubicación" : "Centro"}
         <span className="ml-1 size-2.5 rounded-[3px] bg-verde" /> Supermercados

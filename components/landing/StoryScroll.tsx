@@ -38,7 +38,7 @@ const CHAPTERS: { stop: string; kicker: string; title: string; text: string; fac
     kicker: "Ubicá",
     title: "El que más te conviene, también en el mapa.",
     text: "Mirá dónde queda cada comercio, si está abierto ahora y a qué distancia lo tenés.",
-    facts: [[MapPinIcon, "Comercios de Corrientes"], [ClockIcon, "Horarios y “solo abiertos”"], [StoreIcon, "Filtro por cadena"]],
+    facts: [[MapPinIcon, "Comercios cerca tuyo"], [ClockIcon, "Horarios y “solo abiertos”"], [StoreIcon, "Filtro por cadena"]],
   },
   {
     stop: "Ahorro",

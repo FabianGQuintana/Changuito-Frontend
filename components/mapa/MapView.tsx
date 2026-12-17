@@ -12,7 +12,7 @@ import { useMediaQuery } from "@/components/ui/useIsDesktop";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { useNow } from "@/hooks/useNow";
 import {
-  CORRIENTES_CENTER, directionsUrl, distanceKm, retailAddress, retailCoords, retailStatus, scheduleRows, type Retail,
+  COVERAGE, DEFAULT_ORIGIN, directionsUrl, distanceKm, retailAddress, retailCoords, retailStatus, scheduleRows, type Retail,
 } from "@/lib/comercios";
 import { formatDistance } from "@/lib/format";
 
@@ -21,6 +21,9 @@ const RetailMap = dynamic(() => import("@/components/mapa/RetailMap"), {
   ssr: false,
   loading: () => <div className="esqueleto grid size-full place-items-center text-sm text-tinta-suave">Cargando mapa…</div>,
 });
+
+/** A partir de esta distancia al comercio más cercano, el usuario está fuera de la zona con datos. */
+const FAR_KM = 50;
 
 const OPEN_OPTIONS = [{ value: "todos", label: "Todos" }, { value: "abiertos", label: "Abiertos ahora" }] as const;
 
@@ -44,7 +47,7 @@ export function MapView({ retails }: { retails: Retail[] }) {
     return Array.from(unique).sort((a, b) => a.localeCompare(b, "es"));
   }, [retails]);
 
-  const origin = geo.coords ?? CORRIENTES_CENTER;
+  const origin = geo.coords ?? DEFAULT_ORIGIN;
   const distances = useMemo(
     () => Object.fromEntries(retails.map((r) => [keyOf(r), distanceKm(origin, retailCoords(r))])),
     [retails, origin],
@@ -68,6 +71,9 @@ export function MapView({ retails }: { retails: Retail[] }) {
 
   const selected = visible.find((r) => keyOf(r) === selectedKey) ?? retails.find((r) => keyOf(r) === selectedKey) ?? null;
   const granted = geo.status === "granted";
+  // Fuera de la zona con datos: decirlo en vez de mostrar comercios a cientos de km como "cercanos".
+  const nearest = Math.min(...Object.values(distances));
+  const outsideCoverage = granted && retails.length > 0 && nearest > FAR_KM;
   // Se conserva el último elegido para que la hoja no se vacíe mientras se cierra.
   const [shown, setShown] = useState(selected);
   if (selected && selected !== shown) setShown(selected);
@@ -79,7 +85,7 @@ export function MapView({ retails }: { retails: Retail[] }) {
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <h2 id="cercanos-titulo" className="font-titulo text-base font-extrabold">Supermercados cercanos</h2>
-            <p className="text-xs text-tinta-suave">{granted ? "Ordenados por distancia a tu ubicación" : "Distancias desde el centro de Corrientes"}</p>
+            <p className="text-xs text-tinta-suave">{granted ? "Ordenados por distancia a tu ubicación" : `Distancias desde el centro de ${COVERAGE.name}`}</p>
           </div>
           <span className="rounded-full bg-hundido px-2.5 py-0.5 text-xs font-bold" aria-label={`${visible.length} comercios`}>{visible.length}</span>
         </div>
@@ -109,6 +115,11 @@ export function MapView({ retails }: { retails: Retail[] }) {
           </button>
         </div>
         {geo.message && <p role="status" className="mt-2 rounded-control bg-tinte-acento px-3 py-2 text-xs">{geo.message}</p>}
+        {outsideCoverage && (
+          <p role="status" className="mt-2 rounded-control bg-tinte-acento px-3 py-2 text-xs">
+            Todavía no tenemos comercios cerca tuyo. Por ahora hay precios de {COVERAGE.name}; pronto sumamos más zonas.
+          </p>
+        )}
 
         {chains.length > 0 && (
           <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="Filtrar por cadena">

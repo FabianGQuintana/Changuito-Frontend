@@ -42,8 +42,14 @@ export type Review = {
   createdAt: string;
 };
 
-/** Centro de Corrientes: se usa cuando no tenemos la ubicación del usuario. */
-export const CORRIENTES_CENTER = { lat: -27.4692, lng: -58.8306 };
+/**
+ * Zona con precios cargados. La app sirve para cualquier lugar del país, pero hoy la importación
+ * de SEPA del backend trae solo Corrientes. Al sumar zonas, esto es lo que cambia en el front.
+ */
+export const COVERAGE = { name: "Corrientes", center: { lat: -27.4692, lng: -58.8306 } } as const;
+
+/** Punto de partida para distancias y el mapa cuando no tenemos la ubicación del usuario. */
+export const DEFAULT_ORIGIN = COVERAGE.center;
 
 /** Normaliza TimeOnly de .NET ("08:00:00") a "08:00". */
 export function formatScheduleTime(time: string): string {
@@ -62,7 +68,7 @@ export function hasValidCoords(retail: Retail): boolean {
 }
 
 export function retailCoords(retail: Retail) {
-  if (!hasValidCoords(retail)) return CORRIENTES_CENTER;
+  if (!hasValidCoords(retail)) return DEFAULT_ORIGIN;
   return { lat: Number(retail.address.latitude), lng: Number(retail.address.longitude) };
 }
 

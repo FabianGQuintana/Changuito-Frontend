@@ -2,6 +2,7 @@
 
 import { LocateIcon } from "@/components/ui/Icons";
 import { Slider } from "@/components/ui/Slider";
+import { COVERAGE } from "@/lib/comercios";
 import { DEFAULT_RADIUS_KM, MAX_RADIUS_KM } from "@/lib/comparacion";
 
 export function RadiusFilterBar({
@@ -36,13 +37,13 @@ export function RadiusFilterBar({
       <Slider label="Radio de búsqueda" value={radiusKm ?? MAX_RADIUS_KM} onValueChange={onRadiusChange}
         min={1} max={MAX_RADIUS_KM} marks={[1, 5, DEFAULT_RADIUS_KM, MAX_RADIUS_KM]}
         formatMark={(km) => `${km} km`}
-        format={(km) => (everywhere && km === MAX_RADIUS_KM ? "Toda la provincia" : `${km} km`)} />
+        format={(km) => (everywhere && km === MAX_RADIUS_KM ? "Sin límite" : `${km} km`)} />
       </div>
 
       <div className="flex shrink-0 flex-wrap gap-2">
         <button type="button" aria-pressed={everywhere} onClick={() => onRadiusChange(everywhere ? DEFAULT_RADIUS_KM : null)}
           className={chip(everywhere)}>
-          Toda la provincia
+          Sin límite
         </button>
         <button type="button" onClick={onRequestLocation} disabled={requestingLocation}
           className={`${chip(usingUserLocation)} disabled:cursor-wait disabled:opacity-70`}>
@@ -53,7 +54,7 @@ export function RadiusFilterBar({
       </div>
 
       <p className="text-xs text-tinta-suave">
-        {usingUserLocation ? "Distancias calculadas desde tu ubicación actual." : "Distancias calculadas desde el centro de Corrientes."}
+        {usingUserLocation ? "Distancias calculadas desde tu ubicación actual." : `Distancias calculadas desde el centro de ${COVERAGE.name}.`}
         {radiusKm !== null && (
           <>
             {" "}Mostrando <strong className="text-tinta">{shownCount}</strong>{" "}

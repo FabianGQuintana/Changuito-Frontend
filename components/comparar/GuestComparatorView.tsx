@@ -25,7 +25,7 @@ import { useStatusIsland } from "@/components/ui/StatusIsland";
 import { useToast } from "@/components/ui/Toast";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { bestPrices, type Category, type Product } from "@/lib/catalogo";
-import { CORRIENTES_CENTER, type Retail } from "@/lib/comercios";
+import { DEFAULT_ORIGIN, type Retail } from "@/lib/comercios";
 import {
   DEFAULT_RADIUS_KM,
   filterComparisonsByRadius,
@@ -105,7 +105,7 @@ export function GuestComparatorView({
   const activeComparison = entries.length === 0 ? null : comparison;
   const activeComparing = entries.length > 0 && comparing;
 
-  const origin = geo.coords ?? CORRIENTES_CENTER;
+  const origin = geo.coords ?? DEFAULT_ORIGIN;
   const items: ShoppingListItem[] = useMemo(
     () => entries.map((e) => ({ id: e.product.id, productId: e.product.id, amount: e.amount })),
     [entries],
@@ -190,7 +190,7 @@ export function GuestComparatorView({
             </h1>
             <p className="mt-1 text-sm text-tinta-suave">
               {entries.length === 0
-                ? "Elegí productos del catálogo real de Corrientes para ver en qué supermercado te conviene comprar."
+                ? "Elegí productos del catálogo real para ver en qué supermercado te conviene comprar."
                 : `${plural(entries.length, "producto", "productos")} · ${plural(totalUnits, "artículo", "artículos")} · ${plural(retails.length, "comercio", "comercios")}`}
             </p>
           </div>
@@ -336,7 +336,7 @@ export function GuestComparatorView({
                 onClick={() => setRadiusKm(null)}
                 className="btn btn-primario btn-sm"
               >
-                Ver toda la provincia
+                Ver sin límite de distancia
               </button>
             </div>
           ) : (
