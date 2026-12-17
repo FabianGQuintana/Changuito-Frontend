@@ -63,7 +63,7 @@ export function ComparisonResults({
         products={products}
         onReport={handleReport}
       />
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-linea-fuerte bg-papel px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-linea-fuerte bg-papel px-4 py-3">
         <p className="text-sm text-tinta-suave">El total de cada comercio suma solo los productos que tienen precio.</p>
         <Link href="/mapa" className="flex h-10 items-center gap-1.5 text-sm font-semibold text-marca hover:underline">
           <MapPinIcon size={16} /> Ver comercios en el mapa

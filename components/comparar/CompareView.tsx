@@ -8,7 +8,7 @@ import { RadiusFilterBar } from "@/components/comparar/RadiusFilterBar";
 import { ReportPriceModal, type ReportTarget } from "@/components/comparar/ReportPriceModal";
 import { RetailCard } from "@/components/comparar/RetailCard";
 import { AlertIcon, ArrowLeftIcon, ArrowRightIcon, MapPinIcon, PlusIcon, TrendDownIcon } from "@/components/ui/Icons";
-import { Toast, useToast } from "@/components/ui/Toast";
+import { useToast } from "@/components/ui/Toast";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import type { Product } from "@/lib/catalogo";
 import { CORRIENTES_CENTER, type Retail } from "@/lib/comercios";
@@ -33,7 +33,7 @@ export function CompareView({ list, comparison, products, retails }: {
   const [mode, setMode] = useState<Mode>("comercio");
   const [radiusKm, setRadiusKm] = useState<number | null>(DEFAULT_RADIUS_KM);
   const [report, setReport] = useState<ReportTarget | null>(null);
-  const [toast, showToast] = useToast();
+  const showToast = useToast();
 
   const origin = geo.coords ?? CORRIENTES_CENTER;
   const { comparisons: allComparisons, prices, warnings } = useMemo(
@@ -88,10 +88,10 @@ export function CompareView({ list, comparison, products, retails }: {
               <span suppressHydrationWarning>{formatRelativeDate(list.lastModifiedAt)}</span>
             </p>
           </div>
-          <div role="tablist" aria-label="Tipo de comparación" className="flex rounded-xl border border-linea-fuerte bg-papel p-1">
+          <div role="tablist" aria-label="Tipo de comparación" className="flex rounded-control border border-linea-fuerte bg-papel p-1">
             {([["comercio", "Por comercio"], ["producto", "Producto por producto"]] as const).map(([value, label]) => (
               <button key={value} type="button" role="tab" aria-selected={mode === value} onClick={() => setMode(value)}
-                className={`h-10 rounded-lg px-3.5 text-sm font-semibold transition-colors ${mode === value ? "bg-tinte-marca text-marca" : "text-tinta-suave hover:text-marca"}`}>
+                className={`h-10 rounded-control px-3.5 text-sm font-semibold transition-colors ${mode === value ? "bg-tinte-marca text-marca" : "text-tinta-suave hover:text-marca"}`}>
                 {label}
               </button>
             ))}
@@ -115,7 +115,7 @@ export function CompareView({ list, comparison, products, retails }: {
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.12] [background-image:radial-gradient(circle_at_1px_1px,#fff_1px,transparent_0)] [background-size:18px_18px]" />
           <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-mostaza text-verde-oscuro"><TrendDownIcon size={22} /></span>
+              <span className="grid size-11 shrink-0 place-items-center rounded-control bg-mostaza text-verde-oscuro"><TrendDownIcon size={22} /></span>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mostaza">
                   {partial ? "Mejor opción con los precios disponibles" : "Mejor opción"}
@@ -135,7 +135,7 @@ export function CompareView({ list, comparison, products, retails }: {
                 <p className="text-xs text-white/70">total estimado</p>
               </div>
               <Link href={`/comercios/${cheapest.retail.id}`}
-                className="flex h-10 items-center gap-1.5 rounded-lg border border-white/30 px-3 text-xs font-semibold hover-sobre-marca">
+                className="flex h-10 items-center gap-1.5 rounded-control border border-white/30 px-3 text-xs font-semibold hover-sobre-marca">
                 Ver comercio <ArrowRightIcon size={14} />
               </Link>
             </div>
@@ -184,7 +184,7 @@ export function CompareView({ list, comparison, products, retails }: {
       ) : (
         <div key="producto" role="tabpanel" aria-label="Producto por producto" className="appear flex flex-col gap-4">
           <PriceMatrix items={list.items} retails={comparisons.map((c) => c.retail)} prices={prices} products={products} onReport={setReport} />
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-linea-fuerte bg-papel px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-linea-fuerte bg-papel px-4 py-3">
             <p className="text-sm text-tinta-suave">El total de cada comercio suma solo los productos que tienen precio.</p>
             <Link href="/mapa" className="flex h-10 items-center gap-1.5 text-sm font-semibold text-marca hover:underline">
               <MapPinIcon size={16} /> Ver comercios en el mapa
@@ -197,7 +197,6 @@ export function CompareView({ list, comparison, products, retails }: {
 
       <ReportPriceModal target={report} onClose={() => setReport(null)}
         onSent={() => { setReport(null); showToast("¡Gracias! Tu reporte quedó pendiente de revisión"); }} />
-      <Toast message={toast} />
     </>
   );
 }

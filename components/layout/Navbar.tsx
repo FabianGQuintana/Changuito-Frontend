@@ -153,7 +153,7 @@ function UserMenu({ pathname }: { pathname: string }) {
 
       {open && (
         <div id={menuId} role="menu" aria-label="Cuenta"
-          className="vidrio-denso absolute right-0 top-full z-50 mt-2 w-60 rounded-xl p-1.5">
+          className="vidrio-denso absolute right-0 top-full z-50 mt-2 w-60 rounded-control p-1.5">
           <AccountMenuItems user={user} pathname={pathname} />
         </div>
       )}

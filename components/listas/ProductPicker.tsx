@@ -1,5 +1,6 @@
 "use client";
 
+import type { ShowToast } from "@/components/ui/Toast";
 import Link from "next/link";
 import { useId, useState, type FormEvent } from "react";
 import {
@@ -36,7 +37,7 @@ export function ProductPicker({
   best: Record<string, number>;
   items: ShoppingListItem[];
   onAdd: (product: Product) => void;
-  onToast: (message: string) => void;
+  onToast: ShowToast;
 }) {
   const {
     search,
@@ -67,7 +68,7 @@ export function ProductPicker({
     if (linkId) {
       const result = await removeProductFromCustomCategoryAction(linkId);
       if (!result.ok) {
-        onToast(result.error);
+        onToast(result.error, "error");
         return;
       }
       setCustom((prev) => prev.map((c) => {
@@ -81,7 +82,7 @@ export function ProductPicker({
 
     const result = await addProductToCustomCategoryAction(activeCustom.id, productId);
     if (!result.ok) {
-      onToast(result.error);
+      onToast(result.error, "error");
       return;
     }
     const newLinkId = result.data?.linkId;
@@ -95,7 +96,7 @@ export function ProductPicker({
   async function removeCustom(category: CustomCategory) {
     const result = await deleteCustomCategoryAction(category.id);
     if (!result.ok) {
-      onToast(result.error);
+      onToast(result.error, "error");
       return;
     }
     setCustom((prev) => prev.filter((c) => c.id !== category.id));
@@ -120,7 +121,7 @@ export function ProductPicker({
           <SearchIcon size={18} className="absolute left-3.5 top-[15px] text-tinta-suave" />
           <input id="buscar-producto" type="search" value={search} onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar producto o marca (ej.: yerba, leche, arroz)…"
-            className="input h-12 rounded-xl pl-10.5 pr-3.5" />
+            className="input h-12 rounded-control pl-10.5 pr-3.5" />
         </div>
       </div>
 
@@ -143,7 +144,7 @@ export function ProductPicker({
           <p className="text-kicker font-semibold uppercase tracking-wide text-tinta-suave">Mis categorías</p>
           {allowCustomCategories && (
             <button type="button" onClick={() => setCreating(true)}
-              className="flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-marca hover:bg-hundido">
+              className="flex h-9 items-center gap-1 rounded-control px-2 text-xs font-semibold text-marca hover:bg-hundido">
               <PlusIcon size={14} /> Nueva
             </button>
           )}
@@ -199,7 +200,7 @@ export function ProductPicker({
         {isLoading ? (
           <div className="flex flex-col gap-2 p-2" aria-busy="true">
             {Array.from({ length: 5 }, (_, i) => (
-              <span key={i} className="esqueleto h-12 rounded-xl" />
+              <span key={i} className="esqueleto h-12 rounded-control" />
             ))}
           </div>
         ) : products.length === 0 ? (
@@ -216,7 +217,7 @@ export function ProductPicker({
                 // Precio del catálogo (viene con cada producto); si falta, el de la comparación de la lista
                 const price = p.bestPrice ?? best[p.id];
                 return (
-                  <li key={p.id} className="flex items-center gap-3 rounded-xl p-2 hover:bg-hundido/50">
+                  <li key={p.id} className="flex items-center gap-3 rounded-control p-2 hover:bg-hundido/50">
                     <ProductThumb product={p} size="sm" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-meta font-semibold">{p.name}</p>
@@ -320,7 +321,7 @@ function NewCustomCategoryModal({ open, existing, onClose, onCreate }: {
           <input id={`${ids}-nombre`} value={name} maxLength={50} autoFocus placeholder="Ej.: Desayuno de los chicos"
             onChange={(e) => { setName(e.target.value); setError(null); }}
             aria-invalid={!!error || undefined} aria-describedby={error ? `${ids}-nombre-error` : undefined}
-            className="input h-12 rounded-xl px-3.5" />
+            className="input h-12 rounded-control px-3.5" />
         </Field>
         <ModalButtons onCancel={onClose} submitLabel={pending ? "Creando…" : "Crear categoría"} pending={pending} />
       </form>

@@ -674,17 +674,12 @@ html { scroll-timeline: --pagina block; }
 .modal[data-closing] { animation: modal-out .18s ease-in both; }
 .modal[data-closing]::backdrop { animation: fade-out .18s ease-in both; }
 
-/* Aviso inferior */
-.toast { animation: toast-in var(--dur-medio) var(--ease-resorte) backwards; }
-
 @keyframes appear { from { opacity: 0; transform: translateY(14px) scale(.98); } }
 @keyframes card-out { to { opacity: 0; transform: scale(.92); } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes fade-out { to { opacity: 0; } }
 @keyframes modal-in { from { opacity: 0; transform: translateY(12px) scale(.96); } }
 @keyframes modal-out { to { opacity: 0; transform: translateY(8px) scale(.97); } }
-@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 16px); } to { transform: translate(-50%, 0); } }
-.toast { transform: translateX(-50%); }
 
 /* ---------- Detalle de lista, comparación y mapa ---------- */
 /* Fila nueva en la lista de productos */
@@ -717,7 +712,7 @@ html { scroll-timeline: --pagina block; }
 .dark .leaflet-bar a:hover { background: var(--color-elevado); }
 
 @media (prefers-reduced-motion: reduce) {
-  .appear, .entrada-vidrio, .list-card, .list-card-out, .modal[open], .modal[data-closing], .modal::backdrop, .toast, .row-in, .bar-grow { animation: none; }
+  .appear, .entrada-vidrio, .list-card, .list-card-out, .modal[open], .modal[data-closing], .modal::backdrop, .row-in, .bar-grow { animation: none; }
   .list-card > article { transition: none; }
 }
 

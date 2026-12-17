@@ -39,7 +39,7 @@ export function RetailCard({ comparison: c, rank, items, prices, products, expan
       style={{ "--i": rank - 1 } as CSSProperties}>
       <button type="button" onClick={onToggle} aria-expanded={expanded} aria-controls={panelId} className="w-full text-left">
         <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
-          <span className={`grid size-10 shrink-0 place-items-center rounded-xl font-titulo text-sm font-extrabold ${
+          <span className={`grid size-10 shrink-0 place-items-center rounded-control font-titulo text-sm font-extrabold ${
             c.cheapest ? "bg-mostaza text-verde-oscuro" : "bg-hundido text-tinta-suave"}`}>
             {c.cheapest ? <TrophyIcon size={18} /> : rank}
           </span>
@@ -92,7 +92,7 @@ export function RetailCard({ comparison: c, rank, items, prices, products, expan
 
       {expanded && (
         <div id={panelId} className="appear border-t border-linea-fuerte p-4 sm:p-5">
-          <div className="overflow-x-auto rounded-xl border border-linea-fuerte">
+          <div className="overflow-x-auto rounded-control border border-linea-fuerte">
             <table className="w-full min-w-[640px] text-sm">
               <thead className="esqueleto text-left text-kicker uppercase tracking-wide text-tinta-suave">
                 <tr>
@@ -125,7 +125,7 @@ export function RetailCard({ comparison: c, rank, items, prices, products, expan
                     <td className="px-3 py-2 text-right">
                       {line.price && line.price.id && (
                         <button type="button" onClick={() => onReport({ product: line.product, retail, price: line.price! })}
-                          className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-tinta-suave hover:bg-naranja/10 hover:text-alerta">
+                          className="inline-flex h-9 items-center gap-1 rounded-control px-2 text-xs font-semibold text-tinta-suave hover:bg-naranja/10 hover:text-alerta">
                           <FlagIcon size={14} /> Reportar
                         </button>
                       )}
@@ -139,11 +139,11 @@ export function RetailCard({ comparison: c, rank, items, prices, products, expan
           <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap gap-2">
               <Link href={`/comercios/${retail.id}`}
-                className="flex h-10 items-center gap-1.5 rounded-lg border border-linea-fuerte bg-papel px-3 text-meta font-semibold hover:bg-hundido">
+                className="flex h-10 items-center gap-1.5 rounded-control border border-linea-fuerte bg-papel px-3 text-meta font-semibold hover:bg-hundido">
                 <StoreIcon size={15} /> Ver comercio y reseñas
               </Link>
               <a href={directionsUrl(retail)} target="_blank" rel="noreferrer"
-                className="flex h-10 items-center gap-1.5 rounded-lg border border-linea-fuerte bg-papel px-3 text-meta font-semibold hover:bg-hundido">
+                className="flex h-10 items-center gap-1.5 rounded-control border border-linea-fuerte bg-papel px-3 text-meta font-semibold hover:bg-hundido">
                 <NavigationIcon size={15} /> Cómo llegar
               </a>
             </div>

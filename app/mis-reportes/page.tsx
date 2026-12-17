@@ -92,13 +92,13 @@ async function ReportsDetails() {
             </dl>
 
             {report.description && (
-              <p className="esqueleto mt-3 rounded-xl px-3 py-2 text-meta text-tinta-suave">
+              <p className="esqueleto mt-3 rounded-control px-3 py-2 text-meta text-tinta-suave">
                 <span className="font-semibold">Tu comentario:</span> {report.description}
               </p>
             )}
 
             {report.status !== "Pending" && (
-              <div className="mt-3 rounded-xl border border-linea-fuerte px-3 py-2 text-meta">
+              <div className="mt-3 rounded-control border border-linea-fuerte px-3 py-2 text-meta">
                 <p className="font-semibold">
                   Respuesta del admin
                   {report.resolvedAt ? <span className="font-normal text-tinta-suave"> · {formatDateTime(report.resolvedAt)}</span> : null}
@@ -122,7 +122,7 @@ function ReportsSkeleton() {
         <div key={i} className="tarjeta p-5">
           <span className="esqueleto block h-5 w-56 rounded" />
           <span className="esqueleto mt-2 block h-4 w-36 rounded" />
-          <span className="esqueleto mt-4 block h-12 rounded-xl" />
+          <span className="esqueleto mt-4 block h-12 rounded-control" />
         </div>
       ))}
     </div>

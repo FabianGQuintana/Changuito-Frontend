@@ -7,6 +7,7 @@ import { HideOnAdmin } from "@/components/layout/HideOnAdmin";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { UserProvider } from "@/components/providers/UserProvider";
 import { WakeBackend } from "@/components/providers/WakeBackend";
+import { ToastProvider } from "@/components/ui/Toast";
 import { getOptionalUser } from "@/lib/user";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
@@ -29,6 +30,7 @@ export default function RootLayout({
         <div aria-hidden="true" className="ambiente" />
         <WakeBackend />
         <UserProvider userPromise={getOptionalUser()}>
+          <ToastProvider>
           {/* Suspense: en rutas dinámicas (/listas/[id], /comercios/[id]) la ruta recién se conoce al pedirla */}
           <Suspense fallback={<div aria-hidden="true" className="h-16 bg-verde" />}>
             <Navbar />
@@ -41,6 +43,7 @@ export default function RootLayout({
           <Suspense fallback={null}>
             <MobileTabBar />
           </Suspense>
+          </ToastProvider>
         </UserProvider>
       </body>
     </html>

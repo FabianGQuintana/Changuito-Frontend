@@ -50,7 +50,9 @@ export default function RootError({ reset }: { error: Error & { digest?: string 
           <button type="button" onClick={() => { tries.current = 0; setWaiting(true); retry(); }} className="btn btn-primario">
             Reintentar
           </button>
-          <a href="/" className="btn btn-secundario">Ir al inicio</a>
+          {/* Carga completa a propósito: con el error activo, el router puede quedar roto. */}
+          {/* eslint-disable-next-line @next/next/no-location-assign-relative-destination */}
+          <button type="button" onClick={() => window.location.assign("/")} className="btn btn-secundario">Ir al inicio</button>
         </div>
       </section>
     </main>

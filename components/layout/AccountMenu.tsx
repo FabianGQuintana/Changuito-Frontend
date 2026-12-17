@@ -48,7 +48,7 @@ export function useMenuState(pathname: string, containerRef: RefObject<HTMLEleme
 /** Contenido del menú de cuenta: datos del usuario, Mi cuenta, Mis reportes, Panel admin y Cerrar sesión. */
 export function AccountMenuItems({ user, pathname, showAdminLink = true }: { user: User; pathname: string; showAdminLink?: boolean }) {
   const itemClass =
-    "flex h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-medium text-tinta hover:bg-hundido";
+    "flex h-11 w-full items-center gap-2.5 rounded-control px-3 text-left text-sm font-medium text-tinta hover:bg-hundido";
 
   return (
     <>

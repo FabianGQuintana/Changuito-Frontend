@@ -5,14 +5,14 @@ import { Suspense, useId, useState, type CSSProperties, type FormEvent } from "r
 import { createReviewAction } from "@/app/comercios/actions";
 import { MessageIcon, StarIcon } from "@/components/ui/Icons";
 import { StarPicker, Stars } from "@/components/ui/Stars";
-import { Toast, useToast } from "@/components/ui/Toast";
+import { useToast } from "@/components/ui/Toast";
 import { useUser } from "@/components/providers/UserProvider";
 import type { Retail, Review } from "@/lib/comercios";
 import { formatDate, initials } from "@/lib/format";
 
 export function ReviewsSection({ retail, initialReviews }: { retail: Retail; initialReviews: Review[] }) {
   const [reviews, setReviews] = useState(initialReviews);
-  const [toast, showToast] = useToast();
+  const showToast = useToast();
 
   const average = reviews.length ? reviews.reduce((s, r) => s + r.score, 0) / reviews.length : 0;
   const bars = [5, 4, 3, 2, 1].map((star) => {
@@ -60,11 +60,11 @@ export function ReviewsSection({ retail, initialReviews }: { retail: Retail; ini
 
         <ul className="mt-5 flex flex-col gap-3">
           {reviews.length === 0 ? (
-            <li className="rounded-xl border border-dashed border-linea-fuerte px-4 py-8 text-center text-sm text-tinta-suave">
+            <li className="rounded-control border border-dashed border-linea-fuerte px-4 py-8 text-center text-sm text-tinta-suave">
               Todavía no hay reseñas de este comercio. ¡Podés ser el primero!
             </li>
           ) : reviews.map((review, i) => (
-            <li key={review.id} className="list-card rounded-xl border border-linea-fuerte p-4" style={{ "--i": Math.min(i, 6) } as CSSProperties}>
+            <li key={review.id} className="list-card rounded-control border border-linea-fuerte p-4" style={{ "--i": Math.min(i, 6) } as CSSProperties}>
               <div className="flex items-start gap-3">
                 <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-mostaza text-xs font-extrabold text-verde-oscuro">
                   {initials(review.userName)}
@@ -83,7 +83,6 @@ export function ReviewsSection({ retail, initialReviews }: { retail: Retail; ini
         </ul>
       </section>
 
-      <Toast message={toast} />
     </div>
   );
 }
@@ -145,7 +144,7 @@ function ReviewForm({ retailId, onPublished }: { retailId: string; onPublished: 
         onChange={(e) => { setCommentary(e.target.value); setError(null); }}
         placeholder="¿Cómo fue tu experiencia? Precios, atención, stock…"
         aria-invalid={!!error || undefined} aria-describedby={error ? `${ids}-error` : undefined}
-        className="w-full resize-none rounded-xl border border-linea-fuerte bg-papel px-3.5 py-3 outline-foco focus:outline-2 aria-invalid:border-naranja" />
+        className="w-full resize-none rounded-control border border-linea-fuerte bg-papel px-3.5 py-3 outline-foco focus:outline-2 aria-invalid:border-naranja" />
       {error && <p id={`${ids}-error`} role="alert" className="text-xs font-medium text-alerta">{error}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-tinta-suave">{user ? `Se publica como ${user.name} ${user.lastName.charAt(0)}.` : "Se publica con tu nombre."}</p>

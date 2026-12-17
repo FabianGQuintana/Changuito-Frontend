@@ -2,7 +2,7 @@ import { categoryIcon, type Product } from "@/lib/catalogo";
 
 /** Imagen del producto o, si no tiene, el ícono de su categoría. */
 export function ProductThumb({ product, size = "md" }: { product: Product; size?: "sm" | "md" }) {
-  const box = size === "sm" ? "size-9 text-base rounded-lg" : "size-12 text-xl rounded-xl";
+  const box = size === "sm" ? "size-9 text-base rounded-control" : "size-12 text-xl rounded-control";
   return (
     <span aria-hidden="true" className={`grid shrink-0 place-items-center overflow-hidden border border-linea-fuerte bg-hundido ${box}`}>
       {product.image ? (

@@ -78,17 +78,17 @@ export function MapView({ retails }: { retails: Retail[] }) {
           <label htmlFor="buscar-comercio" className="sr-only">Buscar comercio o zona</label>
           <SearchIcon size={18} className="absolute left-3.5 top-[15px] text-tinta-suave" />
           <input id="buscar-comercio" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar comercio o zona…"
-            className="input h-12 rounded-xl pl-10.5 pr-3.5" />
+            className="input h-12 rounded-control pl-10.5 pr-3.5" />
         </div>
 
         <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <button type="button" aria-pressed={onlyOpen} onClick={() => setOnlyOpen((v) => !v)}
-            className={`flex h-10 min-w-0 items-center justify-center gap-2 rounded-xl border px-2.5 text-meta font-semibold transition-colors sm:justify-start sm:px-3 ${
+            className={`flex h-10 min-w-0 items-center justify-center gap-2 rounded-control border px-2.5 text-meta font-semibold transition-colors sm:justify-start sm:px-3 ${
               onlyOpen ? "border-marca bg-verde text-white" : "border-linea-fuerte bg-papel text-tinta-suave hover:border-marca hover:text-marca"}`}>
             <span className={`size-2 shrink-0 rounded-full ${onlyOpen ? "bg-mostaza" : "bg-verde"}`} /> <span className="truncate">Solo abiertos</span>
           </button>
           <button type="button" onClick={geo.request} disabled={geo.status === "requesting"}
-            className={`flex h-10 min-w-0 items-center justify-center gap-2 rounded-xl border px-2.5 text-meta font-semibold transition-colors disabled:cursor-wait sm:justify-start sm:px-3 disabled:opacity-70 ${
+            className={`flex h-10 min-w-0 items-center justify-center gap-2 rounded-control border px-2.5 text-meta font-semibold transition-colors disabled:cursor-wait sm:justify-start sm:px-3 disabled:opacity-70 ${
               granted ? "border-marca/30 bg-marca/10 text-marca" : "border-linea-fuerte bg-papel text-tinta-suave hover:border-marca hover:text-marca"}`}>
             <LocateIcon size={16} className="shrink-0" />
             <span className="truncate">
@@ -101,7 +101,7 @@ export function MapView({ retails }: { retails: Retail[] }) {
             </span>
           </button>
         </div>
-        {geo.message && <p role="status" className="mt-2 rounded-lg bg-tinte-acento px-3 py-2 text-xs">{geo.message}</p>}
+        {geo.message && <p role="status" className="mt-2 rounded-control bg-tinte-acento px-3 py-2 text-xs">{geo.message}</p>}
 
         {chains.length > 0 && (
           <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="Filtrar por cadena">
@@ -122,7 +122,7 @@ export function MapView({ retails }: { retails: Retail[] }) {
 
         <ul className="mt-3 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1">
           {visible.length === 0 ? (
-            <li className="rounded-xl border border-dashed border-linea-fuerte px-3 py-8 text-center text-sm text-tinta-suave">
+            <li className="rounded-control border border-dashed border-linea-fuerte px-3 py-8 text-center text-sm text-tinta-suave">
               No hay comercios que coincidan con el filtro.
               {(onlyOpen || chain || search) && (
                 <button type="button" onClick={() => { setOnlyOpen(false); setChain(null); setSearch(""); }}
@@ -138,7 +138,7 @@ export function MapView({ retails }: { retails: Retail[] }) {
             return (
               <li key={rKey} className="list-card" style={{ "--i": i } as CSSProperties}>
                 <button type="button" aria-pressed={active} onClick={() => selectFromList(rKey)}
-                  className={`w-full rounded-xl border p-3 text-left transition-colors ${
+                  className={`w-full rounded-control border p-3 text-left transition-colors ${
                     active ? "border-marca/50 bg-marca/5" : "border-linea-fuerte bg-papel hover:border-verde/40"}`}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -204,7 +204,7 @@ export function MapView({ retails }: { retails: Retail[] }) {
                 <StoreIcon size={15} /> Ver comercio <ArrowRightIcon size={15} />
               </Link>
               <a href={directionsUrl(selected)} target="_blank" rel="noreferrer"
-                className="flex h-10 items-center gap-1.5 rounded-lg border border-linea-fuerte px-3 text-meta font-semibold hover:bg-hundido">
+                className="flex h-10 items-center gap-1.5 rounded-control border border-linea-fuerte px-3 text-meta font-semibold hover:bg-hundido">
                 <NavigationIcon size={15} /> Ir
               </a>
             </div>

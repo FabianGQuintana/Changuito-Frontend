@@ -56,7 +56,7 @@ export function RadiusFilterBar({
           type="button"
           onClick={onRequestLocation}
           disabled={requestingLocation}
-          className={`flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors disabled:cursor-wait disabled:opacity-70 ${
+          className={`flex h-9 items-center gap-1.5 rounded-control border px-3 text-xs font-semibold transition-colors disabled:cursor-wait disabled:opacity-70 ${
             usingUserLocation
               ? "border-marca/30 bg-marca/10 text-marca"
               : "border-linea-fuerte bg-papel text-tinta-suave hover:border-marca hover:text-marca"
@@ -83,7 +83,7 @@ export function RadiusFilterBar({
       </p>
 
       {locationMessage && (
-        <p role="status" className="rounded-lg bg-tinte-acento px-3 py-1.5 text-xs text-tinta">
+        <p role="status" className="rounded-control bg-tinte-acento px-3 py-1.5 text-xs text-tinta">
           {locationMessage}
         </p>
       )}

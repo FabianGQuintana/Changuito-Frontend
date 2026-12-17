@@ -501,3 +501,28 @@ Un solo bucle de `requestAnimationFrame` escribe variables CSS (`--cp0…3`, `--
 - No animar propiedades de layout ni hacer animaciones infinitas fuera de Changuito.
 - No sumar un segundo color saturado para acciones: la mostaza y el naranja no son botones primarios.
 - No mover ni escalar nada en un hover (rediseño v2); eso se guarda para el estado de presión, y ahí solo es `scale(.98)`.
+
+## Sistema v3 (rediseño v3)
+
+### Dependencias
+
+| Paquete | Licencia | Para qué | Regla |
+|---|---|---|---|
+| `motion` | MIT | Salidas, layout animado y resortes | Solo en islas de cliente, con `LazyMotion` + `m`, cargadas con `next/dynamic`. La landing no lo descarga |
+| `@base-ui/react` | MIT | Teclado, foco y ARIA de las primitivas (desde la fase 1) | Sin estilos de la librería: se visten con nuestros tokens |
+
+### Resortes
+
+| Nombre | Valor | Uso |
+|---|---|---|
+| Aviso | `stiffness: 420, damping: 32` | Entradas cortas: toasts, hojas, popovers |
+
+Todo lo animado con `motion` va dentro de `<MotionConfig reducedMotion="user">`.
+
+### Avisos
+
+`useToast()` devuelve `showToast(mensaje, variante?)`. Variantes: `success` (por defecto, 3,2 s) y `error` (5,2 s, ícono de alerta y `role="alert"`). Hay como máximo 3 apilados. Un solo `ToastProvider` en el layout raíz; ninguna vista renderiza su propio aviso.
+
+### Radios
+
+Botones, campos y paneles internos usan `rounded-control`. No usar `rounded-lg` ni `rounded-xl`.

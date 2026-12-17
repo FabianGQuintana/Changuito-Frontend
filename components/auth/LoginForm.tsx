@@ -9,7 +9,7 @@ import type { ChanguitoState } from "./Changuito";
 import { EyeIcon } from "@/components/ui/Icons";
 
 const inputClass =
-  "input h-12 rounded-xl px-3.5";
+  "input h-12 rounded-control px-3.5";
 
 // Tiempo para que se vea la celebración de Changuito antes de cambiar de pantalla
 const CELEBRATION_MS = 1100;
@@ -70,7 +70,7 @@ export default function LoginForm({ onMascotChange }: { onMascotChange?: (state:
             }}
             onMouseDown={(e) => e.preventDefault()}
             aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-            className="absolute right-0.5 top-0.5 flex h-11 w-11 items-center justify-center rounded-lg hover:bg-hundido">
+            className="absolute right-0.5 top-0.5 flex h-11 w-11 items-center justify-center rounded-control hover:bg-hundido">
             <EyeIcon size={20} className="text-marca" />
           </button>
         </div>

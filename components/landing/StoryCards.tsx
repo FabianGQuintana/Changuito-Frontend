@@ -35,8 +35,8 @@ export function ListCard() {
     <Card title="Compra del mes" aside={<span className="chip chip-marca">5 productos</span>}>
       <ul className="flex flex-col gap-1.5">
         {ITEMS.map((item, i) => (
-          <li key={item.name} className="story-aparece flex items-center gap-3 rounded-xl px-2 py-1.5" style={at(0.04 + i * 0.11)}>
-            <span className={`size-7 shrink-0 rounded-lg ${item.color}`} />
+          <li key={item.name} className="story-aparece flex items-center gap-3 rounded-control px-2 py-1.5" style={at(0.04 + i * 0.11)}>
+            <span className={`size-7 shrink-0 rounded-control ${item.color}`} />
             <span className="flex-1 truncate text-sm font-medium">{item.name}</span>
             <span className="text-xs tabular-nums text-tinta-suave">{item.qty}</span>
             <span className="grid size-5 place-items-center rounded-full bg-marca-relleno text-white">
@@ -72,7 +72,7 @@ export function CompareCard() {
         {STORES.map((store, i) => (
           <li
             key={store.name}
-            className={`story-aparece rounded-xl px-3 py-2.5 ${store.best ? "story-ganador" : ""}`}
+            className={`story-aparece rounded-control px-3 py-2.5 ${store.best ? "story-ganador" : ""}`}
             style={at(0.05 + i * 0.1)}
           >
             <div className="flex items-center justify-between gap-2 text-sm">
@@ -138,7 +138,7 @@ export function MapCard() {
           <circle cx="110" cy="134" r="8" fill="var(--color-mostaza)" stroke="var(--papel)" strokeWidth="3" />
         </svg>
         <div
-          className="story-aparece absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-xl border border-linea bg-papel px-3 py-2 text-xs"
+          className="story-aparece absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-control border border-linea bg-papel px-3 py-2 text-xs"
           style={at(0.6)}
         >
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-tinte-marca text-marca"><MapPinIcon size={15} /></span>
@@ -175,7 +175,7 @@ export function SavingsCard() {
       <p className="mt-1 text-right font-sans text-xs font-semibold text-marca">13 % menos que el más caro</p>
     </div>
       <span
-        className="story-sello absolute right-4 top-4 rounded-lg border-2 border-marca bg-papel px-2 py-0.5 font-titulo text-xs font-extrabold uppercase tracking-wider text-marca"
+        className="story-sello absolute right-4 top-4 rounded-control border-2 border-marca bg-papel px-2 py-0.5 font-titulo text-xs font-extrabold uppercase tracking-wider text-marca"
         aria-hidden="true"
       >
         Listo
